@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth-context";
 import api from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -216,9 +217,10 @@ export default function VendorRegisterPage() {
               >
                 {t("Password")}
               </Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
+                autoComplete="new-password"
+                showLabel={t("Show password")}
                 className="h-12 bg-white border-slate-200 focus-visible:ring-primary"
                 {...register("password")}
               />

@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 import api from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -24,7 +25,6 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function VendorLoginPage() {
   const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -160,9 +160,8 @@ export default function VendorLoginPage() {
                   Forgot password?
                 </Link>
               </div>
-              <Input
+              <PasswordInput
                 id="password"
-                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 className="h-12 bg-white border-slate-200 focus-visible:ring-primary"
                 {...register("password")}
@@ -172,20 +171,6 @@ export default function VendorLoginPage() {
                   {errors.password.message}
                 </p>
               )}
-              <label
-                htmlFor="show-password"
-                className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-600"
-              >
-                <input
-                  id="show-password"
-                  type="checkbox"
-                  checked={showPassword}
-                  onChange={(event) => setShowPassword(event.target.checked)}
-                  aria-controls="password"
-                  className="h-4 w-4 accent-primary"
-                />
-                Show password
-              </label>
             </div>
 
             <Button

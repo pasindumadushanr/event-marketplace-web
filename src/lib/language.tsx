@@ -24,6 +24,7 @@ export const phrases: Record<string, readonly [string, string]> = {
   "Business Email": ["ව්‍යාපාරයේ ඊමේල් ලිපිනය", "வணிக மின்னஞ்சல்"],
   "Phone Number": ["දුරකථන අංකය", "தொலைபேசி எண்"],
   Password: ["මුරපදය", "கடவுச்சொல்"],
+  "Show password": ["මුරපදය පෙන්වන්න", "கடவுச்சொல்லைக் காட்டு"],
   "Account Type": ["ගිණුම් වර්ගය", "கணக்கு வகை"],
   Customer: ["පාරිභෝගිකයා", "வாடிக்கையாளர்"],
   Vendor: ["සේවා සපයන්නා", "சேவை வழங்குநர்"],

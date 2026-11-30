@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { studioRequest, studioRoles } from "@/lib/invitations";
+import { PasswordInput } from "@/components/auth/password-input";
 export default function StudioLogin() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -86,17 +87,17 @@ export default function StudioLogin() {
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </label>
-              <label className="block text-sm">
-                Password
-                <input
-                  className="mt-2 w-full rounded-xl border p-3"
-                  type="password"
+              <div>
+                <label className="block text-sm" htmlFor="password">Password</label>
+                <PasswordInput
+                  id="password"
+                  className="mt-2 h-12 w-full rounded-xl border p-3"
                   autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-              </label>
+              </div>
             </>
           )}
           {error && (

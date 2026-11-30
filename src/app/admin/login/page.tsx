@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth-context';
 import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/auth/password-input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 
@@ -142,9 +143,10 @@ export default function AdminLoginPage() {
             <div className="flex items-center justify-between">
               <Label htmlFor="password" className="text-zinc-300">Password</Label>
             </div>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
+              autoComplete="current-password"
+              showLabelClassName="text-zinc-300"
               className="h-11 bg-zinc-800/50 border-zinc-700 text-white focus-visible:ring-zinc-600"
               {...register('password')}
             />
