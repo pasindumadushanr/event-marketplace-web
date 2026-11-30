@@ -5,6 +5,16 @@ export type Language = "en" | "si" | "ta";
 // Phase one: registration, saved-profile setup guidance, and enquiry forms only.
 export const phrases: Record<string, readonly [string, string]> = {
   "Select district": ["දිස්ත්‍රික්කය තෝරන්න", "மாவட்டத்தைத் தேர்ந்தெடுக்கவும்"],
+  "Select province": ["පළාත තෝරන්න", "மாகாணத்தைத் தேர்ந்தெடுக்கவும்"],
+  "Western Province": ["බස්නාහිර පළාත", "மேல் மாகாணம்"],
+  "Central Province": ["මධ්‍යම පළාත", "மத்திய மாகாணம்"],
+  "Southern Province": ["දකුණු පළාත", "தென் மாகாணம்"],
+  "Northern Province": ["උතුරු පළාත", "வட மாகாணம்"],
+  "Eastern Province": ["නැගෙනහිර පළාත", "கிழக்கு மாகாணம்"],
+  "North Western Province": ["වයඹ පළාත", "வடமேல் மாகாணம்"],
+  "North Central Province": ["උතුරු මැද පළාත", "வடமத்திய மாகாணம்"],
+  "Uva Province": ["ඌව පළාත", "ஊவா மாகாணம்"],
+  "Sabaragamuwa Province": ["සබරගමුව පළාත", "சபரகமுவ மாகாணம்"],
   "Create an account": ["ගිණුමක් සාදන්න", "கணக்கை உருவாக்கவும்"],
   "Create Vendor Account": [
     "සේවා සපයන්නෙකුගේ ගිණුමක් සාදන්න",

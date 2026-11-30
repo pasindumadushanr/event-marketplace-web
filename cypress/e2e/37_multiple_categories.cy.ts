@@ -180,7 +180,7 @@ describe("Multiple categories for one vendor", () => {
       .find('input[type="checkbox"]')
       .should("be.checked");
   });
-  it("submits multiple categories in new vendor onboarding", () => {
+  it("submits multiple categories and the selected province in new vendor onboarding", () => {
     cy.intercept("GET", "**/vendor/business", (req) =>
       req.headers.authorization
         ? req.reply({ statusCode: 404 })
@@ -191,6 +191,8 @@ describe("Multiple categories for one vendor", () => {
     });
     cy.intercept("POST", "**/vendor/business/onboarding/wizard", (req) => {
       expect(req.body.categoryId).to.equal("photo");
+      expect(req.body.province).to.equal("Uva Province");
+      expect(req.body.district).to.equal("Badulla");
       expect(req.body.profileSettings.categoryIds).to.deep.equal([
         "photo",
         "video",
@@ -217,7 +219,16 @@ describe("Multiple categories for one vendor", () => {
       .find("input")
       .type("Drone filming");
     cy.contains("button", "Add category").click();
-    for (let step = 0; step < 3; step++) cy.contains("button", "Next").click();
+    cy.contains("button", "Next").click();
+    cy.get('label[for="onboarding-province"]').should("contain.text", "Province");
+    cy.get("#onboarding-province option").should("have.length", 10);
+    cy.get("#onboarding-province").select("Uva Province");
+    cy.get("#onboarding-district").select("Badulla");
+    cy.contains("button", "Next").click();
+    cy.contains("button", "Back").click();
+    cy.get("#onboarding-province").should("have.value", "Uva Province");
+    cy.contains("button", "Next").click();
+    cy.contains("button", "Next").click();
     cy.contains("Custom categories requested").should("be.visible");
     cy.contains("Drone filming").should("be.visible");
     cy.contains("button", "Submit Application").click();

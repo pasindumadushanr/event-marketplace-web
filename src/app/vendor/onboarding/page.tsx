@@ -6,7 +6,7 @@ import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { LanguageSwitch, useLanguage } from "@/lib/language";
-import { SRI_LANKA_DISTRICTS } from "@/lib/districts";
+import { SRI_LANKA_DISTRICTS, SRI_LANKA_PROVINCES_DISTRICTS } from "@/lib/districts";
 import { BusinessCategorySelector } from "@/components/categories/BusinessCategorySelector";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
@@ -446,14 +446,25 @@ export default function VendorOnboardingWizard() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium">
+                    <label className="text-sm font-medium" htmlFor="onboarding-province">
                       {t("Province")}
                     </label>
-                    <Input
+                    <select
+                      id="onboarding-province"
                       name="province"
                       value={formData.province}
                       onChange={handleChange}
-                    />
+                      className="flex min-h-11 w-full rounded-md border bg-transparent px-3 py-2 text-sm"
+                    >
+                      <option value="">{t("Select province")}</option>
+                      {formData.province &&
+                        !SRI_LANKA_PROVINCES_DISTRICTS.some(({ province }) => province === formData.province) && (
+                          <option value={formData.province}>{formData.province}</option>
+                        )}
+                      {SRI_LANKA_PROVINCES_DISTRICTS.map(({ province }) => (
+                        <option key={province} value={province}>{t(province)}</option>
+                      ))}
+                    </select>
                   </div>
                   <div>
                     <label className="text-sm font-medium">
