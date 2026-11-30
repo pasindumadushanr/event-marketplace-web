@@ -291,8 +291,8 @@ export function VendorDashboardV3() {
             </Link>
           )}
           {!live && progress?.needsReview ? (
-            <Link className={linkStyle} href="/vendor/business#business-setup">
-              {progress.waitingForReview ? "View review status" : "Open review checklist"}
+            <Link className={linkStyle} href="/vendor#profile-publication">
+              {progress.waitingForReview ? "View review status" : "Open profile review"}
             </Link>
           ) : <button
             type="button"

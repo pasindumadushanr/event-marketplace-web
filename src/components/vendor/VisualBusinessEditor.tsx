@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { previewSignature } from "@/components/vendor/setup-progress";
+import { isAxiosError } from "axios";
+import { previewSignature, setupProgress } from "@/components/vendor/setup-progress";
+import { VendorPublicationStatus } from "@/components/vendor/VendorPublicationStatus";
 import { Pencil, Eye, X, Save, ArrowLeft } from "lucide-react";
 import api from "@/lib/api";
 import { mapBusinessData } from "@/lib/map-business-profile";
@@ -38,6 +40,11 @@ import {
   ProfileSection,
   profileSectionOrder,
 } from "@/components/business/ProfileSection";
+
+function publicationError(error: unknown, fallback: string) {
+  const message = isAxiosError(error) ? error.response?.data?.message : null;
+  return typeof message === "string" ? message : fallback;
+}
 
 function EditableSection({
   name,
@@ -80,6 +87,13 @@ export function VisualBusinessEditor() {
   const [saved, setSaved] = useState<ProfileData | null>(null);
   const [draft, setDraft] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [publication, setPublication] = useState<{
+    vendorStatus: string;
+    emailVerified: boolean;
+    reviewStale?: boolean;
+    informationRequest?: string | null;
+    rejectionReason?: string | null;
+  } | null>(null);
   const [error, setError] = useState("");
   const [active, setActive] = useState<Section | null>(null);
   const [customerView, setCustomerView] = useState(false);
@@ -99,6 +113,14 @@ export function VisualBusinessEditor() {
       URL.revokeObjectURL(item.url),
     );
     files.current = {};
+  }, []);
+  const readPublication = useCallback(async () => {
+    try {
+      const { data } = await api.get("/vendor/business/onboarding/status");
+      setPublication(data);
+    } catch {
+      setPublication(null);
+    }
   }, []);
   const load = useCallback(() => {
     return Promise.all([
@@ -148,8 +170,9 @@ export function VisualBusinessEditor() {
   }, []);
   useEffect(() => {
     void load();
+    void readPublication();
     return releaseFiles;
-  }, [load, releaseFiles]);
+  }, [load, readPublication, releaseFiles]);
   useEffect(() => {
     if (!dirty && !saving) return;
     const unload = (event: BeforeUnloadEvent) => {
@@ -408,7 +431,8 @@ export function VisualBusinessEditor() {
       setActive(null);
       setRemovedPhoto("");
       releaseFiles();
-      setNotice("Changes saved. Your public page uses these saved details.");
+      setNotice(next.status === "ACTIVE" ? "Changes saved. Your public page uses these saved details." : "Changes saved. Your page is still private.");
+      if (next.status !== "ACTIVE") await readPublication();
       trigger.current?.focus();
     } catch {
       setError(
@@ -435,7 +459,7 @@ export function VisualBusinessEditor() {
       setSaved(next);
       setDraft(next);
       updateBusinessLocally({ profileSettings: { setupReview } });
-      setNotice("Preview checked. Return to your setup checklist for the next step.");
+      setNotice("Preview checked.");
     } catch {
       setError("Could not save your review. Please try again.");
     } finally {
@@ -444,6 +468,7 @@ export function VisualBusinessEditor() {
   }
   async function togglePublish() {
     if (!saved || dirty || saving) return;
+    if (saved.status !== "ACTIVE" && !publicationProgress?.canPublish) return;
     if (
       saved.status === "ACTIVE" &&
       !window.confirm("Hide your business page? Existing bookings will remain.")
@@ -465,8 +490,28 @@ export function VisualBusinessEditor() {
           ? "Your page is now visible to customers."
           : "Your page is now hidden from customers.",
       );
-    } catch {
-      setError("Could not update visibility. Please try again.");
+    } catch (err: unknown) {
+      setError(publicationError(err, "Could not update visibility. Please try again."));
+      await readPublication();
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function submitForReview() {
+    if (!saved || dirty || saving || !publicationProgress?.canSubmitForReview) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const { data } = await api.post("/vendor/business/profile-review");
+      setPublication((previous) => previous ? { ...previous, ...data, informationRequest: null, rejectionReason: null } : previous);
+      const next = { ...saved, vendorStatus: data.vendorStatus, informationRequest: null, rejectionReason: null };
+      setSaved(next);
+      setDraft(next);
+      updateBusinessLocally({ vendorStatus: data.vendorStatus, informationRequest: null, rejectionReason: null });
+    } catch (err: unknown) {
+      setError(publicationError(err, "Could not submit your profile for review. Please try again."));
+      await readPublication();
     } finally {
       setSaving(false);
     }
@@ -481,6 +526,12 @@ export function VisualBusinessEditor() {
         </button>
       </div>
     );
+  const publicationProgress = publication
+    ? setupProgress(saved, saved.packages, publication, saved.galleries)
+    : null;
+  const feedback = publication
+    ? publication.informationRequest || publication.rejectionReason
+    : saved.informationRequest || saved.rejectionReason;
   const business = mapBusinessData({
     ...draft,
     packages: draft.packages.filter((item) => item.status === "ACTIVE"),
@@ -505,6 +556,25 @@ export function VisualBusinessEditor() {
     <div
       className={`visual-editor ${active && !customerView ? "visual-editor-open" : ""}`}
     >
+      {saved.status !== "ACTIVE" && (
+        <VendorPublicationStatus
+          progress={publicationProgress}
+          customerView={customerView}
+          dirty={dirty}
+          busy={saving}
+          error={!active ? error : ""}
+          onPreview={() => setCustomerView(true)}
+          onConfirmPreview={confirmReview}
+          onSubmit={submitForReview}
+          onRefresh={async () => {
+            setSaving(true);
+            setError("");
+            await readPublication();
+            setSaving(false);
+          }}
+          onPublish={togglePublish}
+        />
+      )}
       <div className="visual-editor-topbar">
         <Link
           href="/vendor/business"
@@ -523,7 +593,7 @@ export function VisualBusinessEditor() {
             <Eye size={14} />
             {customerView ? "Back to editing" : "View as customer"}
           </button>
-          {customerView && (
+          {customerView && saved.status === "ACTIVE" && (
             <button
               type="button"
               disabled={dirty || saving}
@@ -533,16 +603,7 @@ export function VisualBusinessEditor() {
               {saving ? "Saving…" : "I’ve checked my page"}
             </button>
           )}
-          {saved.status !== "ACTIVE" ? (
-            <Link
-              href="/vendor/business#business-setup"
-              className="business-subtle-button"
-            >
-              {saved.vendorStatus === "APPROVED" || !saved.vendorStatus
-                ? "Continue to publish"
-                : saved.vendorStatus === "UNDER_REVIEW" ? "View review status" : "Prepare for review"}
-            </Link>
-          ) : (
+          {saved.status === "ACTIVE" && (
             <button
               type="button"
               disabled={dirty || saving}
@@ -572,10 +633,10 @@ export function VisualBusinessEditor() {
               ? "Your page is live. Saved edits appear publicly."
               : "Your page is hidden. Saving edits does not publish it."}
         </p>
-        {typeof (saved.informationRequest || saved.rejectionReason) === "string" && (
+        {typeof feedback === "string" && feedback && (
           <p role="status" className="mt-3 whitespace-pre-wrap rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             <strong>Review team feedback:</strong>{" "}
-            {String(saved.informationRequest || saved.rejectionReason)}
+            {feedback}
           </p>
         )}
         {notice && (
@@ -591,7 +652,7 @@ export function VisualBusinessEditor() {
             Back to setup checklist
           </Link>
         )}
-        {error && !active && (
+        {error && !active && saved.status === "ACTIVE" && (
           <p role="alert" className="mt-2 text-sm text-red-700">
             {error}
           </p>

@@ -80,6 +80,7 @@ describe("Guided vendor setup", () => {
       req.headers.authorization ? req.reply({ body: saved }) : req.continue(),
     );
     cy.contains("a", "Back to setup checklist").click();
+    cy.location("pathname").should("eq", "/vendor/business");
     cy.reload();
     cy.contains("5 of 6 steps complete").should("be.visible");
     cy.intercept("PATCH", "**/vendor/business/publish", {

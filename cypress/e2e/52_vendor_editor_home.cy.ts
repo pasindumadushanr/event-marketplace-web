@@ -94,26 +94,52 @@ describe("Visual business editor as vendor home", () => {
         'nav[aria-label="Vendor navigation"] a[href="/vendor/dashboard"]',
       ).should("exist");
     });
-  it("sends a finished draft for review without publishing it", () => {
+  it("shows the next action from the first preview through approval and publication", () => {
+    cy.viewport(360, 760);
     visitHome("PENDING");
+    let status = "PENDING";
+    cy.intercept("GET", "**/vendor/business/onboarding/status", (req) => {
+      req.reply({ body: { emailVerified: true, vendorStatus: status } });
+    });
     cy.intercept("PATCH", "**/vendor/business", (req) => {
-      Object.assign(savedBusiness.profileSettings, req.body.profileSettings);
-      req.reply({ body: savedBusiness });
+      req.reply({ body: { ...savedBusiness, vendorStatus: status } });
     });
-    cy.intercept("POST", "**/vendor/business/profile-review", {
-      body: { vendorStatus: "UNDER_REVIEW", reviewStale: false },
+    let submits = 0;
+    cy.intercept("POST", "**/vendor/business/profile-review", (req) => {
+      submits++;
+      if (submits === 1) {
+        req.reply({ statusCode: 503, body: { message: "Review is temporarily unavailable" } });
+        return;
+      }
+      status = "UNDER_REVIEW";
+      req.reply({ body: { vendorStatus: status, reviewStale: false } });
     }).as("submitReview");
-    cy.intercept("PATCH", "**/vendor/business/publish", () => {
-      throw new Error("Draft must not be published");
+    cy.intercept("PATCH", "**/vendor/business/publish", (req) => {
+      expect(status).to.equal("APPROVED");
+      req.reply({ body: { status: "ACTIVE" } });
+    }).as("publish");
+    cy.get("#profile-publication").within(() => {
+      cy.contains("h2", "Preview your page before review").should("be.visible");
+      cy.contains("button", "Preview my page").click();
+      cy.contains("button", "I’ve checked my page").click();
+      cy.contains("button", "Submit for review").click();
     });
-    cy.contains("button", "View as customer").click();
-    cy.contains("button", "I’ve checked my page").click();
-    cy.contains("Preview checked.").should("be.visible");
-    cy.contains("a", "Prepare for review").click();
-    cy.contains("button", "Submit for review").click();
     cy.wait("@submitReview");
-    cy.contains("Your profile is under review").should("be.visible");
-    cy.contains("button", "Publish my page").should("not.exist");
+    cy.get("#profile-publication").within(() => {
+      cy.contains('[role="alert"]', "Review is temporarily unavailable").should("be.visible");
+      cy.contains("button", "Submit for review").click();
+    });
+    cy.wait("@submitReview");
+    cy.get("#profile-publication").within(() => {
+      cy.contains("h2", "Waiting for admin approval").should("be.visible");
+      cy.contains("button", "Publish my page").should("not.exist");
+      cy.then(() => { status = "APPROVED"; });
+      cy.contains("button", "Refresh review status").click();
+      cy.contains("h2", "Approved — publish your page").should("be.visible");
+      cy.contains("button", "Publish my page").click();
+    });
+    cy.wait("@publish");
+    cy.contains("Your page is now visible to customers.").should("be.visible");
   });
   it("shows a status error rather than opening the editor on a failed status check", () => {
     visitHome();
