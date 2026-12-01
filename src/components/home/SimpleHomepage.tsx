@@ -63,7 +63,7 @@ const popular = [
 ];
 type Vendor = VendorCardProps["business"];
 
-function SimpleVendorCard({ vendor }: { vendor: Vendor }) {
+function SimpleVendorCard({ vendor, single }: { vendor: Vendor; single: boolean }) {
   const categories = [...new Set(
     [vendor.category?.name, ...(vendor.categories ?? []).map((category) => category.name)]
       .filter((name): name is string => typeof name === "string" && !!name.trim())
@@ -74,15 +74,28 @@ function SimpleVendorCard({ vendor }: { vendor: Vendor }) {
   return (
     <Link
       href={`/business/${encodeURIComponent(vendor.id)}`}
-      className="group overflow-hidden rounded-2xl border border-[#e4e4d9] bg-white transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
+      className={`group flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-[#e6dfd0] bg-[#fffdf9] p-2 shadow-[0_10px_30px_-18px_rgba(42,58,45,.35)] transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b] ${single ? "sm:p-3" : ""}`}
     >
-      <div className="relative h-48 bg-[#eaece3]">
+      <div
+        data-testid="homepage-vendor-cover"
+        className={`relative isolate aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-[#eaece3] ${single ? "sm:aspect-[5/2]" : ""}`}
+      >
+        {single && vendor.coverImage && (
+          <img
+            src={vendor.coverImage}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="absolute inset-0 hidden h-full w-full scale-110 object-cover opacity-55 blur-2xl sm:block"
+            onError={(event) => { event.currentTarget.hidden = true; }}
+          />
+        )}
         {vendor.coverImage ? (
           <img
             src={vendor.coverImage}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full object-cover ${single ? "sm:object-contain" : ""}`}
             onError={(event) =>
               fallbackImage(event, "/images/brand/nakathata-logo.jpg")
             }
@@ -92,14 +105,14 @@ function SimpleVendorCard({ vendor }: { vendor: Vendor }) {
             <Building2 className="h-10 w-10 text-[#8b9983]" aria-hidden="true" />
           </div>
         )}
-        <div className="absolute inset-x-3 top-3 flex items-start gap-1.5" data-testid="homepage-vendor-categories">
-          <span className="inline-flex min-w-0 items-start gap-1.5 rounded-lg bg-[#fffaf0] px-2.5 py-1.5 text-xs font-semibold leading-4 text-[#294737] shadow-sm ring-1 ring-[#c7ad77]">
+        <div className="absolute inset-x-3 top-3 flex items-start gap-1.5 sm:inset-x-4 sm:top-4" data-testid="homepage-vendor-categories">
+          <span className="inline-flex min-w-0 items-start gap-1.5 rounded-full bg-[#fffaf0] px-3 py-2 text-xs font-semibold leading-4 text-[#294737] shadow-sm ring-1 ring-[#d6c393]">
             <Tag className="mt-0.5 size-3 shrink-0 text-[#795e2a]" aria-hidden="true" />
             <span className="min-w-0 break-words">{primary}</span>
           </span>
           {additional.length > 0 && (
             <>
-              <span title={additional.join(", ")} aria-hidden="true" className="shrink-0 rounded-lg bg-[#fffaf0] px-2 py-1.5 text-xs font-semibold leading-4 text-[#294737] shadow-sm ring-1 ring-[#c7ad77]">
+              <span title={additional.join(", ")} aria-hidden="true" className="shrink-0 rounded-full bg-[#fffaf0] px-2.5 py-2 text-xs font-semibold leading-4 text-[#294737] shadow-sm ring-1 ring-[#d6c393]">
                 +{additional.length}
               </span>
               <span className="sr-only">Also offers {additional.join(", ")}</span>
@@ -107,16 +120,29 @@ function SimpleVendorCard({ vendor }: { vendor: Vendor }) {
           )}
         </div>
       </div>
-      <div className="p-5">
-        <h3 className="break-words text-xl font-semibold text-[#2f4231]">{vendor.name}</h3>
-        {vendor.city && (
-          <p className="mt-2 flex items-center gap-1.5 text-sm text-[#757a70]">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {vendor.city}
-          </p>
-        )}
-        <span className="mt-4 inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-[#355746] group-hover:underline">
-          View profile <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      <div
+        data-testid="homepage-vendor-details"
+        className={`flex min-w-0 flex-1 flex-col gap-4 ${single ? "relative z-10 mx-2 -mt-5 rounded-2xl border border-[#e9e0d1] bg-[#fffdf9] p-4 shadow-[0_8px_25px_-16px_rgba(42,58,45,.42)] sm:mx-5 sm:-mt-9 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-7 sm:py-5" : "px-4 pt-4 pb-3"}`}
+      >
+        <div className="min-w-0">
+          <h3 className={`break-words font-semibold leading-tight text-[#294737] ${single ? "font-serif text-2xl sm:text-3xl lg:text-[2rem]" : "text-lg"}`}>{vendor.name}</h3>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#5f675d]">
+            {vendor.city && (
+              <p className="flex min-w-0 items-center gap-1.5">
+                <MapPin className="h-4 w-4 shrink-0 text-[#667760]" aria-hidden="true" />
+                <span className="min-w-0 break-words">{vendor.city}</span>
+              </p>
+            )}
+            {single && additional.length > 0 && (
+              <p className="max-w-full break-words rounded-lg bg-[#f1f3ed] px-2.5 py-1 text-xs text-[#425647]">
+                {additional.slice(0, 2).join(" · ")}
+                {additional.length > 2 ? ` · +${additional.length - 2} more` : ""}
+              </p>
+            )}
+          </div>
+        </div>
+        <span data-testid="homepage-vendor-profile-action" className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors ${single ? "justify-between bg-[#355746] text-white group-hover:bg-[#284434] sm:justify-center sm:px-5" : "mt-auto w-fit bg-[#edf2eb] text-[#355746] group-hover:bg-[#e1ebdf]"}`}>
+          View profile <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </span>
       </div>
     </Link>
@@ -405,9 +431,12 @@ function SimpleVendors() {
             </button>
           </div>
         ) : vendors.length ? (
-          <div className="grid gap-5 md:grid-cols-3">
+          <div
+            data-testid="homepage-vendor-grid"
+            className={`grid gap-5 ${vendors.length === 2 ? "sm:grid-cols-2" : vendors.length === 3 ? "md:grid-cols-3" : ""}`}
+          >
             {vendors.map((vendor) => (
-              <SimpleVendorCard key={vendor.id} vendor={vendor} />
+              <SimpleVendorCard key={vendor.id} vendor={vendor} single={vendors.length === 1} />
             ))}
           </div>
         ) : (

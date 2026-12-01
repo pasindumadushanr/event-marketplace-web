@@ -72,6 +72,60 @@ describe("Simple customer-first homepage", () => {
       .should("be.visible").and("contain.text", "Photography");
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(320));
   });
+  it("shows a wide vendor cover with an inset details panel and an easy-to-reach profile action", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/");
+    const grid = '[data-testid="homepage-vendor-grid"]';
+    const cover = '[data-testid="homepage-vendor-cover"]';
+    const details = '[data-testid="homepage-vendor-details"]';
+    const action = '[data-testid="homepage-vendor-profile-action"]';
+    cy.get(grid).children().should("have.length", 1).and(($cards) => {
+      const card = $cards[0];
+      const bounds = card.getBoundingClientRect();
+      const image = card.querySelector(cover)!.getBoundingClientRect();
+      const body = card.querySelector(details)!.getBoundingClientRect();
+      const title = card.querySelector("h3")!.getBoundingClientRect();
+      const button = card.querySelector(action)!.getBoundingClientRect();
+      expect(bounds.width).to.be.closeTo(card.parentElement!.getBoundingClientRect().width, 1);
+      expect(image.width).to.be.greaterThan(bounds.width * 0.95);
+      expect(body.left).to.be.greaterThan(image.left);
+      expect(image.bottom - body.top).to.be.within(16, 40);
+      expect(button.left).to.be.greaterThan(title.right);
+      expect(button.height).to.be.at.least(44);
+    });
+    cy.viewport(390, 844);
+    cy.get(grid).should(($grid) => {
+      const image = $grid[0].querySelector(cover)!.getBoundingClientRect();
+      const body = $grid[0].querySelector(details)!.getBoundingClientRect();
+      const title = $grid[0].querySelector("h3")!.getBoundingClientRect();
+      const button = $grid[0].querySelector(action)!.getBoundingClientRect();
+      expect(image.bottom - body.top).to.be.within(16, 40);
+      expect(body.width).to.be.lessThan(image.width);
+      expect(button.top).to.be.greaterThan(title.bottom);
+      expect(button.width).to.be.greaterThan(body.width * 0.8);
+    });
+  });
+  for (const count of [2, 3]) {
+    it(`distributes ${count} vendors evenly across the desktop row`, () => {
+      cy.viewport(1280, 900);
+      cy.intercept("GET", "**/discovery/search*", {
+        body: { data: Array.from({ length: count }, (_, index) => ({
+          ...vendor, id: `vendor-${index}`, name: `Wedding Studio ${index + 1}`,
+        })) },
+      });
+      cy.visit("/");
+      cy.get('[data-testid="homepage-vendor-grid"]').children().should("have.length", count).and(($cards) => {
+        const bounds = $cards[0].parentElement!.getBoundingClientRect();
+        const cards = [...$cards].map((card) => card.getBoundingClientRect());
+        expect(cards[0].left).to.be.closeTo(bounds.left, 1);
+        expect(cards[count - 1].right).to.be.closeTo(bounds.right, 1);
+        for (const card of cards) {
+          expect(card.top).to.be.closeTo(cards[0].top, 1);
+          expect(card.width).to.be.closeTo(cards[0].width, 1);
+        }
+      });
+    });
+  }
   it("searches by service and custom town with no location permission", () => {
     const geolocation = cy.stub().as("locationPermission");
     cy.visit("/", {
