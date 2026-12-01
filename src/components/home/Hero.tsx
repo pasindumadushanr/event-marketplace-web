@@ -91,6 +91,7 @@ export function Hero() {
                 <Input
                   id="home-search-query"
                   type="text"
+                  maxLength={120}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="What are you looking for?"

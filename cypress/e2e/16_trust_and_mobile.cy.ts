@@ -89,16 +89,12 @@ describe("Honest trust labels and phone-first profiles", () => {
     cy.contains("Verified customer · completed booking").should("exist");
     cy.contains("Customer review · booking not verified").should("exist");
     cy.contains("Based on 2 customer reviews").should("exist");
-    cy.get('div[aria-label="Quick contact"]').within(() => {
+    cy.get('section[aria-label="Vendor contact and social media"]').within(() => {
       cy.contains("a", "WhatsApp").should(
         "have.attr",
         "href",
         whatsappEnquiryUrl("0771234567"),
       );
-      cy.get("button").should("not.exist");
-    });
-    cy.get('section[aria-label="Contact this vendor"]').within(() => {
-      cy.contains("+94771234567").should("exist");
       cy.contains("Request a Quote").should("not.exist");
       cy.contains("Custom Quote").should("not.exist");
     });
@@ -124,8 +120,7 @@ describe("Honest trust labels and phone-first profiles", () => {
       profileSettings: { ...profile.profileSettings, whatsapp: "not a phone" },
     });
     cy.contains("Vendor account email confirmed").should("not.exist");
-    cy.get('div[aria-label="Quick contact"] a').should("not.exist");
-    cy.get('div[aria-label="Quick contact"]').should("not.exist");
+    cy.get('[data-profile-section="contact"] a[href^="https://wa.me"]').should("not.exist");
     cy.contains("WhatsApp contact is not available for this vendor yet.").should("exist");
   });
   it("supports camera uploads, reports mixed failures honestly, and shows touch-friendly photo controls", () => {

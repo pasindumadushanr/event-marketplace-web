@@ -117,7 +117,8 @@ describe("Mobile vendor profile section order", () => {
     cy.visit("/business/vendor-test");
     assertMobileOrder();
     assertEvenMobileSpacing();
-    cy.get('[aria-label="Quick contact"] a')
+    cy.get('[data-profile-section="contact"] a[href^="https://wa.me"]')
+      .should("have.length", 1)
       .should("have.attr", "href")
       .and("include", "wa.me/94771234567");
   });

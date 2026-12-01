@@ -86,13 +86,13 @@ describe("Simplified vendor workspace", () => {
       body: { ...business, startingPrice: 5222, packages: [] },
     });
     cy.visit("/business/vendor-test");
-    cy.get('section[aria-label="Contact this vendor"]').as("priceCard");
+    cy.get('section[aria-label="Vendor contact and social media"]').as("priceCard");
     cy.get("@priceCard").should("have.css", "position", "static");
     for (const offset of [500, 1000, 1500]) {
       cy.scrollTo(0, offset);
       cy.get("@priceCard").should(($card) => {
         const card = $card[0];
-        const calendar = card.closest('[data-profile-section="contactAction"]')?.parentElement?.querySelector('[data-profile-section="availability"]');
+        const calendar = card.closest('[data-profile-section="contact"]')?.parentElement?.querySelector('[data-profile-section="availability"]');
         expect(calendar, "calendar follows the price card").not.to.be.null;
         expect(card.getBoundingClientRect().bottom).to.be.at.most(
           calendar!.getBoundingClientRect().top,

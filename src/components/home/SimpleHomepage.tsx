@@ -2,15 +2,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Combobox } from "@base-ui/react/combobox";
 import {
   ArrowRight,
   Building2,
   Camera,
   Car,
+  ChevronDown,
   Flower2,
   MapPin,
   Search,
   Sparkles,
+  Tag,
   Utensils,
 } from "lucide-react";
 import api from "@/lib/api";
@@ -60,15 +63,155 @@ const popular = [
 ];
 type Vendor = VendorCardProps["business"];
 
+function SimpleVendorCard({ vendor }: { vendor: Vendor }) {
+  const categories = [...new Set(
+    [vendor.category?.name, ...(vendor.categories ?? []).map((category) => category.name)]
+      .filter((name): name is string => typeof name === "string" && !!name.trim())
+      .map((name) => name.trim()),
+  )];
+  const [primary = "Wedding & event services", ...additional] = categories;
+
+  return (
+    <Link
+      href={`/business/${encodeURIComponent(vendor.id)}`}
+      className="group overflow-hidden rounded-2xl border border-[#e4e4d9] bg-white transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
+    >
+      <div className="relative h-48 bg-[#eaece3]">
+        {vendor.coverImage ? (
+          <img
+            src={vendor.coverImage}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover"
+            onError={(event) =>
+              fallbackImage(event, "/images/brand/nakathata-logo.jpg")
+            }
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Building2 className="h-10 w-10 text-[#8b9983]" aria-hidden="true" />
+          </div>
+        )}
+        <div className="absolute inset-x-3 top-3 flex items-start gap-1.5" data-testid="homepage-vendor-categories">
+          <span className="inline-flex min-w-0 items-start gap-1.5 rounded-lg bg-[#fffaf0] px-2.5 py-1.5 text-xs font-semibold leading-4 text-[#294737] shadow-sm ring-1 ring-[#c7ad77]">
+            <Tag className="mt-0.5 size-3 shrink-0 text-[#795e2a]" aria-hidden="true" />
+            <span className="min-w-0 break-words">{primary}</span>
+          </span>
+          {additional.length > 0 && (
+            <>
+              <span title={additional.join(", ")} aria-hidden="true" className="shrink-0 rounded-lg bg-[#fffaf0] px-2 py-1.5 text-xs font-semibold leading-4 text-[#294737] shadow-sm ring-1 ring-[#c7ad77]">
+                +{additional.length}
+              </span>
+              <span className="sr-only">Also offers {additional.join(", ")}</span>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="p-5">
+        <h3 className="break-words text-xl font-semibold text-[#2f4231]">{vendor.name}</h3>
+        {vendor.city && (
+          <p className="mt-2 flex items-center gap-1.5 text-sm text-[#757a70]">
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {vendor.city}
+          </p>
+        )}
+        <span className="mt-4 inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-[#355746] group-hover:underline">
+          View profile <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+const services = [{ label: "All services", slug: "" }, ...homeCategories];
+type Service = (typeof services)[number];
+const matchesService = (item: Service, query: string) =>
+  item.label.toLowerCase().startsWith(query.trim().toLowerCase());
+
+function ServicePicker({
+  value,
+  text,
+  onChange,
+  onType,
+}: {
+  value: Service | null;
+  text: string;
+  onChange: (value: Service | null) => void;
+  onType: (value: string) => void;
+}) {
+  return (
+    <Combobox.Root
+      items={services}
+      value={value}
+      inputValue={text}
+      onValueChange={(next, { reason }) => {
+        if (reason === "item-press") onChange(next);
+      }}
+      onInputValueChange={(next, { reason }) => {
+        // Closing suggestions also clears Base UI's internal filter. Keep the
+        // user's actual search text until they edit it or select a category.
+        if (reason === "input-change") onType(next);
+      }}
+      itemToStringLabel={(item) => item.label}
+      itemToStringValue={(item) => item.slug}
+      filter={matchesService}
+    >
+      <div className="flex items-center gap-1">
+        <Combobox.Input
+          id="simple-service"
+          placeholder="e.g. Bridal makeup"
+          enterKeyHint="search"
+          maxLength={120}
+          className="mt-1 h-8 w-full min-w-0 bg-transparent text-base text-[#29382d] outline-none placeholder:text-[#828980]"
+        />
+        <Combobox.Trigger
+          type="button"
+          aria-label="Show service categories"
+          className="grid size-9 shrink-0 place-items-center rounded-lg text-[#5e6d5a] hover:bg-[#eaf0e7]"
+        >
+          <ChevronDown className="size-4" aria-hidden="true" />
+        </Combobox.Trigger>
+      </div>
+      <Combobox.Portal>
+        <Combobox.Positioner
+          align="start"
+          side="top"
+          sideOffset={10}
+          className={`z-50 w-[max(var(--anchor-width),15rem)] max-w-[var(--available-width)] ${services.some((item) => matchesService(item, text)) ? "" : "pointer-events-none"}`}
+        >
+          <Combobox.Popup className="overflow-hidden rounded-xl border border-[#e6e0d3] bg-white shadow-lg">
+            <Combobox.Empty className="px-4 py-3 text-sm text-[#5e6d5a] empty:hidden">
+              No matching categories. Press Enter to search by keyword.
+            </Combobox.Empty>
+            <Combobox.List className="max-h-[min(18rem,var(--available-height))] overflow-y-auto overscroll-contain p-1 empty:hidden">
+              {(item: Service) => (
+                <Combobox.Item
+                  key={item.slug}
+                  value={item}
+                  className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 py-2 text-sm text-[#29382d] data-highlighted:bg-[#eaf0e7] data-selected:font-semibold"
+                >
+                  {item.label}
+                </Combobox.Item>
+              )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
 function SimpleHero() {
   const router = useRouter();
   const { media } = useSiteMedia();
-  const [service, setService] = useState("");
+  const [service, setService] = useState<Service | null>(null);
+  const [searchText, setSearchText] = useState("");
   const [location, setLocation] = useState("");
   function search(event: React.FormEvent) {
     event.preventDefault();
     const params = new URLSearchParams();
-    if (service) params.set("categorySlug", service);
+    if (service?.slug) params.set("categorySlug", service.slug);
+    else if (searchText.trim()) params.set("q", searchText.trim());
     if (location.trim()) params.set("city", location.trim());
     router.push(params.size ? `/search?${params.toString()}` : "/search");
   }
@@ -119,21 +262,20 @@ function SimpleHero() {
                 htmlFor="simple-service"
                 className="block text-xs font-semibold text-[#5e6d5a]"
               >
-                What service do you need?
+                Vendor name, keyword or category
               </label>
-              <select
-                id="simple-service"
+              <ServicePicker
                 value={service}
-                onChange={(e) => setService(e.target.value)}
-                className="mt-1 h-8 w-full min-w-0 bg-transparent text-base text-[#29382d] outline-none"
-              >
-                <option value="">All services</option>
-                {homeCategories.map((item) => (
-                  <option key={item.slug} value={item.slug}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                text={searchText}
+                onChange={(category) => {
+                  setService(category);
+                  setSearchText(category?.slug ? category.label : "");
+                }}
+                onType={(text) => {
+                  setService(null);
+                  setSearchText(text);
+                }}
+              />
             </div>
           </div>
           <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#f7f8f4] px-4 py-3 focus-within:ring-2 focus-within:ring-[#9d865b]">
@@ -265,50 +407,7 @@ function SimpleVendors() {
         ) : vendors.length ? (
           <div className="grid gap-5 md:grid-cols-3">
             {vendors.map((vendor) => (
-              <Link
-                key={vendor.id}
-                href={`/business/${encodeURIComponent(vendor.id)}`}
-                className="group overflow-hidden rounded-2xl border border-[#e4e4d9] bg-white transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
-              >
-                <div className="h-48 bg-[#eaece3]">
-                  {vendor.coverImage ? (
-                    <img
-                      src={vendor.coverImage}
-                      alt={vendor.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                      onError={(event) =>
-                        fallbackImage(event, "/images/brand/nakathata-logo.jpg")
-                      }
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <Building2
-                        className="h-10 w-10 text-[#8b9983]"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  )}
-                </div>
-                <div className="p-5">
-                  <p className="mb-1 text-xs text-[#7a826f]">
-                    {vendor.category?.name || "Wedding & event services"}
-                  </p>
-                  <h3 className="text-xl font-semibold text-[#2f4231]">
-                    {vendor.name}
-                  </h3>
-                  {vendor.city && (
-                    <p className="mt-2 flex items-center gap-1.5 text-sm text-[#757a70]">
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                      {vendor.city}
-                    </p>
-                  )}
-                  <span className="mt-4 inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-[#355746] group-hover:underline">
-                    View profile{" "}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
+              <SimpleVendorCard key={vendor.id} vendor={vendor} />
             ))}
           </div>
         ) : (

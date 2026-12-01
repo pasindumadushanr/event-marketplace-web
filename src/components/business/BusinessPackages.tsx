@@ -26,10 +26,8 @@ export function BusinessPackages({
   previewOnly = false,
 }: BusinessPackagesProps) {
   const copy = serviceCardCopy(categoryName);
-  function contactButton(listing?: Package) {
-    const message = listing
-      ? `Hi ${businessName}, I found your business on Nakathata.lk. I'm interested in your "${listing.name}" package. Could you share the details and availability?`
-      : `Hi ${businessName}, I found your business on Nakathata.lk. Could you share details about your services and availability?`;
+  function contactButton(listing: Package) {
+    const message = `Hi ${businessName}, I found your business on Nakathata.lk. I'm interested in your "${listing.name}" package. Could you share the details and availability?`;
     const href = whatsappUrl(whatsapp, message);
     const style =
       "inline-flex w-full sm:w-auto min-h-12 items-center justify-center gap-2 rounded-xl bg-[#128c50] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d7040]";
@@ -39,18 +37,14 @@ export function BusinessPackages({
         target="_blank"
         rel="noopener noreferrer"
         className={style}
-        aria-label={
-          listing
-            ? `Ask about ${listing.name} on WhatsApp`
-            : "Contact vendor on WhatsApp"
-        }
+        aria-label={`Ask about ${listing.name} on WhatsApp`}
       >
-        <WhatsAppIcon className="h-5 w-5 shrink-0" /> Chat on WhatsApp
+        <WhatsAppIcon className="h-5 w-5 shrink-0" /> Ask about this package
       </a>
     ) : (
       <Button disabled className={`${style} disabled:opacity-60`}>
         <WhatsAppIcon className="h-5 w-5 shrink-0" />
-        {href ? "Chat on WhatsApp (preview)" : "WhatsApp not added yet"}
+        {href ? "Ask about this package (preview)" : "WhatsApp not added yet"}
       </Button>
     );
   }
@@ -73,7 +67,6 @@ export function BusinessPackages({
           This vendor creates custom packages tailored specifically to your
           event&apos;s unique needs rather than set pricing tiers.
         </p>
-        {contactButton()}
       </div>
     );
   }

@@ -8,6 +8,9 @@ const vendor = {
 };
 describe("Simple customer-first homepage", () => {
   beforeEach(() => {
+    cy.on("window:before:load", (win) => {
+      win.sessionStorage.setItem("nakathata_prelaunch_dismissed", "true");
+    });
     cy.intercept("GET", "**/admin/cms/public/platform-settings", {
       body: { ...DEFAULT_PLATFORM, analytics: { googleAnalyticsId: "" } },
     });
@@ -39,6 +42,36 @@ describe("Simple customer-first homepage", () => {
     cy.get("footer").should("be.visible");
     cy.screenshot("simple-homepage-desktop", { capture: "viewport" });
   });
+  it("shows a readable category badge on the homepage vendor photo", () => {
+    cy.viewport(320, 844);
+    cy.intercept("GET", "**/discovery/search*", {
+      body: {
+        data: [
+          {
+            ...vendor,
+            category: { name: "Wedding & Event Planners" },
+            categories: [
+              { id: "planner", name: "Wedding & Event Planners" },
+              { id: "video", name: "Videographers" },
+            ],
+          },
+          { ...vendor, id: "without-cover", name: "Studio Two", coverImage: "" },
+        ],
+      },
+    });
+    cy.visit("/");
+    cy.get('a[href="/business/simple-vendor"]').within(() => {
+      cy.get('[data-testid="homepage-vendor-categories"]')
+        .should("be.visible")
+        .and("contain.text", "Wedding & Event Planners")
+        .and("contain.text", "+1")
+        .and("contain.text", "Videographers");
+      cy.contains("h3", vendor.name).should("be.visible");
+    });
+    cy.get('a[href="/business/without-cover"] [data-testid="homepage-vendor-categories"]')
+      .should("be.visible").and("contain.text", "Photography");
+    cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(320));
+  });
   it("searches by service and custom town with no location permission", () => {
     const geolocation = cy.stub().as("locationPermission");
     cy.visit("/", {
@@ -49,7 +82,10 @@ describe("Simple customer-first homepage", () => {
         });
       },
     });
-    cy.get("#simple-service").select("photography-media");
+    cy.get("#simple-service").type("p");
+    cy.get('[role="option"]').should("have.length", 1);
+    cy.contains('[role="option"]', "Photography & Video").click();
+    cy.get("#simple-service").should("have.value", "Photography & Video");
     cy.get("#simple-location").type("  Walasmulla  ");
     cy.get("#simple-location").type("{enter}");
     cy.location("pathname").should("eq", "/search");
@@ -67,12 +103,59 @@ describe("Simple customer-first homepage", () => {
   it("allows browsing all vendors and a district without forcing a keyword", () => {
     cy.visit("/");
     cy.get("#simple-location").type("Matara");
-    cy.get('form[aria-label="Find wedding vendors"] button').click();
+    cy.contains('button[type="submit"]', "Find Vendors").click();
     cy.location("search").should("eq", "?city=Matara");
     cy.visit("/");
-    cy.get('form[aria-label="Find wedding vendors"] button').click();
+    cy.contains('button[type="submit"]', "Find Vendors").click();
     cy.location("pathname").should("eq", "/search");
     cy.location("search").should("eq", "");
+  });
+  it("searches by an arbitrary typed keyword and town on mobile", () => {
+    cy.viewport(390, 844);
+    cy.intercept("GET", "**/discovery/search*", (req) => {
+      if (req.query.q) req.alias = "keywordSearch";
+      req.reply({ body: { data: [vendor], meta: { total: 1 } } });
+    });
+    cy.visit("/");
+    cy.get("#simple-service").type("Bridal makeup");
+    cy.contains("No matching categories. Press Enter to search by keyword.").should("be.visible");
+    cy.get("#simple-location").type("Matara");
+    cy.get("#simple-service").should("have.value", "Bridal makeup");
+    cy.contains('button[type="submit"]', "Find Vendors").click();
+    cy.location("pathname").should("eq", "/search");
+    cy.location("search").then((query) => {
+      const params = new URLSearchParams(query);
+      expect(params.get("q")).to.equal("Bridal makeup");
+      expect(params.get("city")).to.equal("Matara");
+      expect(params.has("categorySlug")).to.equal(false);
+    });
+    cy.get('input[aria-label="Keyword"]').should("have.value", "Bridal makeup");
+    cy.wait("@keywordSearch").its("request.query").should("include", {
+      q: "Bridal makeup", city: "Matara",
+    });
+    cy.contains("h1", 'Results for "Bridal makeup"').should("be.visible");
+  });
+  it("uses a typed keyword instead of the old category after the input is edited", () => {
+    cy.visit("/");
+    cy.get("#simple-service").type("Photo");
+    cy.contains('[role="option"]', "Photography & Video").click();
+    cy.get("#simple-service").should("have.value", "Photography & Video");
+    cy.get("#simple-service").clear().type("Photo{enter}");
+    cy.location("pathname").should("eq", "/search");
+    cy.location("search").should("eq", "?q=Photo");
+  });
+  it("supports letter matching, empty results and keyboard selection", () => {
+    cy.viewport(320, 844);
+    cy.visit("/");
+    cy.get("#simple-service").type("zzz");
+    cy.contains("No matching categories").should("be.visible");
+    cy.get("#simple-service").clear().type("P");
+    cy.get('[role="option"]').should("have.length", 1);
+    cy.get("#simple-service").type("{downarrow}{enter}");
+    cy.get("#simple-service").should("have.value", "Photography & Video");
+    cy.location("pathname").should("eq", "/");
+    cy.contains('button[type="submit"]', "Find Vendors").click();
+    cy.location("search").should("eq", "?categorySlug=photography-media");
   });
   it("keeps uploaded hero images and category navigation working", () => {
     cy.intercept("GET", "**/admin/cms/public/settings/SITE_MEDIA", {

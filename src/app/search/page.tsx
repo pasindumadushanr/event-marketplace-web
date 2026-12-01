@@ -217,6 +217,8 @@ function SearchContent() {
                 </label>
                 <Input
                   placeholder="Wedding, DJ, Floral..."
+                  aria-label="Keyword"
+                  maxLength={120}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />

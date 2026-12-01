@@ -2,6 +2,7 @@
 import { Phone, Mail, Globe, Play } from "lucide-react";
 import { whatsappEnquiryUrl } from "@/lib/whatsapp";
 import { publicContactUrl } from "@/lib/vendor-contact";
+import { ShortlistButton } from "@/components/discovery/ShortlistButton";
 import {
   WhatsAppIcon,
   InstagramIcon,
@@ -9,6 +10,7 @@ import {
 } from "@/components/ui/social-icons";
 
 interface BusinessContactProps {
+  businessId?: string;
   contact: {
     phone: string;
     email: string;
@@ -27,7 +29,7 @@ const socials = [
   { field: "tiktok", label: "TikTok", Icon: TikTokIcon },
 ] as const;
 
-export function BusinessContact({ contact }: BusinessContactProps) {
+export function BusinessContact({ contact, businessId }: BusinessContactProps) {
   const whatsappHref = whatsappEnquiryUrl(contact.whatsapp);
   const website = publicContactUrl(contact.website);
   return (
@@ -41,7 +43,7 @@ export function BusinessContact({ contact }: BusinessContactProps) {
       <p className="text-sm text-slate-500 mb-5">
         Connect directly to discuss your event.
       </p>
-      {whatsappHref && (
+      {whatsappHref ? (
         <a
           href={whatsappHref}
           aria-label="Contact vendor on WhatsApp (opens outside Nakathata.lk)"
@@ -51,7 +53,11 @@ export function BusinessContact({ contact }: BusinessContactProps) {
         >
           <WhatsAppIcon className="h-6 w-6 shrink-0" /> Chat on WhatsApp
         </a>
-      )}
+      ) : businessId ? (
+        <p className="mb-3 text-sm text-slate-500">
+          WhatsApp contact is not available for this vendor yet.
+        </p>
+      ) : null}
       <div className="space-y-1">
         {contact.phone && (
           <a
@@ -100,6 +106,11 @@ export function BusinessContact({ contact }: BusinessContactProps) {
               </a>
             ) : null;
           })}
+        </div>
+      )}
+      {businessId && (
+        <div className="mt-5 border-t border-emerald-100 pt-4">
+          <ShortlistButton businessId={businessId} />
         </div>
       )}
     </section>

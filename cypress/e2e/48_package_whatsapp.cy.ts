@@ -39,6 +39,7 @@ describe("Package WhatsApp contact", () => {
     cy.wait("@profile");
     cy.get('[aria-label="Services and packages"]').within(() => {
       cy.get('a[aria-label="Ask about Photo & Video on WhatsApp"]')
+        .should("contain.text", "Ask about this package")
         .should("have.attr", "target", "_blank")
         .invoke("attr", "href")
         .then((href) => {

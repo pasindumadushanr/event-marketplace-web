@@ -108,12 +108,11 @@ describe("Direct vendor contact and social links", () => {
     cy.get('a[aria-label="View Wedding Studio"]').click();
     cy.location("pathname").should("eq", "/business/vendor-test");
   });
-  it("keeps mobile WhatsApp visible and displays labeled public social buttons", () => {
+  it("shows one general WhatsApp button on mobile alongside the other contact options", () => {
     cy.intercept("GET", "**/discovery/vendors/vendor-test", { body: original });
     cy.viewport(390, 844);
     cy.visit("/business/vendor-test");
-    cy.get('section[aria-label="Contact this vendor"]').within(() => {
-      cy.contains("+94771234567").should("exist");
+    cy.get('section[aria-label="Vendor contact and social media"]').within(() => {
       cy.contains("a", "Chat on WhatsApp").should(
         "have.attr",
         "href",
@@ -124,11 +123,13 @@ describe("Direct vendor contact and social links", () => {
       cy.contains("Message Vendor").should("not.exist");
       cy.get('button[aria-label="Save to shortlist"]').should("exist");
     });
-    cy.get('[aria-label="Quick contact"]').within(() => {
-      cy.contains("a", "WhatsApp")
-        .should("be.visible")
-        .and("have.attr", "href", whatsappEnquiryUrl("0771234567"));
+    cy.get("main").within(() => {
+      cy.get('a[href^="https://wa.me"]').filter((_index, link) =>
+        link.getAttribute("href") === whatsappEnquiryUrl("0771234567"),
+      ).should("have.length", 1).and("be.visible");
+      cy.get('[aria-label="Quick contact"]').should("not.exist");
     });
+    cy.get('[data-profile-section="packages"] a[href^="https://wa.me"]').should("not.exist");
     cy.get('[aria-label="Vendor contact and social media"]').within(() => {
       for (const [name, field] of [
         ["Facebook", "facebook"],
@@ -224,7 +225,7 @@ describe("Direct vendor contact and social links", () => {
     );
     cy.visit("/business/vendor-test");
     cy.get(
-      'section[aria-label="Contact this vendor"] a[href^="https://wa.me"]',
+      'section[aria-label="Vendor contact and social media"] a[href^="https://wa.me"]',
     ).should("not.exist");
     cy.get('a[aria-label="Visit vendor on Instagram"]').should("not.exist");
   });

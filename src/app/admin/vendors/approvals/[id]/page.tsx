@@ -670,12 +670,22 @@ export default function ApplicationDetailPage() {
                       {event.message}
                     </p>
                   )}
+                  {event.action === "SUBMITTED" && event.notificationStatus === "NOT_REQUIRED" && (
+                    <p className="mt-2 text-xs text-slate-500">
+                      Admin email status was not tracked for this submission.
+                    </p>
+                  )}
                   {event.notificationStatus !== "NOT_REQUIRED" && (
                     <div className="mt-2 text-xs text-slate-500">
+                      <p className="font-semibold">
+                        {event.action === "SUBMITTED" ? "Email to admin" : "Email to vendor"}
+                      </p>
                       <p>
                         {event.notificationStatus === "SENT"
                           ? "Email accepted by provider"
-                          : `Email: ${event.notificationStatus.toLowerCase()}`}
+                          : event.notificationStatus === "SUPERSEDED"
+                            ? "No longer needed"
+                            : `Email: ${event.notificationStatus.toLowerCase()}`}
                       </p>
                       {["FAILED", "PENDING", "SENDING"].includes(
                         event.notificationStatus,
@@ -685,7 +695,7 @@ export default function ApplicationDetailPage() {
                           disabled={busy || loading}
                           onClick={() => retryEmail(event.id)}
                         >
-                          Retry email notification
+                          {event.action === "SUBMITTED" ? "Retry admin email" : "Retry email notification"}
                         </button>
                       )}
                     </div>

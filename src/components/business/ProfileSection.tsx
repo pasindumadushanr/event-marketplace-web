@@ -6,7 +6,6 @@ import styles from "./ProfileLayout.module.css";
 export const profileSectionOrder = {
   hero: "order-none",
   contact: "order-0",
-  contactAction: "order-1",
   about: "order-2",
   gallery: "order-3",
   packages: "order-4",

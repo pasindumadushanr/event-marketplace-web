@@ -16,7 +16,6 @@ import { BusinessPackages } from "@/components/business/BusinessPackages";
 import { BusinessReviews } from "@/components/business/BusinessReviews";
 import { BusinessFAQ } from "@/components/business/BusinessFAQ";
 import { BusinessPolicies } from "@/components/business/BusinessPolicies";
-import { BusinessCTA } from "@/components/business/BusinessCTA";
 import { BusinessAvailability } from "@/components/business/BusinessAvailability";
 import { BusinessHours } from "@/components/business/BusinessHours";
 import { BusinessContact } from "@/components/business/BusinessContact";
@@ -112,7 +111,7 @@ export default function BusinessProfileClient({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans pb-24 lg:pb-0">
+    <div className="min-h-screen bg-slate-50 font-sans">
       <div className="bg-slate-900">
         <Navbar />
       </div>
@@ -154,10 +153,10 @@ export default function BusinessProfileClient({
         <div className={`${profileLayout.sections} grid grid-cols-1 lg:grid-cols-12 gap-8 mt-5 lg:mt-8`}>
           <div className="contents lg:block lg:order-2 lg:col-span-4">
             <div className="contents lg:flex lg:flex-col lg:gap-6 lg:sticky lg:top-28">
-              <ProfileSection name="contactAction">
-                <BusinessCTA
+              <ProfileSection name="contact">
+                <BusinessContact
                   businessId={business.id}
-                  whatsapp={business.contact.whatsapp}
+                  contact={business.contact}
                 />
               </ProfileSection>
               <ProfileSection name="availability">
@@ -165,9 +164,6 @@ export default function BusinessProfileClient({
               </ProfileSection>
               <ProfileSection name="hours">
                 <BusinessHours hours={business.businessHours} />
-              </ProfileSection>
-              <ProfileSection name="contact">
-                <BusinessContact contact={business.contact} />
               </ProfileSection>
               <ProfileSection name="location">
                 <BusinessLocation location={business.location} />

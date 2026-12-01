@@ -285,6 +285,32 @@ describe("Vendor approval workspace", () => {
     cy.contains("Email accepted by provider").should("be.visible");
     cy.screenshot("application-request-history", { capture: "viewport" });
   });
+  it("shows and retries a failed admin email without making a review decision", () => {
+    const data = details();
+    data.history.items = [{
+      id: "submission-event",
+      action: "SUBMITTED",
+      actorName: "Real Vendor",
+      createdAt: "2026-10-01T12:00:00Z",
+      notificationStatus: "FAILED",
+    }];
+    data.history.total = 1;
+    mocks(data);
+    cy.intercept("POST", `**/admin/vendors/applications/${id}/notifications/submission-event/retry`, (req) => {
+      data.history.items[0].notificationStatus = "SENT";
+      req.reply({ body: { notification: "SENT" } });
+    }).as("retryAdminAlert");
+    cy.visit(`/admin/vendors/approvals/${id}`, { onBeforeLoad: (win) => auth(win) });
+    cy.wait("@detail");
+    cy.contains("Email to admin").should("be.visible");
+    cy.contains("Email: failed").should("be.visible");
+    cy.contains("button", "Retry admin email").click();
+    cy.wait("@retryAdminAlert");
+    cy.wait("@detail");
+    cy.contains("Email accepted by provider").should("be.visible");
+    cy.contains("Public profile not published").should("be.visible");
+    cy.contains("button", "Retry admin email").should("not.exist");
+  });
   it("explains that approval publishes the profile immediately", () => {
     const data = details();
     mocks(data);

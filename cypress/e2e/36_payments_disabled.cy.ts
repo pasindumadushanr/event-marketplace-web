@@ -39,7 +39,7 @@ describe("Launch without online payments", () => {
       },
     });
     cy.contains("button", "Book Now").should("not.exist");
-    cy.get('section[aria-label="Contact this vendor"]').should("be.visible");
+    cy.get('section[aria-label="Vendor contact and social media"]').should("be.visible");
     cy.contains("button", "Request a Quote").should("not.exist");
     cy.get('a[aria-label="Ask about Full day photography on WhatsApp"]')
       .should("have.attr", "href")
