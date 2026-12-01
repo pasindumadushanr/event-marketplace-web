@@ -86,6 +86,34 @@ describe("Visual business editor as vendor home", () => {
     cy.contains("button", "Easy setup").should("be.visible");
     cy.contains("button", "Full dashboard").should("be.visible");
   });
+  it("saves a TikTok profile link from mobile contact details and shows it on the profile", () => {
+    cy.viewport(375, 812);
+    visitHome();
+    const tiktok = "https://www.tiktok.com/@sunriseweddings";
+    cy.intercept("PATCH", "**/vendor/business", (req) => {
+      expect(req.body.profileSettings).to.have.property("tiktok", tiktok);
+      expect(req.body).not.to.have.property("status");
+      req.reply({
+        body: {
+          ...savedBusiness,
+          profileSettings: { ...savedBusiness.profileSettings, tiktok },
+        },
+      });
+    }).as("saveTikTok");
+    cy.get('[aria-label="Edit Contact details"]').click();
+    cy.contains("label", "TikTok profile link").find("input").type("example.com/studio");
+    cy.contains("button", "Save changes").click();
+    cy.contains("Enter a TikTok profile link").should("be.visible");
+    cy.get("@saveTikTok.all").should("have.length", 0);
+    cy.contains("label", "TikTok profile link").find("input").clear().type("www.tiktok.com/@sunriseweddings");
+    cy.contains("button", "Save changes").click();
+    cy.wait("@saveTikTok");
+    cy.get('[data-profile-section="contact"] a[aria-label="Visit vendor on TikTok"]')
+      .should("be.visible")
+      .and("have.attr", "href", tiktok);
+    cy.get('[aria-label="Edit Contact details"]').click();
+    cy.contains("label", "TikTok profile link").find("input").should("have.value", tiktok);
+  });
   for (const status of ["PENDING", "UNDER_REVIEW", "NEEDS_INFO", "REJECTED"])
     it(`lets ${status} vendors edit a private profile`, () => {
       visitHome(status);
@@ -99,7 +127,11 @@ describe("Visual business editor as vendor home", () => {
     visitHome("PENDING");
     let status = "PENDING";
     cy.intercept("GET", "**/vendor/business/onboarding/status", (req) => {
-      req.reply({ body: { emailVerified: true, vendorStatus: status } });
+      req.reply({ body: {
+        emailVerified: true,
+        vendorStatus: status,
+        status: status === "APPROVED" ? "ACTIVE" : "INACTIVE",
+      } });
     });
     cy.intercept("PATCH", "**/vendor/business", (req) => {
       req.reply({ body: { ...savedBusiness, vendorStatus: status } });
@@ -114,10 +146,7 @@ describe("Visual business editor as vendor home", () => {
       status = "UNDER_REVIEW";
       req.reply({ body: { vendorStatus: status, reviewStale: false } });
     }).as("submitReview");
-    cy.intercept("PATCH", "**/vendor/business/publish", (req) => {
-      expect(status).to.equal("APPROVED");
-      req.reply({ body: { status: "ACTIVE" } });
-    }).as("publish");
+    cy.intercept("PATCH", "**/vendor/business/publish").as("publish");
     cy.get("#profile-publication").within(() => {
       cy.contains("h2", "Preview your page before review").should("be.visible");
       cy.contains("button", "Preview my page").click();
@@ -135,11 +164,10 @@ describe("Visual business editor as vendor home", () => {
       cy.contains("button", "Publish my page").should("not.exist");
       cy.then(() => { status = "APPROVED"; });
       cy.contains("button", "Refresh review status").click();
-      cy.contains("h2", "Approved — publish your page").should("be.visible");
-      cy.contains("button", "Publish my page").click();
     });
-    cy.wait("@publish");
-    cy.contains("Your page is now visible to customers.").should("be.visible");
+    cy.get("#profile-publication").should("not.exist");
+    cy.contains("Your page is live. Saved edits appear publicly.").should("be.visible");
+    cy.get("@publish.all").should("have.length", 0);
   });
   it("shows a status error rather than opening the editor on a failed status check", () => {
     visitHome();

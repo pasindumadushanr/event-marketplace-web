@@ -190,7 +190,7 @@ export default function ApplicationDetailPage() {
     if (
       !confirm(
         action === "approve"
-          ? "Approve this profile? It will remain private until the vendor publishes it."
+          ? "Approve and publish this profile now? Customers will be able to see it immediately."
           : action === "reject"
             ? "Reject this application and notify the vendor with this reason?"
             : "Send this request to the vendor? They can update and resubmit.",
@@ -208,7 +208,7 @@ export default function ApplicationDetailPage() {
             : { submittedAt: data?.application.submittedAt },
       );
       if (applicationId.current !== id) return;
-      toast.success("Review decision saved.");
+      toast.success(action === "approve" ? "Profile approved and published." : "Review decision saved.");
       if (result.data.notification !== "SENT")
         toast.warning(
           "Decision saved, but email was not confirmed. Check the history and retry if needed.",
@@ -559,16 +559,15 @@ export default function ApplicationDetailPage() {
                     className="mt-2 w-full rounded-xl border p-3 text-sm"
                   >
                     <option value="request-information">
-                      Request more information
+                      Request changes
                     </option>
-                    <option value="approve">Approve profile</option>
+                    <option value="approve">Approve &amp; publish</option>
                     <option value="reject">Reject application</option>
                   </select>
                 </label>
                 {action === "approve" ? (
                   <p className="rounded-xl bg-teal-50 p-4 text-sm text-teal-900">
-                    The vendor can publish this approved profile from their dashboard.
-                    It stays private until they do.
+                    This profile will go live immediately. We’ll email the vendor to let them know.
                   </p>
                 ) : (
                   <label className="block text-sm font-medium">
@@ -598,10 +597,10 @@ export default function ApplicationDetailPage() {
                   {busy
                     ? "Saving…"
                     : action === "approve"
-                      ? "Approve application"
+                      ? "Approve & publish"
                       : action === "reject"
                         ? "Reject application"
-                        : "Request more information"}
+                        : "Request changes"}
                 </Button>
               </form>
             ) : (

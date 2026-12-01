@@ -273,7 +273,7 @@ describe("Vendor approval workspace", () => {
     cy.get('[aria-label="Vendor message"]').type(
       "Upload a clearer registration document",
     );
-    cy.contains("button", "Request more information").click();
+    cy.contains("button", "Request changes").click();
     cy.wait("@request");
     cy.wait("@detail");
     cy.contains("Waiting for the vendor to update and resubmit").should(
@@ -285,14 +285,16 @@ describe("Vendor approval workspace", () => {
     cy.contains("Email accepted by provider").should("be.visible");
     cy.screenshot("application-request-history", { capture: "viewport" });
   });
-  it("approves applications with explicit separate publishing instructions", () => {
+  it("explains that approval publishes the profile immediately", () => {
     const data = details();
     mocks(data);
     cy.intercept(
       "PATCH",
       `**/admin/vendors/applications/${id}/approve`,
       (req) => {
+        expect(req.body.submittedAt).to.equal(data.application.submittedAt);
         data.application.vendorStatus = "APPROVED";
+        data.application.status = "ACTIVE";
         req.reply({ body: { notification: "SENT" } });
       },
     ).as("approve");
@@ -301,11 +303,11 @@ describe("Vendor approval workspace", () => {
     });
     cy.wait("@detail");
     cy.get('[aria-label="Review action"]').select("approve");
-    cy.contains("It stays private until they do.").should("be.visible");
-    cy.contains("button", "Approve application").click();
+    cy.contains("This profile will go live immediately.").should("be.visible");
+    cy.contains("button", "Approve & publish").click();
     cy.wait("@approve");
     cy.wait("@detail");
-    cy.contains("Public profile not published").should("be.visible");
+    cy.contains("Public profile published").should("be.visible");
     cy.contains("Approve & Activate").should("not.exist");
   });
   it("keeps a rejection reason on failed save, then displays the saved decision", () => {

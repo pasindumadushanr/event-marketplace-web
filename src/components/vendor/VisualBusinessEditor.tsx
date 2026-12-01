@@ -14,6 +14,7 @@ import { VendorPublicationStatus } from "@/components/vendor/VendorPublicationSt
 import { Pencil, Eye, X, Save, ArrowLeft } from "lucide-react";
 import api from "@/lib/api";
 import { mapBusinessData } from "@/lib/map-business-profile";
+import { publicContactUrl } from "@/lib/vendor-contact";
 import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
 import { VisualProfileFields } from "@/components/vendor/VisualProfileFields";
 import {
@@ -90,6 +91,7 @@ export function VisualBusinessEditor() {
   const [publication, setPublication] = useState<{
     vendorStatus: string;
     emailVerified: boolean;
+    status?: ProfileData["status"];
     reviewStale?: boolean;
     informationRequest?: string | null;
     rejectionReason?: string | null;
@@ -116,8 +118,9 @@ export function VisualBusinessEditor() {
   }, []);
   const readPublication = useCallback(async () => {
     try {
-      const { data } = await api.get("/vendor/business/onboarding/status");
+      const { data } = await api.get<NonNullable<typeof publication>>("/vendor/business/onboarding/status");
       setPublication(data);
+      return data;
     } catch {
       setPublication(null);
     }
@@ -363,6 +366,12 @@ export function VisualBusinessEditor() {
         }
       }
     }
+    const tiktokInput = active === "contact" ? draft.profileSettings.tiktok?.trim() : "";
+    const tiktok = tiktokInput ? publicContactUrl(tiktokInput, "tiktok") : "";
+    if (tiktokInput && !tiktok) {
+      setError("Enter a TikTok profile link, like https://www.tiktok.com/@yourbusiness.");
+      return;
+    }
     const service = draft.packages.find((item) => item.id === serviceId);
     if (
       active === "packages" &&
@@ -379,6 +388,9 @@ export function VisualBusinessEditor() {
     setSaving(true);
     try {
       let next = { ...draft };
+      if (active === "contact") {
+        next.profileSettings = { ...next.profileSettings, tiktok: tiktok ?? "" };
+      }
       if (active === "gallery") {
         if (removedPhoto) {
           await api.delete(`/vendor/gallery/${removedPhoto}`);
@@ -569,7 +581,20 @@ export function VisualBusinessEditor() {
           onRefresh={async () => {
             setSaving(true);
             setError("");
-            await readPublication();
+            const latest = await readPublication();
+            if (latest?.status === "ACTIVE") {
+              const visibility = {
+                status: latest.status,
+                vendorStatus: latest.vendorStatus,
+                informationRequest: null,
+                rejectionReason: null,
+              };
+              setSaved((current) => current && { ...current, ...visibility });
+              setDraft((current) => current && { ...current, ...visibility });
+              updateBusinessLocally(visibility);
+            } else if (!latest) {
+              setError("Could not refresh review status. Please try again.");
+            }
             setSaving(false);
           }}
           onPublish={togglePublish}

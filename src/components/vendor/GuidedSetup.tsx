@@ -203,7 +203,7 @@ export function GuidedSetup() {
                     <p role="status" className="mt-3 text-sm text-slate-700">
                       {resources.account.informationRequest || resources.account.rejectionReason ||
                         (progress.waitingForReview
-                          ? "Your profile is under review and stays private until you publish it."
+                          ? "Your profile is private during review and will go live automatically when approved."
                           : resources.account.reviewStale
                             ? "You changed your profile. Submit the updated version for review."
                             : "Submit your finished profile for approval before publishing.")}

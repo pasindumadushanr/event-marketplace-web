@@ -15,7 +15,7 @@ type Props = {
   onPublish: () => void;
 };
 
-const steps = ["Preview", "Send to admin", "Admin approval", "Publish"];
+const steps = ["Preview", "Send to admin", "Admin approval", "Go live"];
 const actionStyle = "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#183e38] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#25574d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183e38] disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit";
 
 export function VendorPublicationStatus({
@@ -33,7 +33,7 @@ export function VendorPublicationStatus({
             : progress.canSubmitForReview ? "Ready to send to admin"
               : "Preview your page before review";
   const detail = !progress ? "Your saved profile is unchanged. Check the status again to see your next step."
-    : waiting ? "Your profile was sent to admin and is still private. Once approved, return here to publish it."
+    : waiting ? "Your profile stays private during review. It will go live automatically when approved."
       : dirty ? "Save the section you’re editing before continuing."
         : required.length ? "Complete the items in your checklist so you can preview and submit your profile."
           : progress.canPublish ? "Admin has approved your profile. Publish it when you’re ready for customers to see it."

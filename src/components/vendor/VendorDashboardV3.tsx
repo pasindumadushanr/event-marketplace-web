@@ -270,7 +270,7 @@ export function VendorDashboardV3() {
           ) : (
             <p className="mt-3 text-sm text-emerald-800">
               {progress.waitingForReview
-                ? "Your profile is under review and is still private."
+                ? "Your profile is private during review and will go live automatically when approved."
                 : progress.needsReview
                   ? "Submit your finished profile for review before publishing."
                   : "Everything is ready. You can show your page to customers now."}

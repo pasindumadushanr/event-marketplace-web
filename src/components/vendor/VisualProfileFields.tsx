@@ -114,6 +114,18 @@ export function VisualProfileFields({
           ),
         )}
         <label className="visual-field">
+          TikTok profile link
+          <input
+            type="text"
+            inputMode="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="https://www.tiktok.com/@yourbusiness"
+            value={data.profileSettings.tiktok || ""}
+            onChange={(e) => setting("tiktok", e.target.value)}
+          />
+        </label>
+        <label className="visual-field">
           WhatsApp number
           <input
             type="tel"

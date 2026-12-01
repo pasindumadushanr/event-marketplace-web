@@ -567,7 +567,7 @@ export default function VendorOnboardingWizard() {
                 </h4>
                 <p className="text-sm">
                   {t(
-                    "You can start editing as soon as you save these details. Your page stays private until you submit it for review, receive approval, and publish it.",
+                    "You can start editing as soon as you save these details. Submit your finished profile for review. It will go live automatically when approved.",
                   )}
                 </p>
               </div>
