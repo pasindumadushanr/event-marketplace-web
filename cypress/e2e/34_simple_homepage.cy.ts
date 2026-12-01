@@ -42,7 +42,7 @@ describe("Simple customer-first homepage", () => {
     cy.get("footer").should("be.visible");
     cy.screenshot("simple-homepage-desktop", { capture: "viewport" });
   });
-  it("shows a readable category badge on the homepage vendor photo", () => {
+  it("shows readable category badges below the unobstructed vendor photo", () => {
     cy.viewport(320, 844);
     cy.intercept("GET", "**/discovery/search*", {
       body: {
@@ -66,13 +66,19 @@ describe("Simple customer-first homepage", () => {
         .and("contain.text", "Wedding & Event Planners")
         .and("contain.text", "+1")
         .and("contain.text", "Videographers");
+      cy.get('[data-testid="homepage-vendor-cover"]').should(($cover) => {
+        const cover = $cover[0];
+        const category = cover.parentElement!.querySelector('[data-testid="homepage-vendor-categories"]')!;
+        expect(cover.contains(category)).to.be.false;
+        expect(category.getBoundingClientRect().top).to.be.at.least(cover.getBoundingClientRect().bottom);
+      });
       cy.contains("h3", vendor.name).should("be.visible");
     });
     cy.get('a[href="/business/without-cover"] [data-testid="homepage-vendor-categories"]')
       .should("be.visible").and("contain.text", "Photography");
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(320));
   });
-  it("shows a wide vendor cover with an inset details panel and an easy-to-reach profile action", () => {
+  it("keeps a lone vendor compact on desktop and easy to tap on mobile", () => {
     cy.viewport(1280, 900);
     cy.visit("/");
     const grid = '[data-testid="homepage-vendor-grid"]';
@@ -84,13 +90,11 @@ describe("Simple customer-first homepage", () => {
       const bounds = card.getBoundingClientRect();
       const image = card.querySelector(cover)!.getBoundingClientRect();
       const body = card.querySelector(details)!.getBoundingClientRect();
-      const title = card.querySelector("h3")!.getBoundingClientRect();
       const button = card.querySelector(action)!.getBoundingClientRect();
-      expect(bounds.width).to.be.closeTo(card.parentElement!.getBoundingClientRect().width, 1);
-      expect(image.width).to.be.greaterThan(bounds.width * 0.95);
-      expect(body.left).to.be.greaterThan(image.left);
-      expect(image.bottom - body.top).to.be.within(16, 40);
-      expect(button.left).to.be.greaterThan(title.right);
+      expect(bounds.width).to.be.lessThan(card.parentElement!.getBoundingClientRect().width / 4);
+      expect(image.width).to.be.greaterThan(bounds.width * 0.9);
+      expect(image.height / image.width).to.be.closeTo(0.8, 0.01);
+      expect(body.top).to.be.at.least(image.bottom);
       expect(button.height).to.be.at.least(44);
     });
     cy.viewport(390, 844);
@@ -99,33 +103,40 @@ describe("Simple customer-first homepage", () => {
       const body = $grid[0].querySelector(details)!.getBoundingClientRect();
       const title = $grid[0].querySelector("h3")!.getBoundingClientRect();
       const button = $grid[0].querySelector(action)!.getBoundingClientRect();
-      expect(image.bottom - body.top).to.be.within(16, 40);
-      expect(body.width).to.be.lessThan(image.width);
+      expect(body.top).to.be.at.least(image.bottom);
+      expect($grid[0].firstElementChild!.getBoundingClientRect().width).to.be.closeTo($grid[0].getBoundingClientRect().width, 1);
+      expect(image.height / image.width).to.be.closeTo(0.8, 0.01);
       expect(button.top).to.be.greaterThan(title.bottom);
       expect(button.width).to.be.greaterThan(body.width * 0.8);
     });
   });
-  for (const count of [2, 3]) {
-    it(`distributes ${count} vendors evenly across the desktop row`, () => {
-      cy.viewport(1280, 900);
-      cy.intercept("GET", "**/discovery/search*", {
-        body: { data: Array.from({ length: count }, (_, index) => ({
+  it("fits four vendors on wide desktop and three on smaller desktop", () => {
+      cy.viewport(1440, 900);
+      cy.intercept("GET", "**/discovery/search*limit=4", {
+        body: { data: Array.from({ length: 4 }, (_, index) => ({
           ...vendor, id: `vendor-${index}`, name: `Wedding Studio ${index + 1}`,
         })) },
       });
       cy.visit("/");
-      cy.get('[data-testid="homepage-vendor-grid"]').children().should("have.length", count).and(($cards) => {
+      const cardsInGrid = () => cy.get('[data-testid="homepage-vendor-grid"]').children();
+      cardsInGrid().should("have.length", 4).and(($cards) => {
         const bounds = $cards[0].parentElement!.getBoundingClientRect();
         const cards = [...$cards].map((card) => card.getBoundingClientRect());
         expect(cards[0].left).to.be.closeTo(bounds.left, 1);
-        expect(cards[count - 1].right).to.be.closeTo(bounds.right, 1);
+        expect(cards[3].right).to.be.closeTo(bounds.right, 1);
         for (const card of cards) {
           expect(card.top).to.be.closeTo(cards[0].top, 1);
           expect(card.width).to.be.closeTo(cards[0].width, 1);
         }
       });
-    });
-  }
+      cy.viewport(1024, 900);
+      cardsInGrid().should(($cards) => {
+        const cards = [...$cards].map((card) => card.getBoundingClientRect());
+        expect(cards[2].top).to.be.closeTo(cards[0].top, 1);
+        expect(cards[3].top).to.be.greaterThan(cards[0].bottom);
+        expect(cards[3].left).to.be.closeTo(cards[0].left, 1);
+      });
+  });
   it("searches by service and custom town with no location permission", () => {
     const geolocation = cy.stub().as("locationPermission");
     cy.visit("/", {
