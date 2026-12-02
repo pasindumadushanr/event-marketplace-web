@@ -10,6 +10,10 @@ const profile = {
   category: { id: "photo", name: "Photographers" },
   phone: "0771234567",
   email: "test@example.com",
+  website: "https://studio.lk",
+  facebook: "https://facebook.com/weddingstudio",
+  instagram: "https://instagram.com/weddingstudio",
+  youtube: "https://youtube.com/@weddingstudio",
   city: "Colombo",
   address: "10 Main Street",
   logo: "/images/brand/nakathata-logo.jpg",
@@ -79,6 +83,7 @@ function assertEvenMobileSpacing() {
   cy.get("[data-profile-section]").should((elements) => {
     const cards = [...elements]
       .filter((element) => element.getBoundingClientRect().height > 0)
+      .filter((element) => !element.parentElement?.closest("[data-profile-section]"))
       .map((element) => ({
         name: element.getAttribute("data-profile-section"),
         rect: element.getBoundingClientRect(),
@@ -126,10 +131,49 @@ describe("Mobile vendor profile section order", () => {
     });
     assertMobileOrder();
     assertEvenMobileSpacing();
+    cy.get('[data-profile-section="hero"]').within(() => {
+      cy.get('[aria-label="Business categories"]').should("contain.text", "Photographers");
+      cy.contains("0 (0 Reviews)").should("not.exist");
+      cy.get('[data-profile-section="contact"]').should("have.length", 1).within(() => {
+        cy.get('[data-testid="vendor-primary-actions"]').should("contain.text", "Chat on WhatsApp").and("contain.text", "Save");
+        cy.get('[data-testid="vendor-social-links"] a').should(($links) => {
+          const [first, ...others] = [...$links].map((link) => link.getBoundingClientRect());
+          expect(first.height).to.be.at.least(44);
+          for (const link of others) {
+            expect(link.top).to.be.closeTo(first.top, 1);
+            expect(link.width).to.be.closeTo(first.width, 1);
+          }
+        });
+        for (const [network, color] of [
+          ["Facebook", "rgb(8, 102, 255)"],
+          ["Instagram", "rgb(193, 53, 132)"],
+          ["YouTube", "rgb(230, 0, 0)"],
+        ]) {
+          cy.get(`a[aria-label="Visit vendor on ${network}"]`).should("be.visible").find("svg")
+            .should(($icon) => {
+              expect($icon.css("color")).to.equal(color);
+              expect($icon[0].getBoundingClientRect().width).to.be.at.least(20);
+            });
+        }
+        cy.get("summary").should("not.exist");
+        cy.get('[data-testid="vendor-direct-contact"]').should("have.css", "border-left-width", "0px");
+        cy.get('[data-testid="vendor-direct-contact"]').within(() => {
+          cy.contains("h3", "Contact details").should("have.css", "border-bottom-width", "1px");
+          cy.contains("h3", "Contact details").should("have.css", "font-size", "16px");
+          cy.get('a[href^="tel:"]').should("be.visible");
+          cy.get('a[href^="mailto:"]').should("be.visible");
+          cy.contains("a", "Visit website").should("be.visible");
+        });
+      });
+    });
+    cy.get('main [data-profile-section="contact"]').should("have.length", 1);
     cy.get('[data-profile-section="contact"] a[href^="https://wa.me"]')
       .should("have.length", 1)
       .should("have.attr", "href")
       .and("include", "wa.me/94771234567");
+    cy.viewport(390, 960);
+    cy.scrollTo("top");
+    cy.screenshot("merged-vendor-header-mobile", { capture: "viewport" });
   });
   it("uses the same mobile order in the visual editor and customer preview", () => {
     cy.viewport(375, 812);
@@ -137,6 +181,7 @@ describe("Mobile vendor profile section order", () => {
     assertMobileOrder();
     assertEvenMobileSpacing();
     cy.contains("button", "View as customer").click();
+    cy.get('[data-profile-section="hero"] [data-profile-section="contact"]').should("be.visible");
     assertMobileOrder();
     assertEvenMobileSpacing();
     cy.get('[aria-label="Edit Name, logo & cover"]').should("not.exist");
@@ -175,8 +220,33 @@ describe("Mobile vendor profile section order", () => {
     cy.visit(publicProfilePath);
     cy.get('[aria-label="Breadcrumb"]').should("not.be.visible");
     cy.get('nav[aria-label="Vendor breadcrumb"]').should("be.visible").and("contain.text", profile.name);
+    cy.get('[data-profile-section="hero"]').should(($hero) => {
+      const heading = $hero[0].querySelector("h1")!.getBoundingClientRect();
+      const panel = $hero[0].querySelector('[data-profile-section="contact"]')!.getBoundingClientRect();
+      expect(panel.left).to.be.greaterThan(heading.right);
+      expect(panel.top).to.be.closeTo(heading.top, 1);
+      expect(panel.height, "compact desktop contact area").to.be.at.most(165);
+    });
+    cy.get('[aria-label="Vendor contact and social media"]').should(($contact) => {
+      const contact = $contact[0];
+      const chat = contact.querySelector('a[href^="https://wa.me"]')!.getBoundingClientRect();
+      const save = contact.querySelector('button[aria-label="Save to shortlist"]')!.getBoundingClientRect();
+      const directSection = contact.querySelector('[data-testid="vendor-direct-contact"]')!;
+      const direct = directSection.getBoundingClientRect();
+      expect(chat.top).to.be.closeTo(save.top, 1);
+      expect(save.left).to.be.greaterThan(chat.right);
+      expect(direct.top).to.be.closeTo(chat.top, 1);
+      expect(direct.left).to.be.greaterThan(save.right);
+      expect(Cypress.$(directSection).css("background-color")).to.equal("rgba(0, 0, 0, 0)");
+      expect(Cypress.$(directSection).css("border-left-width")).to.equal("1px");
+      expect(Cypress.$(directSection).css("border-left-color")).to.equal(Cypress.$(contact).css("border-left-color"));
+      expect(Cypress.$(directSection).find("h3").css("border-bottom-width")).to.equal("0px");
+      expect(Cypress.$(directSection).find("h3").css("font-size")).to.equal("18px");
+      expect(Cypress.$(contact).find('[data-testid="vendor-social-links"]').css("display")).to.equal("flex");
+      expect(Cypress.$(contact).css("background-color")).to.equal("rgba(0, 0, 0, 0)");
+    });
     cy.get('[data-profile-section="about"]').then(($about) => {
-      cy.get('[data-profile-section="contact"]').then(($contact) => {
+      cy.get('[data-profile-section="availability"]').then(($contact) => {
         expect($about[0].getBoundingClientRect().right).to.be.at.most(
           $contact[0].getBoundingClientRect().left,
         );
@@ -189,5 +259,8 @@ describe("Mobile vendor profile section order", () => {
         );
       });
     });
+    cy.viewport(1280, 900);
+    cy.scrollTo("top");
+    cy.screenshot("merged-vendor-header-desktop", { capture: "viewport" });
   });
 });

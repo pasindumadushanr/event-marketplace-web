@@ -138,18 +138,19 @@ export default function BusinessProfileClient({
         </nav>
 
         <ProfileSection name="hero">
-          <BusinessHero business={business} />
+          <BusinessHero
+            business={business}
+            contact={
+              <ProfileSection name="contact">
+                <BusinessContact businessId={business.id} contact={business.contact} embedded />
+              </ProfileSection>
+            }
+          />
         </ProfileSection>
 
         <div className={`${profileLayout.sections} grid grid-cols-1 lg:grid-cols-12 gap-8 mt-5 lg:mt-8`}>
           <div className="contents lg:block lg:order-2 lg:col-span-4">
             <div className="contents lg:flex lg:flex-col lg:gap-6 lg:sticky lg:top-28">
-              <ProfileSection name="contact">
-                <BusinessContact
-                  businessId={business.id}
-                  contact={business.contact}
-                />
-              </ProfileSection>
               <ProfileSection name="availability">
                 <BusinessAvailability blockedDates={business.blockedDates} />
               </ProfileSection>

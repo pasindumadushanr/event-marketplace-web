@@ -684,7 +684,14 @@ export function VisualBusinessEditor() {
         )}
       </div>
       <div className={`${profileLayout.canvas} visual-canvas`}>
-        {wrap("hero", <BusinessHero business={business} />)}
+        {wrap("hero", <BusinessHero
+          business={business}
+          contact={customerView ? (
+            <ProfileSection name="contact">
+              <BusinessContact contact={business.contact} embedded />
+            </ProfileSection>
+          ) : undefined}
+        />)}
         <div className={`${profileLayout.sections} visual-profile-columns grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]`}>
           <div className="contents lg:block min-w-0 lg:space-y-5 lg:order-1">
             {wrap("about", <BusinessAbout business={business} />)}
@@ -739,7 +746,7 @@ export function VisualBusinessEditor() {
             )}
           </div>
           <div className="contents lg:block min-w-0 lg:space-y-5 lg:order-2">
-            {wrap("contact", <BusinessContact contact={business.contact} />)}
+            {!customerView && wrap("contact", <BusinessContact contact={business.contact} />)}
             <ProfileSection name="previewNote">
               <p className="rounded-xl bg-slate-100 p-4 text-xs text-slate-500">
                 Customer booking actions are disabled in this preview.
