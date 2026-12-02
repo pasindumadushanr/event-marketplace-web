@@ -129,6 +129,23 @@ describe("Simple customer-first homepage", () => {
       card().find('a[href^="https://wa.me"]').should("not.exist");
     });
   });
+  it("shows full photos by default and the same saved framing on both listings", () => {
+    cy.intercept("GET", "**/discovery/search*", { body: { data: [
+      vendor,
+      { ...vendor, id: "framed-vendor", vendorCardCover: { mode: "fill", x: 20, y: 80, zoom: 150 } },
+    ], meta: { total: 2, page: 1, totalPages: 1 } } });
+    for (const route of ["/", "/search"]) {
+      cy.visit(route);
+      const image = (id: string) => cy.get(`a[href="/business/${id}"] [data-testid="marketplace-vendor-cover"] img`);
+      image("simple-vendor").should("have.css", "object-fit", "contain");
+      image("framed-vendor").should(($image) => {
+        const style = ($image[0] as HTMLImageElement).style;
+        expect(style.objectFit).to.equal("cover");
+        expect(style.objectPosition).to.equal("20% 80%");
+        expect(style.transform).to.equal("scale(1.5)");
+      });
+    }
+  });
   it("fits four vendors on wide desktop and three on smaller desktop", () => {
       cy.viewport(1440, 900);
       cy.intercept("GET", "**/discovery/search*limit=4", {

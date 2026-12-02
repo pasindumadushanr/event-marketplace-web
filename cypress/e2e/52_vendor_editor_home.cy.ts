@@ -41,6 +41,45 @@ function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   });
 }
 describe("Visual business editor as vendor home", () => {
+  it("previews and saves cover framing without replacing the original upload", () => {
+    visitHome();
+    const originalUrl = "/images/brand/nakathata-logo.jpg?original";
+    let saved = savedBusiness;
+    cy.intercept("POST", "**/vendor/business/upload", { body: { url: originalUrl } }).as("coverUpload");
+    cy.intercept("PATCH", "**/vendor/business", (req) => {
+      expect(req.body.coverImage).to.equal(originalUrl);
+      expect(req.body.profileSettings.vendorCardCover).to.include({ mode: "fill", zoom: 150 });
+      expect(req.body.profileSettings.vendorCardCover.x).to.be.greaterThan(50);
+      saved = { ...savedBusiness, ...req.body };
+      req.reply({ body: saved });
+    }).as("saveFraming");
+    cy.get('[aria-label="Edit Name, logo & cover"]').click();
+    cy.contains("label", "Replace cover photo").find('input[type="file"]').selectFile("public/images/brand/nakathata-logo.jpg");
+    const preview = '[data-testid="vendor-cover-framing-preview"]';
+    cy.get(`${preview} img`).should("have.css", "object-fit", "contain");
+    cy.contains("button", "Fill the frame").click();
+    cy.contains("label", "Zoom").find('input[type="range"]').then(($input) => {
+      const input = $input[0] as HTMLInputElement;
+      const browser = input.ownerDocument.defaultView!;
+      const prototype = Object.getPrototypeOf(input);
+      Object.getOwnPropertyDescriptor(prototype, "value")!.set!.call(input, "150");
+      input.dispatchEvent(new browser.Event("input", { bubbles: true }));
+    });
+    cy.get(`${preview} img`).should(($img) => {
+      expect(($img[0] as HTMLImageElement).naturalWidth).to.be.greaterThan(0);
+      expect(($img[0] as HTMLImageElement).style.transform).to.equal("scale(1.5)");
+    });
+    cy.get(preview).then(($frame) => { cy.stub($frame[0], "setPointerCapture"); });
+    cy.get(preview).trigger("pointerdown", { eventConstructor: "PointerEvent", pointerId: 1, isPrimary: true, button: 0, clientX: 100, clientY: 100 });
+    cy.get(preview).trigger("pointermove", { eventConstructor: "PointerEvent", pointerId: 1, isPrimary: true, clientX: 75, clientY: 100 });
+    cy.contains("button", "Save changes").click();
+    cy.wait(["@coverUpload", "@saveFraming"]);
+    cy.then(() => { cy.intercept("GET", "**/vendor/business", { body: saved }); });
+    cy.reload();
+    cy.get('[aria-label="Edit Name, logo & cover"]').click();
+    cy.contains("button", "Fill the frame").should("have.attr", "aria-pressed", "true");
+    cy.get(`${preview} img`).should("have.attr", "src", originalUrl);
+  });
   it("fits portrait and landscape service images without cropping", () => {
     const images = [
       { name: "Portrait offer", width: 240, height: 640, image: "/test-portrait-offer.svg" },

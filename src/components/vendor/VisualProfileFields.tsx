@@ -3,6 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { ProfileData, Section, Service, lines } from "./visual-profile-model";
 import { serviceCardCopy } from "@/lib/service-card-copy";
+import { VendorCoverFraming } from "./VendorCoverFraming";
 
 type Props = {
   section: Section;
@@ -79,6 +80,7 @@ export function VisualProfileFields({
       <>
         {field("name", "Business name")}
         {upload("coverImage", "Replace cover photo")}
+        <VendorCoverFraming src={data.coverImage} value={data.profileSettings.vendorCardCover} onChange={(frame) => setting("vendorCardCover", frame)} />
         {upload("logo", "Replace logo")}
       </>
     );

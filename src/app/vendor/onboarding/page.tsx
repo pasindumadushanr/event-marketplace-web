@@ -8,6 +8,8 @@ import api from "@/lib/api";
 import { LanguageSwitch, useLanguage } from "@/lib/language";
 import { SRI_LANKA_DISTRICTS, SRI_LANKA_PROVINCES_DISTRICTS } from "@/lib/districts";
 import { BusinessCategorySelector } from "@/components/categories/BusinessCategorySelector";
+import { VendorCoverFraming } from "@/components/vendor/VendorCoverFraming";
+import { DEFAULT_VENDOR_COVER_FRAME, normalizeVendorCoverFrame } from "@/lib/vendor-cover-frame";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -58,6 +60,7 @@ export default function VendorOnboardingWizard() {
     zipCode: "",
     logo: "",
     coverImage: "",
+    vendorCardCover: DEFAULT_VENDOR_COVER_FRAME,
   });
 
   useEffect(() => {
@@ -76,7 +79,7 @@ export default function VendorOnboardingWizard() {
               Object.fromEntries(
                 Object.keys(previous).map((key) => [
                   key,
-                  ["categoryIds", "customCategoryRequests"].includes(key)
+                  key === "vendorCardCover" ? normalizeVendorCoverFrame(saved.fields[key]) : ["categoryIds", "customCategoryRequests"].includes(key)
                     ? Array.isArray(saved.fields[key])
                       ? saved.fields[key].filter(
                           (v: unknown) => typeof v === "string",
@@ -130,7 +133,9 @@ export default function VendorOnboardingWizard() {
           Object.fromEntries(
             Object.keys(previous).map((key) => [
               key,
-              key === "customCategoryRequests"
+              key === "vendorCardCover"
+                ? normalizeVendorCoverFrame(business.profileSettings?.vendorCardCover)
+                : key === "customCategoryRequests"
                 ? business.profileSettings?.customCategoryRequests || []
                 : key === "categoryIds"
                   ? business.categoryIds ||
@@ -171,7 +176,7 @@ export default function VendorOnboardingWizard() {
       const res = await api.post("/vendor/business/upload", uploadData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setFormData((prev) => ({ ...prev, [field]: res.data.url }));
+      setFormData((prev) => ({ ...prev, [field]: res.data.url, ...(field === "coverImage" ? { vendorCardCover: DEFAULT_VENDOR_COVER_FRAME } : {}) }));
       toast.success(t("Upload complete"), { id: `upload-${field}` });
     } catch (error) {
       toast.error(t("Upload failed"), { id: `upload-${field}` });
@@ -187,13 +192,14 @@ export default function VendorOnboardingWizard() {
         const val = (formData as any)[key];
         if (
           val !== "" &&
-          !["categoryIds", "customCategoryRequests"].includes(key)
+          !["categoryIds", "customCategoryRequests", "vendorCardCover"].includes(key)
         ) {
           payload[key] = val;
         }
       });
       payload.profileSettings = {
         customCategoryRequests: formData.customCategoryRequests,
+        ...(formData.coverImage ? { vendorCardCover: formData.vendorCardCover } : {}),
         categoryIds: [
           ...new Set(
             [formData.categoryId, ...formData.categoryIds].filter(Boolean),
@@ -515,7 +521,7 @@ export default function VendorOnboardingWizard() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-slate-700 block mb-2">
+                  <label htmlFor="onboarding-cover-image" className="text-sm font-medium text-slate-700 block mb-2">
                     {t("Cover Image")}
                   </label>
                   <div className="relative border-2 border-dashed rounded-xl p-6 text-center text-slate-500 bg-slate-50 hover:bg-slate-100 transition-colors">
@@ -532,11 +538,15 @@ export default function VendorOnboardingWizard() {
                       </>
                     )}
                     <input
+                      id="onboarding-cover-image"
                       type="file"
                       accept="image/*"
                       onChange={(e) => handleFileUpload(e, "coverImage")}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
+                  </div>
+                  <div className="mt-3">
+                    <VendorCoverFraming src={formData.coverImage} value={formData.vendorCardCover} onChange={(vendorCardCover) => setFormData((previous) => ({ ...previous, vendorCardCover }))} />
                   </div>
                 </div>
               </div>

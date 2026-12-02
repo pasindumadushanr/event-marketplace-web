@@ -17,6 +17,7 @@ import { mapBusinessData } from "@/lib/map-business-profile";
 import { publicContactUrl } from "@/lib/vendor-contact";
 import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
 import { VisualProfileFields } from "@/components/vendor/VisualProfileFields";
+import { DEFAULT_VENDOR_COVER_FRAME } from "@/lib/vendor-cover-frame";
 import {
   ProfileData,
   Section,
@@ -300,6 +301,7 @@ export function VisualBusinessEditor() {
           item.id === serviceId ? { ...item, image: url } : item,
         ),
       });
+    else if (field === "coverImage") setDraft({ ...draft, coverImage: url, profileSettings: { ...draft.profileSettings, vendorCardCover: DEFAULT_VENDOR_COVER_FRAME } });
     else setDraft({ ...draft, [field]: url });
   }
   async function upload(field: string) {

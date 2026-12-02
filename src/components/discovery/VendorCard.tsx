@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Star, MapPin, Building2, MessageCircle, Tag } from "lucide-react";
 import { fallbackImage } from "@/lib/site-media";
+import { vendorCoverStyle, type VendorCoverFrame } from "@/lib/vendor-cover-frame";
 import { whatsappEnquiryUrl } from "@/lib/whatsapp";
 import { ShortlistButton } from "./ShortlistButton";
 
@@ -11,6 +12,7 @@ export interface VendorCardProps {
     id: string;
     name: string;
     coverImage?: string;
+    vendorCardCover?: VendorCoverFrame | null;
     logo?: string;
     isVerified: boolean;
     city?: string;
@@ -41,13 +43,14 @@ export function MarketplaceVendorCard({ business }: Pick<VendorCardProps, "busin
         aria-label={`View ${business.name}`}
         className="group flex h-full min-w-0 flex-col rounded-2xl border border-[#e6dfd0] bg-[#fffdf9] p-2 shadow-[0_10px_30px_-18px_rgba(42,58,45,.35)] transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
       >
-        <div className="relative flex aspect-[5/4] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#eaece3]" data-testid="marketplace-vendor-cover">
+        <div className="relative flex aspect-[5/4] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f2eee6]" data-testid="marketplace-vendor-cover">
           {business.coverImage ? (
             <img
               src={business.coverImage}
               alt=""
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full"
+              style={vendorCoverStyle(business.vendorCardCover)}
               onError={(event) => fallbackImage(event, "/images/brand/nakathata-logo.jpg")}
             />
           ) : (

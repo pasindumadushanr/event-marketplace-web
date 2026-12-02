@@ -189,6 +189,7 @@ describe("Multiple categories for one vendor", () => {
     cy.intercept("GET", "**/vendor/business/onboarding/status", {
       body: { vendorStatus: "NOT_STARTED", emailVerified: true },
     });
+    cy.intercept("POST", "**/vendor/business/upload", { body: { url: "/images/brand/nakathata-logo.jpg" } });
     cy.intercept("POST", "**/vendor/business/onboarding/wizard", (req) => {
       expect(req.body.categoryId).to.equal("photo");
       expect(req.body.province).to.equal("Uva Province");
@@ -200,6 +201,7 @@ describe("Multiple categories for one vendor", () => {
       expect(req.body.profileSettings.customCategoryRequests).to.deep.equal([
         "Drone filming",
       ]);
+      expect(req.body.profileSettings.vendorCardCover).to.deep.equal({ mode: "fill", x: 50, y: 50, zoom: 100 });
       req.reply({ body: { id: "new-vendor" } });
     }).as("application");
     cy.visit("/vendor/onboarding", { onBeforeLoad: auth });
@@ -228,6 +230,9 @@ describe("Multiple categories for one vendor", () => {
     cy.contains("button", "Back").click();
     cy.get("#onboarding-province").should("have.value", "Uva Province");
     cy.contains("button", "Next").click();
+    cy.get("#onboarding-cover-image").selectFile("public/images/brand/nakathata-logo.jpg", { force: true });
+    cy.contains("button", "Fit full image").should("have.attr", "aria-pressed", "true");
+    cy.contains("button", "Fill the frame").click();
     cy.contains("button", "Next").click();
     cy.contains("Custom categories requested").should("be.visible");
     cy.contains("Drone filming").should("be.visible");
@@ -268,7 +273,11 @@ describe("Multiple categories for one vendor", () => {
     for (const id of ["photo", "video"]) {
       cy.visit(`/search?categoryId=${id}`);
       cy.contains("h3", original.name).should("have.length", 1);
-      cy.contains("Photography · Videography").should("be.visible");
+      cy.get('[data-testid="marketplace-vendor-categories"]')
+        .should("be.visible")
+        .and("contain.text", "Photography")
+        .and("contain.text", "+1")
+        .and("contain.text", "Also offers Videography");
     }
   });
 });

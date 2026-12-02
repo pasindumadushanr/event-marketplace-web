@@ -1,3 +1,5 @@
+import { normalizeVendorCoverFrame } from "@/lib/vendor-cover-frame";
+
 export type GalleryItem = {
   id: string;
   url: string;
@@ -84,7 +86,12 @@ export function sectionPayload(
     Object.fromEntries(keys.map((key) => [key, data[key] || ""]));
   switch (section) {
     case "hero":
-      return pick(["name", "logo", "coverImage"]);
+      return {
+        ...pick(["name", "logo", "coverImage"]),
+        ...(data.profileSettings.vendorCardCover !== undefined ? {
+          profileSettings: { vendorCardCover: normalizeVendorCoverFrame(data.profileSettings.vendorCardCover) },
+        } : {}),
+      };
     case "about":
       return {
         description: data.description,

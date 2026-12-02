@@ -9,6 +9,8 @@ import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { BusinessCategorySelector } from "@/components/categories/BusinessCategorySelector";
+import { VendorCoverFraming } from "@/components/vendor/VendorCoverFraming";
+import { DEFAULT_VENDOR_COVER_FRAME, normalizeVendorCoverFrame } from "@/lib/vendor-cover-frame";
 
 export default function GeneralSettingsPage() {
   const { business, refreshBusiness } = useBusinessProfile();
@@ -22,6 +24,7 @@ export default function GeneralSettingsPage() {
     languages: "",
     highlights: "",
     coverImage: "",
+    vendorCardCover: DEFAULT_VENDOR_COVER_FRAME,
     logo: "",
   });
 
@@ -38,6 +41,7 @@ export default function GeneralSettingsPage() {
         languages: business.profileSettings?.languages || "",
         highlights: business.profileSettings?.highlights || "",
         coverImage: business.coverImage || "",
+        vendorCardCover: normalizeVendorCoverFrame(business.profileSettings?.vendorCardCover),
         logo: business.logo || "",
       });
     }
@@ -70,7 +74,7 @@ export default function GeneralSettingsPage() {
       const res = await api.post("/vendor/business/upload", uploadData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setFormData((prev) => ({ ...prev, [field]: res.data.url }));
+      setFormData((prev) => ({ ...prev, [field]: res.data.url, ...(field === "coverImage" ? { vendorCardCover: DEFAULT_VENDOR_COVER_FRAME } : {}) }));
       toast.success("Upload complete", { id: `upload-${field}` });
     } catch (error: any) {
       toast.error(
@@ -101,6 +105,7 @@ export default function GeneralSettingsPage() {
           ],
           languages: formData.languages,
           highlights: formData.highlights,
+          vendorCardCover: formData.vendorCardCover,
         },
       };
 
@@ -136,7 +141,7 @@ export default function GeneralSettingsPage() {
         <h3 className="font-semibold text-slate-900">Brand Imagery</h3>
 
         <div className="space-y-4">
-          <label className="text-sm font-medium text-slate-700">
+          <label htmlFor="general-cover-image" className="text-sm font-medium text-slate-700">
             Cover Image
           </label>
           <div className="relative h-48 bg-slate-200 rounded-xl flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-primary/50 transition-colors cursor-pointer overflow-hidden">
@@ -155,12 +160,14 @@ export default function GeneralSettingsPage() {
               </>
             )}
             <input
+              id="general-cover-image"
               type="file"
               accept="image/*"
               onChange={(e) => handleFileUpload(e, "coverImage")}
               className="absolute inset-0 opacity-0 cursor-pointer"
             />
           </div>
+          <VendorCoverFraming src={formData.coverImage} value={formData.vendorCardCover} onChange={(vendorCardCover) => setFormData((previous) => ({ ...previous, vendorCardCover }))} />
         </div>
 
         <div className="space-y-4">
