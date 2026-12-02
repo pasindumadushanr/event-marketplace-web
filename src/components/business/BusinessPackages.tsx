@@ -102,17 +102,17 @@ export function BusinessPackages({
           >
             {/* Visual Item / Car / Package Image */}
             {pkg.image ? (
-              <div className="w-full md:w-64 h-52 sm:h-56 rounded-2xl overflow-hidden shrink-0 border border-slate-100 relative bg-slate-100 shadow-xs">
+              <div className="w-full md:w-64 self-start rounded-2xl overflow-hidden shrink-0 border border-slate-100 bg-slate-50 shadow-xs">
                 <img
                   src={pkg.image}
                   alt={pkg.name}
+                  loading="lazy"
                   onError={(e) => {
                     // Hide if failed or fallback to placeholder
                     e.currentTarget.style.display = "none";
                   }}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="block h-auto max-h-104 w-full object-contain"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />
               </div>
             ) : (
               <div className="w-full md:w-48 h-44 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-400 p-4">

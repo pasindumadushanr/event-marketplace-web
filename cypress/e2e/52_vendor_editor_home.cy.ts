@@ -16,14 +16,14 @@ const savedBusiness = {
   coverImage: "/images/brand/nakathata-logo.jpg",
   profileSettings: { policies: { bookingPolicy: "Contact us first" } },
 };
-function visitHome(status = "APPROVED", mode = "v1") {
+function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   cy.intercept("GET", "**/vendor/business/onboarding/status", {
     body: { emailVerified: true, vendorStatus: status },
   });
   cy.intercept("GET", "**/vendor/business", { body: { ...savedBusiness, vendorStatus: status } }).as(
     "business",
   );
-  cy.intercept("GET", "**/vendor/packages", { body: [] }).as("packages");
+  cy.intercept("GET", "**/vendor/packages", { body: packages }).as("packages");
   cy.intercept("GET", "**/vendor/gallery", { body: [] });
   cy.visit("/vendor", {
     onBeforeLoad(win) {
@@ -41,6 +41,61 @@ function visitHome(status = "APPROVED", mode = "v1") {
   });
 }
 describe("Visual business editor as vendor home", () => {
+  it("fits portrait and landscape service images without cropping", () => {
+    const images = [
+      { name: "Portrait offer", width: 240, height: 640, image: "/test-portrait-offer.svg" },
+      { name: "Landscape offer", width: 640, height: 240, image: "/test-landscape-offer.svg" },
+    ];
+    for (const { image, width, height } of images) {
+      cy.intercept("GET", image, {
+        headers: { "content-type": "image/svg+xml" },
+        body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="tan" /></svg>`,
+      });
+    }
+    cy.viewport(390, 844);
+    visitHome("APPROVED", "v1", images.map(({ name, image }, index) => ({
+      id: `offer-${index}`,
+      name,
+      image,
+      price: 1000,
+      features: [],
+      status: "ACTIVE",
+    })));
+    cy.contains("button", "View as customer").click();
+    for (const width of [390, 1440]) {
+      cy.viewport(width, 900);
+      for (const image of images) {
+        cy.get(`[data-profile-section="packages"] img[alt="${image.name}"]`)
+          .scrollIntoView()
+          .should("be.visible")
+          .should(($image) => {
+            const element = $image[0] as HTMLImageElement;
+            expect(Cypress.$(element).css("object-fit")).to.equal("contain");
+            expect(element.naturalWidth).to.equal(image.width);
+            expect(element.naturalHeight).to.equal(image.height);
+            expect(element.getBoundingClientRect().height).to.be.at.most(416);
+          });
+      }
+    }
+  });
+  it("keeps starting price and response time out of the mobile banner", () => {
+    cy.viewport(390, 844);
+    visitHome("APPROVED", "v1", [{
+      id: "p1",
+      name: "Wedding package",
+      price: 1000,
+      features: [],
+      status: "ACTIVE",
+    }]);
+    cy.contains("button", "View as customer").click();
+    cy.get(".business-profile-hero")
+      .should("contain.text", savedBusiness.name)
+      .and("not.contain.text", "Starting From")
+      .and("not.contain.text", "LKR 1,000")
+      .and("not.contain.text", "Responds")
+      .and("not.contain.text", "Custom Quote");
+    cy.get('[data-profile-section="packages"]').should("contain.text", "1,000");
+  });
   it("opens the editor even for an existing full-dashboard preference", () => {
     visitHome();
     cy.contains("h1", "Edit My Business Page").should("be.visible");

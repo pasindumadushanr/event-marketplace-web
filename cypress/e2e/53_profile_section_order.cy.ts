@@ -37,6 +37,9 @@ const profile = {
   ],
   reviews: [],
 };
+const publicVendorSlug = Cypress.expose("publicVendorSlug") || profile.id;
+const publicProfilePath = `/business/${publicVendorSlug}`;
+const publicProfileRequest = `**/discovery/vendors/${publicVendorSlug}`;
 const order = [
   "contact",
   "about",
@@ -113,8 +116,14 @@ function openEditor() {
 describe("Mobile vendor profile section order", () => {
   it("uses the agreed order on the public mobile profile", () => {
     cy.viewport(390, 844);
-    cy.intercept("GET", "**/discovery/vendors/vendor-test", { body: profile });
-    cy.visit("/business/vendor-test");
+    cy.intercept("GET", publicProfileRequest, { body: profile });
+    cy.visit(publicProfilePath);
+    cy.get('[aria-label="Breadcrumb"]').should("be.visible").and("contain.text", "Vendor Profile");
+    cy.get('nav[aria-label="Vendor breadcrumb"]').should("not.be.visible");
+    cy.get('[data-profile-section="hero"]').should(($hero) => {
+      const header = $hero[0].ownerDocument.querySelector('nav[aria-label="Main navigation"]')!;
+      expect($hero[0].getBoundingClientRect().top).to.be.at.least(header.getBoundingClientRect().bottom);
+    });
     assertMobileOrder();
     assertEvenMobileSpacing();
     cy.get('[data-profile-section="contact"] a[href^="https://wa.me"]')
@@ -144,8 +153,8 @@ describe("Mobile vendor profile section order", () => {
     cy.intercept("GET", "**/vendor/gallery", { body: [] });
     cy.reload();
     cy.get('[data-profile-section="gallery"] button').should("be.visible");
-    cy.intercept("GET", "**/discovery/vendors/vendor-test", { body: empty });
-    cy.visit("/business/vendor-test");
+    cy.intercept("GET", publicProfileRequest, { body: empty });
+    cy.visit(publicProfilePath);
     cy.get('[data-profile-section="gallery"]').should("not.be.visible");
     cy.get('[data-profile-section="faq"]').should("not.be.visible");
     cy.get('[data-profile-section="features"]').should("not.be.visible");
@@ -162,8 +171,10 @@ describe("Mobile vendor profile section order", () => {
   }
   it("preserves the desktop columns and their original order", () => {
     cy.viewport(1440, 900);
-    cy.intercept("GET", "**/discovery/vendors/vendor-test", { body: profile });
-    cy.visit("/business/vendor-test");
+    cy.intercept("GET", publicProfileRequest, { body: profile });
+    cy.visit(publicProfilePath);
+    cy.get('[aria-label="Breadcrumb"]').should("not.be.visible");
+    cy.get('nav[aria-label="Vendor breadcrumb"]').should("be.visible").and("contain.text", profile.name);
     cy.get('[data-profile-section="about"]').then(($about) => {
       cy.get('[data-profile-section="contact"]').then(($contact) => {
         expect($about[0].getBoundingClientRect().right).to.be.at.most(

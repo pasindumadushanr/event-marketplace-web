@@ -20,10 +20,7 @@ export default function BusinessProfileError({
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
-      <div className="bg-slate-900">
-        <Navbar />
-      </div>
-      <div className="h-20 bg-slate-900" />
+      <Navbar sticky />
 
       <main className="flex-1 flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto">
         <div className="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-6 border border-amber-200">

@@ -334,14 +334,9 @@
   }
   .visual-canvas .business-profile-summary {
     margin-top: 24px;
-    gap: 16px;
   }
   .visual-canvas .business-profile-summary h1 {
     margin-bottom: 10px;
-  }
-  .visual-canvas .business-profile-summary > div:last-child > p:last-child {
-    font-size: 20px;
-    line-height: 28px;
   }
   .visual-canvas .business-profile-summary span {
     line-height: 20px;

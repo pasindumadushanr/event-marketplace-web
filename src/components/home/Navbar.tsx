@@ -133,9 +133,11 @@ function UserAccountNav() {
 
 export function Navbar({
   simple = false,
+  sticky = false,
 }: {
   solid?: boolean;
   simple?: boolean;
+  sticky?: boolean;
 }) {
   const { general } = usePlatformSettings();
   const { user, logout } = useAuth();
@@ -196,7 +198,7 @@ export function Navbar({
   return (
     <nav
       aria-label="Main navigation"
-      className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm border-b border-slate-100 py-1"
+      className={`${sticky ? "sticky shrink-0" : "fixed"} top-0 left-0 right-0 z-50 bg-white shadow-sm border-b border-slate-100 py-1`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">

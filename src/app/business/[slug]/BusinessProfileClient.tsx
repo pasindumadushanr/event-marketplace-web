@@ -63,10 +63,7 @@ export default function BusinessProfileClient({
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 font-sans">
-        <div className="bg-slate-900">
-          <Navbar />
-        </div>
-        <div className="h-20 bg-slate-900" />
+        <Navbar sticky />
         <main className="max-w-7xl mx-auto px-4 py-8 animate-pulse">
           <div className="h-4 bg-slate-200 w-1/3 rounded mb-8"></div>
           <div className="h-96 bg-slate-200 rounded-3xl mb-8"></div>
@@ -87,9 +84,7 @@ export default function BusinessProfileClient({
   if (error || !business) {
     return (
       <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
-        <div className="bg-slate-900">
-          <Navbar />
-        </div>
+        <Navbar sticky />
         <main className="flex-1 flex flex-col items-center justify-center p-8 text-center">
           <Frown className="h-24 w-24 text-slate-300 mb-6" />
           <h1 className="text-4xl font-serif font-bold text-slate-900 mb-4">
@@ -112,16 +107,12 @@ export default function BusinessProfileClient({
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans">
-      <div className="bg-slate-900">
-        <Navbar />
-      </div>
-
-      <div className="h-20 bg-slate-900" />
+      <Navbar sticky />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav
           aria-label="Vendor breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-sm text-slate-500 font-medium mb-8"
+          className="hidden xl:flex flex-wrap items-center gap-2 text-sm text-slate-500 font-medium mb-8"
         >
           <Link
             href="/"

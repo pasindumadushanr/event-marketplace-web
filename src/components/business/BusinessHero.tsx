@@ -1,7 +1,7 @@
 "use client";
 
 import { FullBusinessProfile } from "@/types/business-profile";
-import { Star, MapPin, Clock } from "lucide-react";
+import { Star, MapPin } from "lucide-react";
 
 interface BusinessHeroProps {
   business: FullBusinessProfile;
@@ -38,7 +38,7 @@ export function BusinessHero({ business }: BusinessHeroProps) {
           />
         </div>
 
-        <div className="business-profile-summary ml-0 md:ml-40 mt-8 md:mt-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
+        <div className="business-profile-summary min-w-0 mt-8 md:ml-40 md:mt-0">
           <div className="min-w-0 w-full">
             <h1 className="text-2xl leading-tight md:text-4xl font-bold text-slate-900 mb-3 break-words [overflow-wrap:anywhere]">
               {business.name}
@@ -71,23 +71,9 @@ export function BusinessHero({ business }: BusinessHeroProps) {
                 <Star className="h-4 w-4 shrink-0 fill-primary" />{" "}
                 {business.rating} ({business.reviewCount} Reviews)
               </span>
-              <span className="flex items-start gap-2">
-                <Clock className="h-4 w-4 mt-0.5 shrink-0" />{" "}
-                <span>Responds {business.responseTime}</span>
-              </span>
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-col items-start md:items-end bg-slate-50 p-4 rounded-2xl border border-slate-100 w-full md:w-auto">
-            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1">
-              {business.startingPrice > 0 ? "Starting From" : "Pricing"}
-            </p>
-            <p className="text-2xl font-bold text-slate-900">
-              {business.startingPrice > 0
-                ? `LKR ${business.startingPrice.toLocaleString()}`
-                : "Custom Quote"}
-            </p>
-          </div>
         </div>
       </div>
     </div>
