@@ -13,13 +13,12 @@ import {
   MapPin,
   Search,
   Sparkles,
-  Tag,
   Utensils,
 } from "lucide-react";
 import api from "@/lib/api";
 import { homeCategories } from "@/lib/home-categories";
 import { useSiteMedia, fallbackImage } from "@/lib/site-media";
-import type { VendorCardProps } from "@/components/discovery/VendorCard";
+import { MarketplaceVendorCard, type VendorCardProps } from "@/components/discovery/VendorCard";
 
 const heroFallback =
   "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop";
@@ -64,74 +63,6 @@ const popular = [
 type Vendor = VendorCardProps["business"];
 const HOME_VENDOR_LIMIT = 4;
 const vendorGridClass = "grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
-
-function SimpleVendorCard({ vendor }: { vendor: Vendor }) {
-  const categories = [...new Set(
-    [vendor.category?.name, ...(vendor.categories ?? []).map((category) => category.name)]
-      .filter((name): name is string => typeof name === "string" && !!name.trim())
-      .map((name) => name.trim()),
-  )];
-  const [primary = "Wedding & event services", ...additional] = categories;
-
-  return (
-    <Link
-      href={`/business/${encodeURIComponent(vendor.id)}`}
-      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e6dfd0] bg-[#fffdf9] p-2 shadow-[0_10px_30px_-18px_rgba(42,58,45,.35)] transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
-    >
-      <div
-        data-testid="homepage-vendor-cover"
-        className="relative aspect-[5/4] shrink-0 overflow-hidden rounded-xl bg-[#eaece3]"
-      >
-        {vendor.coverImage ? (
-          <img
-            src={vendor.coverImage}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
-            onError={(event) =>
-              fallbackImage(event, "/images/brand/nakathata-logo.jpg")
-            }
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <Building2 className="h-10 w-10 text-[#8b9983]" aria-hidden="true" />
-          </div>
-        )}
-      </div>
-      <div
-        data-testid="homepage-vendor-details"
-        className="flex min-w-0 flex-1 flex-col gap-3 px-3 pt-3 pb-2"
-      >
-        <div className="flex min-w-0 items-start gap-1.5" data-testid="homepage-vendor-categories">
-          <span className="inline-flex min-w-0 items-start gap-1.5 rounded-lg bg-[#f6efe1] px-2 py-1 text-xs font-semibold leading-4 text-[#294737]">
-            <Tag className="mt-0.5 size-3 shrink-0 text-[#795e2a]" aria-hidden="true" />
-            <span className="min-w-0 break-words">{primary}</span>
-          </span>
-          {additional.length > 0 && (
-            <>
-              <span title={additional.join(", ")} aria-hidden="true" className="shrink-0 rounded-lg bg-[#f6efe1] px-2 py-1 text-xs font-semibold leading-4 text-[#294737]">
-                +{additional.length}
-              </span>
-              <span className="sr-only">Also offers {additional.join(", ")}</span>
-            </>
-          )}
-        </div>
-        <div className="min-w-0">
-          <h3 className="break-words text-lg font-semibold leading-tight text-[#294737]">{vendor.name}</h3>
-          {vendor.city && (
-            <p className="mt-2 flex min-w-0 items-center gap-1.5 text-sm text-[#5f675d]">
-              <MapPin className="h-4 w-4 shrink-0 text-[#667760]" aria-hidden="true" />
-              <span className="min-w-0 break-words">{vendor.city}</span>
-            </p>
-          )}
-        </div>
-        <span data-testid="homepage-vendor-profile-action" className="mt-auto inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-[#edf2eb] px-3 text-sm font-semibold text-[#355746] transition-colors group-hover:bg-[#e1ebdf]">
-          View profile <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </span>
-      </div>
-    </Link>
-  );
-}
 
 const services = [{ label: "All services", slug: "" }, ...homeCategories];
 type Service = (typeof services)[number];
@@ -420,7 +351,7 @@ function SimpleVendors() {
             className={vendorGridClass}
           >
             {vendors.map((vendor) => (
-              <SimpleVendorCard key={vendor.id} vendor={vendor} />
+              <MarketplaceVendorCard key={vendor.id} business={vendor} />
             ))}
           </div>
         ) : (

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { VendorCard } from "@/components/discovery/VendorCard";
+import { MarketplaceVendorCard } from "@/components/discovery/VendorCard";
 import api from "@/lib/api";
 import Link from "next/link";
 import { WeddingSection } from "./WeddingSection";
@@ -71,7 +71,7 @@ export function FeaturedVendors() {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <VendorCard business={vendor} />
+                <MarketplaceVendorCard business={vendor} />
               </motion.div>
             ))}
           </div>

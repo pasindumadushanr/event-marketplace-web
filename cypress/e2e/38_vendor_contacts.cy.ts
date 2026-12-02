@@ -74,11 +74,18 @@ describe("Direct vendor contact and social links", () => {
       publicContactUrl("https://instagram.com.evil.com/studio", "instagram"),
     ).to.equal(null);
   });
-  it("shows a WhatsApp action on search cards without nested links or login", () => {
+  it("keeps pricing and WhatsApp off search cards while linking to the profile", () => {
+    cy.viewport(390, 844);
     cy.intercept("GET", "**/discovery/search*", {
       body: {
         data: [
-          { ...original, whatsapp: "94771234567" },
+          {
+            ...original,
+            whatsapp: "94771234567",
+            startingPrice: 1000,
+            logo: "/images/brand/nakathata-logo.jpg",
+            categories: [original.category, { id: "video", name: "Videography" }],
+          },
           {
             ...original,
             id: "no-contact",
@@ -94,18 +101,35 @@ describe("Direct vendor contact and social links", () => {
     cy.get('[data-testid="vendor-card"]')
       .first()
       .within(() => {
-        cy.contains("a", "Chat on WhatsApp")
-          .should("have.attr", "href", whatsappEnquiryUrl("0771234567"))
-          .and("have.attr", "target", "_blank");
-        cy.get('a[href^="https://wa.me"]').parents("a").should("not.exist");
+        cy.get('[data-testid="marketplace-vendor-categories"]')
+          .should("contain.text", "Photography")
+          .and("contain.text", "+1")
+          .and("contain.text", "Videography");
+        cy.get('[data-testid="marketplace-vendor-cover"]').should(($cover) => {
+          const photo = $cover[0].getBoundingClientRect();
+          const cardLink = $cover[0].parentElement!;
+          const badge = cardLink.querySelector('[data-testid="marketplace-vendor-categories"]')!;
+          const logo = cardLink.querySelector('[data-testid="marketplace-vendor-logo"]')!.getBoundingClientRect();
+          expect(photo.height / photo.width).to.be.closeTo(0.8, 0.01);
+          expect(logo.left).to.be.closeTo(photo.left + 12, 1);
+          expect(logo.top).to.be.lessThan(photo.bottom);
+          expect(logo.bottom).to.be.greaterThan(photo.bottom);
+          expect(badge.getBoundingClientRect().top).to.be.at.least(logo.bottom);
+        });
+        cy.get('[data-testid="marketplace-vendor-logo"] img').should("have.attr", "src", "/images/brand/nakathata-logo.jpg");
+        cy.contains(/Packages from|LKR 1,000|Chat on WhatsApp|New \(0\)/).should("not.exist");
+        cy.get('a[href^="https://wa.me"]').should("not.exist");
+        cy.contains("View profile").should("be.visible");
         cy.get('button[aria-label="Save to shortlist"]').click();
       });
     cy.location("pathname").should("eq", "/search");
     cy.get('[data-testid="vendor-card"]')
       .last()
-      .find('a[href^="https://wa.me"]')
-      .should("not.exist");
-    cy.get('a[aria-label="View Wedding Studio"]').click();
+      .within(() => {
+        cy.get('a[href^="https://wa.me"]').should("not.exist");
+        cy.get('[data-testid="marketplace-vendor-logo"] svg').should("be.visible");
+      });
+    cy.get('a[aria-label="View Wedding Studio"]').contains("View profile").click();
     cy.location("pathname").should("eq", "/business/vendor-test");
   });
   it("shows one general WhatsApp button on mobile alongside the other contact options", () => {

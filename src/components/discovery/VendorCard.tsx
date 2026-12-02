@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Star, MapPin, Building2, MessageCircle } from "lucide-react";
+import { ArrowRight, Star, MapPin, Building2, MessageCircle, Tag } from "lucide-react";
+import { fallbackImage } from "@/lib/site-media";
 import { whatsappEnquiryUrl } from "@/lib/whatsapp";
 import { ShortlistButton } from "./ShortlistButton";
 
@@ -23,6 +24,96 @@ export interface VendorCardProps {
   };
   initialIsFavorite?: boolean;
   onFavoriteChange?: (isFavorite: boolean) => void;
+}
+
+export function MarketplaceVendorCard({ business }: Pick<VendorCardProps, "business">) {
+  const categories = [...new Set(
+    [business.category?.name, ...(business.categories ?? []).map(({ name }) => name)]
+      .map((name) => name?.trim())
+      .filter((name): name is string => !!name),
+  )];
+  const [primary = "Wedding & event services", ...additional] = categories;
+
+  return (
+    <article className="relative h-full" data-testid="vendor-card">
+      <Link
+        href={`/business/${encodeURIComponent(business.id)}`}
+        aria-label={`View ${business.name}`}
+        className="group flex h-full min-w-0 flex-col rounded-2xl border border-[#e6dfd0] bg-[#fffdf9] p-2 shadow-[0_10px_30px_-18px_rgba(42,58,45,.35)] transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
+      >
+        <div className="relative flex aspect-[5/4] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#eaece3]" data-testid="marketplace-vendor-cover">
+          {business.coverImage ? (
+            <img
+              src={business.coverImage}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+              onError={(event) => fallbackImage(event, "/images/brand/nakathata-logo.jpg")}
+            />
+          ) : (
+            <Building2 className="size-10 text-[#8b9983]" aria-hidden="true" />
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col gap-3 px-3 pb-2" data-testid="marketplace-vendor-details">
+          <div
+            className="relative -mt-6 grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e6dfd0] bg-white shadow-md"
+            data-testid="marketplace-vendor-logo"
+            aria-hidden="true"
+          >
+            <Building2 className="size-6 text-[#8b9983]" />
+            {business.logo && (
+              <img
+                src={business.logo}
+                alt=""
+                loading="lazy"
+                className="absolute inset-0 size-full bg-white object-contain p-1.5"
+                onError={(event) => { event.currentTarget.hidden = true; }}
+              />
+            )}
+          </div>
+          <div className="flex min-w-0 items-start gap-1.5" data-testid="marketplace-vendor-categories">
+            <span className="inline-flex min-w-0 items-start gap-1.5 rounded-lg bg-[#f6efe1] px-2 py-1 text-xs font-semibold leading-4 text-[#294737]">
+              <Tag className="mt-0.5 size-3 shrink-0 text-[#795e2a]" aria-hidden="true" />
+              <span className="min-w-0 break-words">{primary}</span>
+            </span>
+            {additional.length > 0 && (
+              <>
+                <span title={additional.join(", ")} aria-hidden="true" className="shrink-0 rounded-lg bg-[#f6efe1] px-2 py-1 text-xs font-semibold leading-4 text-[#294737]">
+                  +{additional.length}
+                </span>
+                <span className="sr-only">Also offers {additional.join(", ")}</span>
+              </>
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="break-words text-lg font-semibold leading-tight text-[#294737]">{business.name}</h3>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#5f675d] empty:hidden">
+              {business.city && (
+                <p className="flex min-w-0 items-center gap-1.5">
+                  <MapPin className="size-4 shrink-0 text-[#667760]" aria-hidden="true" />
+                  <span className="min-w-0 break-words">{business.city}</span>
+                </p>
+              )}
+              {typeof business.distanceKm === "number" && <p>About {business.distanceKm.toFixed(1)} km away</p>}
+              {business.rating > 0 && business.reviewCount > 0 && (
+                <p className="flex items-center gap-1" aria-label={`${business.rating} out of 5, based on ${business.reviewCount} reviews`}>
+                  <Star className="size-3.5 fill-amber-400 text-amber-600" aria-hidden="true" />
+                  {business.rating} ({business.reviewCount})
+                </p>
+              )}
+            </div>
+          </div>
+
+          <span className="mt-auto inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-[#edf2eb] px-3 text-sm font-semibold text-[#355746] transition-colors group-hover:bg-[#e1ebdf]" data-testid="marketplace-vendor-profile-action">
+            View profile <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+          </span>
+        </div>
+      </Link>
+      <ShortlistButton businessId={business.id} compact />
+    </article>
+  );
 }
 
 export function VendorCard({

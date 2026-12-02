@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import api from "@/lib/api";
-import { VendorCard } from "@/components/discovery/VendorCard";
+import { MarketplaceVendorCard } from "@/components/discovery/VendorCard";
 import { Navbar } from "@/components/home/Navbar";
 import { Footer } from "@/components/home/Footer";
 import { Button } from "@/components/ui/button";
@@ -355,7 +355,7 @@ function SearchContent() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {businesses.map((business) => (
-                <VendorCard key={business.id} business={business} />
+                <MarketplaceVendorCard key={business.id} business={business} />
               ))}
             </div>
           )}

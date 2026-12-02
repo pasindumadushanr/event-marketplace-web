@@ -5,6 +5,7 @@ const vendor = {
   city: "Walasmulla",
   category: { name: "Photography" },
   coverImage: "/images/brand/nakathata-logo.jpg",
+  logo: "/images/brand/nakathata-logo.jpg",
 };
 describe("Simple customer-first homepage", () => {
   beforeEach(() => {
@@ -61,20 +62,20 @@ describe("Simple customer-first homepage", () => {
     });
     cy.visit("/");
     cy.get('a[href="/business/simple-vendor"]').within(() => {
-      cy.get('[data-testid="homepage-vendor-categories"]')
+      cy.get('[data-testid="marketplace-vendor-categories"]')
         .should("be.visible")
         .and("contain.text", "Wedding & Event Planners")
         .and("contain.text", "+1")
         .and("contain.text", "Videographers");
-      cy.get('[data-testid="homepage-vendor-cover"]').should(($cover) => {
+      cy.get('[data-testid="marketplace-vendor-cover"]').should(($cover) => {
         const cover = $cover[0];
-        const category = cover.parentElement!.querySelector('[data-testid="homepage-vendor-categories"]')!;
+        const category = cover.parentElement!.querySelector('[data-testid="marketplace-vendor-categories"]')!;
         expect(cover.contains(category)).to.be.false;
         expect(category.getBoundingClientRect().top).to.be.at.least(cover.getBoundingClientRect().bottom);
       });
       cy.contains("h3", vendor.name).should("be.visible");
     });
-    cy.get('a[href="/business/without-cover"] [data-testid="homepage-vendor-categories"]')
+    cy.get('a[href="/business/without-cover"] [data-testid="marketplace-vendor-categories"]')
       .should("be.visible").and("contain.text", "Photography");
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(320));
   });
@@ -82,9 +83,9 @@ describe("Simple customer-first homepage", () => {
     cy.viewport(1280, 900);
     cy.visit("/");
     const grid = '[data-testid="homepage-vendor-grid"]';
-    const cover = '[data-testid="homepage-vendor-cover"]';
-    const details = '[data-testid="homepage-vendor-details"]';
-    const action = '[data-testid="homepage-vendor-profile-action"]';
+    const cover = '[data-testid="marketplace-vendor-cover"]';
+    const details = '[data-testid="marketplace-vendor-details"]';
+    const action = '[data-testid="marketplace-vendor-profile-action"]';
     cy.get(grid).children().should("have.length", 1).and(($cards) => {
       const card = $cards[0];
       const bounds = card.getBoundingClientRect();
@@ -108,6 +109,24 @@ describe("Simple customer-first homepage", () => {
       expect(image.height / image.width).to.be.closeTo(0.8, 0.01);
       expect(button.top).to.be.greaterThan(title.bottom);
       expect(button.width).to.be.greaterThan(body.width * 0.8);
+    });
+  });
+  it("uses the same vendor card on the homepage and Find Vendors", () => {
+    cy.viewport(390, 844);
+    const card = () => cy.get('[data-testid="vendor-card"]').filter(':has(a[href="/business/simple-vendor"])');
+    const cardLayout = ($card: JQuery<HTMLElement>) => Array.from(
+      $card[0].querySelectorAll('[data-testid^="marketplace-vendor-"]'),
+      (part) => [part.getAttribute("data-testid"), part.className, part.textContent?.trim()],
+    );
+    cy.visit("/");
+    card().then(($homeCard) => {
+      const expected = cardLayout($homeCard);
+      cy.visit("/search");
+      card().should(($searchCard) => {
+        expect(cardLayout($searchCard)).to.deep.equal(expected);
+      });
+      card().find('[data-testid="marketplace-vendor-logo"] img').should("have.attr", "src", vendor.logo);
+      card().find('a[href^="https://wa.me"]').should("not.exist");
     });
   });
   it("fits four vendors on wide desktop and three on smaller desktop", () => {
