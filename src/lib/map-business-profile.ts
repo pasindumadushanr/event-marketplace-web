@@ -54,9 +54,7 @@ export function mapBusinessData(data: any) {
     profileBannerImage: typeof data.profileSettings?.profileBannerImage === "string" ? data.profileSettings.profileBannerImage : "",
     profileBannerFrame: data.profileSettings?.profileBannerFrame,
     servesIslandWide: data.profileSettings?.servesIslandWide === true,
-    coverImage:
-      data.coverImage ||
-      "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200",
+    coverImage: typeof data.coverImage === "string" ? data.coverImage.trim() : "",
     categoryId: data.categoryId || "",
     categoryName: data.category?.name || "Vendor",
     categoryIds: data.categoryIds || [data.categoryId].filter(Boolean),
@@ -136,6 +134,7 @@ export function mapBusinessData(data: any) {
       data.unavailableDates ?? data.profileSettings?.blockedDates,
     ),
 
+    openAroundTheClock: data.profileSettings?.openAroundTheClock === true,
     businessHours: (() => {
       const defaultHours: Record<string, string> = {
         monday: "9:00 AM - 5:00 PM",

@@ -100,6 +100,7 @@ export interface FullBusinessProfile {
   // Sidebar & Logistics
   bookingMethod: BookingMethod;
   businessHours: BusinessHours;
+  openAroundTheClock?: boolean;
   location: {
     address: string;
     city: string;

@@ -13,18 +13,20 @@ interface BusinessHeroProps {
 export function BusinessHero({ business, contact }: BusinessHeroProps) {
   const categories = business.categoryNames?.length ? business.categoryNames : [business.categoryName];
   const location = [business.location.city, business.location.district].filter(Boolean).join(", ");
-  const [failedBanner, setFailedBanner] = useState("");
-  const banner = business.profileBannerImage || "";
+  const [failedImages, setFailedImages] = useState<ReadonlySet<string>>(() => new Set());
+  const customBanner = business.profileBannerImage;
+  const banner = [customBanner, business.coverImage].find((url) => url && !failedImages.has(url));
   return (
     <div className="business-profile-hero bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 mb-8">
       {/* Cover Image */}
-      {banner && failedBanner !== banner && <div data-testid="profile-banner" className="relative aspect-[2/1] w-full overflow-hidden bg-[#ece7de] lg:aspect-[4/1]">
+      {banner && <div data-testid="profile-banner" className="relative aspect-[2/1] w-full overflow-hidden bg-[#ece7de] lg:aspect-[4/1]">
         <img
+          key={banner}
           src={banner}
           alt={`${business.name} Cover`}
           className="absolute inset-0 size-full"
-          style={vendorCoverStyle(profileBannerFrame(business.profileBannerFrame))}
-          onError={() => setFailedBanner(banner)}
+          style={vendorCoverStyle(profileBannerFrame(banner === customBanner ? business.profileBannerFrame : undefined))}
+          onError={() => setFailedImages((previous) => new Set([...previous, banner]))}
         />
       </div>}
 

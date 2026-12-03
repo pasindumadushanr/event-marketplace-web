@@ -5,6 +5,7 @@ import { ProfileData, Section, Service, lines } from "./visual-profile-model";
 import { serviceCardCopy } from "@/lib/service-card-copy";
 import { VendorCoverFraming } from "./VendorCoverFraming";
 import { IslandWideServiceField } from "./IslandWideServiceField";
+import { OpenAroundTheClockField } from "./OpenAroundTheClockField";
 
 type Props = {
   section: Section;
@@ -88,7 +89,7 @@ export function VisualProfileFields({
             <VendorCoverFraming banner src={data.profileSettings.profileBannerImage} value={data.profileSettings.profileBannerFrame} onChange={(frame) => setting("profileBannerFrame", frame)} />
             <button type="button" onClick={() => setting("profileBannerImage", "")} className="min-h-11 text-left text-sm font-medium text-[#355746] underline">Remove profile banner</button>
           </>
-        ) : <p className="text-sm text-slate-600">Use a wide photo around 1600 × 400 px. Without one, your profile shows a simple header with your logo and business details.</p>}
+        ) : <p className="text-sm text-slate-600">Use a wide photo around 1600 × 400 px. If you don’t upload one, your profile uses your existing cover photo.</p>}
         {upload("logo", "Replace logo")}
       </>
     );
@@ -318,7 +319,8 @@ export function VisualProfileFields({
   if (section === "hours")
     return (
       <>
-        {[
+        <OpenAroundTheClockField checked={data.profileSettings.openAroundTheClock === true} onChange={(value) => setting("openAroundTheClock", value)} />
+        {data.profileSettings.openAroundTheClock !== true && [
           "Monday",
           "Tuesday",
           "Wednesday",

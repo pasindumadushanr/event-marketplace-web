@@ -155,7 +155,7 @@ export default function BusinessProfileClient({
                 <BusinessAvailability blockedDates={business.blockedDates} />
               </ProfileSection>
               <ProfileSection name="hours">
-                <BusinessHours hours={business.businessHours} />
+                <BusinessHours hours={business.businessHours} openAroundTheClock={business.openAroundTheClock} />
               </ProfileSection>
               <ProfileSection name="location">
                 <BusinessLocation location={business.location} />

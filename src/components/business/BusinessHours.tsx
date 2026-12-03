@@ -5,9 +5,10 @@ import { Clock } from 'lucide-react';
 
 interface BusinessHoursProps {
   hours: BusinessHoursType;
+  openAroundTheClock?: boolean;
 }
 
-export function BusinessHours({ hours }: BusinessHoursProps) {
+export function BusinessHours({ hours, openAroundTheClock }: BusinessHoursProps) {
   if (!hours) return null;
 
   const schedule = [
@@ -26,7 +27,11 @@ export function BusinessHours({ hours }: BusinessHoursProps) {
         <Clock className="h-5 w-5 text-primary" /> Operating Hours
       </h3>
       
-      <div className="space-y-3">
+      {openAroundTheClock ? (
+        <p className="w-fit rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">
+          Open 24 hours, 7 days a week
+        </p>
+      ) : <div className="space-y-3">
         {schedule.map(({ day, time }) => {
           const displayTime = time || 'Closed';
           const isClosed = displayTime.toLowerCase().includes('closed');
@@ -39,7 +44,7 @@ export function BusinessHours({ hours }: BusinessHoursProps) {
             </div>
           );
         })}
-      </div>
+      </div>}
     </div>
   );
 }

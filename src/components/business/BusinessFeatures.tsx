@@ -11,7 +11,7 @@ export function BusinessFeatures({ featureGroups }: BusinessFeaturesProps) {
 
   return (
     <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 mb-8">
-      <h3 className="text-xl font-bold text-slate-900 mb-8">Features & Amenities</h3>
+      <h3 className="text-xl font-bold text-slate-900 mb-8">What we offer</h3>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-12">
         {featureGroups.map((group, idx) => {

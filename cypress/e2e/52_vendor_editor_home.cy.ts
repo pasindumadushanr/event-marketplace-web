@@ -41,6 +41,40 @@ function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   });
 }
 describe("Visual business editor as vendor home", () => {
+  it("switches between a saved weekly schedule and 24/7 opening hours", () => {
+    const hours = [{ day: "Monday", openTime: "07:00", closeTime: "21:00", isClosed: false }];
+    let settings = { ...savedBusiness.profileSettings, hours, openAroundTheClock: false };
+    visitHome();
+    cy.intercept("GET", "**/vendor/business", (request) => request.reply({ body: { ...savedBusiness, profileSettings: settings } }));
+    cy.intercept("PATCH", "**/vendor/business", (request) => {
+      const change = request.body.profileSettings;
+      if (change.openAroundTheClock) {
+        expect(change).not.to.have.property("hours");
+      } else {
+        expect(change.hours).to.deep.equal(hours);
+      }
+      settings = { ...settings, ...change };
+      request.reply({ body: { ...savedBusiness, profileSettings: settings } });
+    }).as("saveHours");
+    cy.reload();
+    cy.get('[aria-label="Edit Opening hours"]').click();
+    cy.get('input[type="time"]').first().should("have.value", "07:00");
+    cy.contains("label", "Open 24 hours, 7 days a week").find("input").check();
+    cy.get('input[type="time"]').should("not.exist");
+    cy.contains("button", "Save changes").click();
+    cy.wait("@saveHours");
+    cy.contains("button", "View as customer").click();
+    cy.get('[data-profile-section="hours"]').contains("Open 24 hours, 7 days a week").should("exist");
+    cy.get('[data-profile-section="hours"]').contains("Monday").should("not.exist");
+    cy.reload();
+    cy.get('[aria-label="Edit Opening hours"]').click();
+    cy.contains("label", "Open 24 hours, 7 days a week").find("input").should("be.checked").uncheck();
+    cy.get('input[type="time"]').first().should("have.value", "07:00");
+    cy.contains("button", "Save changes").click();
+    cy.wait("@saveHours");
+    cy.get('[data-profile-section="hours"]').contains("07:00 - 21:00").should("exist");
+  });
+
   it("saves island-wide coverage without changing the business city", () => {
     visitHome();
     cy.intercept("PATCH", "**/vendor/business", (request) => {
@@ -54,8 +88,16 @@ describe("Visual business editor as vendor home", () => {
     cy.wait("@saveCoverage");
   });
 
-  it("uses a compact header when no separate banner is uploaded", () => {
+  it("shows the existing cover at the top of the profile when there is no separate banner", () => {
     visitHome();
+    cy.contains("button", "View as customer").click();
+    cy.get('[data-testid="profile-banner"] img').should("have.attr", "src", savedBusiness.coverImage);
+  });
+
+  it("uses a compact header when the vendor has neither image", () => {
+    visitHome();
+    cy.intercept("GET", "**/vendor/business", { body: { ...savedBusiness, coverImage: "" } });
+    cy.reload();
     cy.contains("button", "View as customer").click();
     cy.get('[data-testid="profile-banner"]').should("not.exist");
     cy.contains("h1", "Sunrise Photography").should("be.visible");

@@ -24,6 +24,7 @@ export type Settings = {
   tiktok?: string;
   profileBannerImage?: string;
   servesIslandWide?: boolean;
+  openAroundTheClock?: boolean;
   policies?: Record<string, string>;
   faqs?: { question: string; answer: string }[];
   faq?: { question: string; answer: string }[];
@@ -68,7 +69,7 @@ export const sectionNames = {
   location: "Location",
   policies: "Booking & payment policies",
   faq: "Common questions",
-  features: "Features & amenities",
+  features: "What we offer",
   hours: "Opening hours",
 };
 export type Section = keyof typeof sectionNames;
@@ -141,7 +142,12 @@ export function sectionPayload(
         profileSettings: { features: data.profileSettings.features || [] },
       };
     case "hours":
-      return { profileSettings: { hours: data.profileSettings.hours || [] } };
+      return {
+        profileSettings: {
+          openAroundTheClock: data.profileSettings.openAroundTheClock === true,
+          ...(data.profileSettings.openAroundTheClock === true ? {} : { hours: data.profileSettings.hours || [] }),
+        },
+      };
     default:
       return {};
   }

@@ -73,7 +73,7 @@ export const businessSections = [
   {
     key: "features",
     href: "/vendor/business/features",
-    title: "Features & amenities",
+    title: "What we offer",
     description: "Highlight what makes your service special.",
     group: "More options",
     icon: ListChecks,

@@ -348,6 +348,7 @@ export function VisualBusinessEditor() {
     }
     if (
       active === "hours" &&
+      draft.profileSettings.openAroundTheClock !== true &&
       draft.profileSettings.hours?.some(
         (item) => !item.isClosed && (!item.openTime || !item.closeTime),
       )
@@ -444,6 +445,8 @@ export function VisualBusinessEditor() {
             next = { ...next, profileSettings: { ...next.profileSettings, profileBannerImage: await upload("profileBannerImage") } };
         }
         await api.patch("/vendor/business", sectionPayload(active, next));
+        if (active === "hours" && next.profileSettings.openAroundTheClock === true)
+          next = { ...next, profileSettings: { ...next.profileSettings, hours: saved.profileSettings.hours } };
       }
       setSaved(next);
       setDraft(next);
@@ -763,7 +766,7 @@ export function VisualBusinessEditor() {
             <ProfileSection name="availability">
               <BusinessAvailability blockedDates={business.blockedDates} />
             </ProfileSection>
-            {wrap("hours", <BusinessHours hours={business.businessHours} />)}
+            {wrap("hours", <BusinessHours hours={business.businessHours} openAroundTheClock={business.openAroundTheClock} />)}
             {wrap(
               "location",
               <BusinessLocation location={business.location} />,

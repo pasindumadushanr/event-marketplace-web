@@ -7,6 +7,7 @@ import { Save } from 'lucide-react';
 import { useBusinessProfile } from '@/contexts/BusinessProfileContext';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { OpenAroundTheClockField } from '@/components/vendor/OpenAroundTheClockField';
 
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -21,20 +22,20 @@ export default function BusinessHoursPage() {
   const { business, updateBusinessLocally } = useBusinessProfile();
   const [isLoading, setIsLoading] = useState(false);
   const [schedule, setSchedule] = useState<DaySchedule[]>([]);
+  const [openAroundTheClock, setOpenAroundTheClock] = useState(false);
 
   useEffect(() => {
     if (business) {
-      if (business.profileSettings?.hours && Array.isArray(business.profileSettings.hours) && business.profileSettings.hours.length === 7) {
-        setSchedule(business.profileSettings.hours);
-      } else {
-        // Default schedule
-        setSchedule(days.map(day => ({
+      setOpenAroundTheClock(business.profileSettings?.openAroundTheClock === true);
+      const rows: DaySchedule[] = Array.isArray(business.profileSettings?.hours) ? business.profileSettings.hours : [];
+      setSchedule(days.map(day =>
+        rows.find((row) => row.day === day) || ({
           day,
           openTime: '09:00',
           closeTime: '18:00',
           isClosed: day === 'Sunday'
-        })));
-      }
+        }),
+      ));
     }
   }, [business]);
 
@@ -44,7 +45,8 @@ export default function BusinessHoursPage() {
     try {
       const payload = {
         profileSettings: {
-          hours: schedule
+          openAroundTheClock,
+          ...(openAroundTheClock ? {} : { hours: schedule }),
         }
       };
       await api.patch('/vendor/business', payload);
@@ -72,7 +74,9 @@ export default function BusinessHoursPage() {
         <p className="text-slate-500 mt-1">Set your weekly operating schedule.</p>
       </div>
 
-      <div className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+      <OpenAroundTheClockField checked={openAroundTheClock} onChange={setOpenAroundTheClock} />
+
+      {!openAroundTheClock && <div className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
         <div className="grid grid-cols-12 gap-4 p-4 font-semibold text-slate-700 border-b border-slate-200 bg-slate-100/50 text-sm">
           <div className="col-span-3">Day</div>
           <div className="col-span-3">Opening Time</div>
@@ -116,7 +120,7 @@ export default function BusinessHoursPage() {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
 
       <div className="pt-6 border-t border-slate-100 flex justify-end">
         <Button type="submit" disabled={isLoading} className="bg-primary hover:bg-primary/90 text-white min-w-[150px]">
