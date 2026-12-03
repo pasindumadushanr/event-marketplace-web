@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { ProfileData, Section, Service, lines } from "./visual-profile-model";
 import { serviceCardCopy } from "@/lib/service-card-copy";
 import { VendorCoverFraming } from "./VendorCoverFraming";
+import { IslandWideServiceField } from "./IslandWideServiceField";
 
 type Props = {
   section: Section;
@@ -79,8 +80,15 @@ export function VisualProfileFields({
     return (
       <>
         {field("name", "Business name")}
-        {upload("coverImage", "Replace cover photo")}
+        {upload("coverImage", "Replace cover photo (vendor card)")}
         <VendorCoverFraming src={data.coverImage} value={data.profileSettings.vendorCardCover} onChange={(frame) => setting("vendorCardCover", frame)} />
+        {upload("profileBannerImage", "Upload profile banner (optional)")}
+        {data.profileSettings.profileBannerImage ? (
+          <>
+            <VendorCoverFraming banner src={data.profileSettings.profileBannerImage} value={data.profileSettings.profileBannerFrame} onChange={(frame) => setting("profileBannerFrame", frame)} />
+            <button type="button" onClick={() => setting("profileBannerImage", "")} className="min-h-11 text-left text-sm font-medium text-[#355746] underline">Remove profile banner</button>
+          </>
+        ) : <p className="text-sm text-slate-600">Use a wide photo around 1600 × 400 px. Without one, your profile shows a simple header with your logo and business details.</p>}
         {upload("logo", "Replace logo")}
       </>
     );
@@ -144,6 +152,7 @@ export function VisualProfileFields({
         {field("city", "City")}
         {field("district", "District")}
         {field("province", "Province")}
+        <IslandWideServiceField checked={data.profileSettings.servesIslandWide === true} onChange={(value) => setting("servesIslandWide", value)} />
         {field("zipCode", "Postal code")}
         {field("googleMapLocation", "Google Maps embed URL", false, "url")}
         <p className="text-xs text-slate-500">

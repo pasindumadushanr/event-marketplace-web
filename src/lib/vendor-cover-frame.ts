@@ -12,6 +12,16 @@ export const DEFAULT_VENDOR_COVER_FRAME: VendorCoverFrame = {
   zoom: 100,
 };
 
+export const DEFAULT_PROFILE_BANNER_FRAME: VendorCoverFrame = {
+  ...DEFAULT_VENDOR_COVER_FRAME,
+  mode: "fill",
+};
+
+export function profileBannerFrame(value: unknown): VendorCoverFrame {
+  const frame = normalizeVendorCoverFrame(value);
+  return frame.mode === "fill" ? frame : DEFAULT_PROFILE_BANNER_FRAME;
+}
+
 export function normalizeVendorCoverFrame(value: unknown): VendorCoverFrame {
   if (
     !value ||

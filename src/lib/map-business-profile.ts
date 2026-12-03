@@ -51,6 +51,9 @@ export function mapBusinessData(data: any) {
     slug: data.profileSettings?.seo?.slug || data.id,
     name: data.name || "Vendor",
     logo: data.logo || "",
+    profileBannerImage: typeof data.profileSettings?.profileBannerImage === "string" ? data.profileSettings.profileBannerImage : "",
+    profileBannerFrame: data.profileSettings?.profileBannerFrame,
+    servesIslandWide: data.profileSettings?.servesIslandWide === true,
     coverImage:
       data.coverImage ||
       "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200",

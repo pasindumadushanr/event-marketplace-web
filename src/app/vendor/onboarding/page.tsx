@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { LanguageSwitch, useLanguage } from "@/lib/language";
 import { SRI_LANKA_DISTRICTS, SRI_LANKA_PROVINCES_DISTRICTS } from "@/lib/districts";
+import { IslandWideServiceField } from "@/components/vendor/IslandWideServiceField";
 import { BusinessCategorySelector } from "@/components/categories/BusinessCategorySelector";
 import { VendorCoverFraming } from "@/components/vendor/VendorCoverFraming";
 import { DEFAULT_VENDOR_COVER_FRAME, normalizeVendorCoverFrame } from "@/lib/vendor-cover-frame";
@@ -55,6 +56,7 @@ export default function VendorOnboardingWizard() {
     customCategoryRequests: [] as string[],
     address: "",
     city: "",
+    servesIslandWide: false,
     district: "",
     province: "",
     zipCode: "",
@@ -79,6 +81,7 @@ export default function VendorOnboardingWizard() {
               Object.fromEntries(
                 Object.keys(previous).map((key) => [
                   key,
+                  key === "servesIslandWide" ? saved.fields[key] === true :
                   key === "vendorCardCover" ? normalizeVendorCoverFrame(saved.fields[key]) : ["categoryIds", "customCategoryRequests"].includes(key)
                     ? Array.isArray(saved.fields[key])
                       ? saved.fields[key].filter(
@@ -133,6 +136,7 @@ export default function VendorOnboardingWizard() {
           Object.fromEntries(
             Object.keys(previous).map((key) => [
               key,
+              key === "servesIslandWide" ? business.profileSettings?.servesIslandWide === true :
               key === "vendorCardCover"
                 ? normalizeVendorCoverFrame(business.profileSettings?.vendorCardCover)
                 : key === "customCategoryRequests"
@@ -192,13 +196,14 @@ export default function VendorOnboardingWizard() {
         const val = (formData as any)[key];
         if (
           val !== "" &&
-          !["categoryIds", "customCategoryRequests", "vendorCardCover"].includes(key)
+          !["categoryIds", "customCategoryRequests", "vendorCardCover", "servesIslandWide"].includes(key)
         ) {
           payload[key] = val;
         }
       });
       payload.profileSettings = {
         customCategoryRequests: formData.customCategoryRequests,
+        servesIslandWide: formData.servesIslandWide,
         ...(formData.coverImage ? { vendorCardCover: formData.vendorCardCover } : {}),
         categoryIds: [
           ...new Set(
@@ -450,6 +455,12 @@ export default function VendorOnboardingWizard() {
                     </select>
                   </div>
                 </div>
+                <IslandWideServiceField
+                  checked={formData.servesIslandWide}
+                  onChange={(servesIslandWide) => setFormData((previous) => ({ ...previous, servesIslandWide }))}
+                  label={t("I serve customers island-wide")}
+                  hint={t("Keep your actual business location above. Select this if you serve customers across Sri Lanka.")}
+                />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium" htmlFor="onboarding-province">

@@ -41,6 +41,57 @@ function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   });
 }
 describe("Visual business editor as vendor home", () => {
+  it("saves island-wide coverage without changing the business city", () => {
+    visitHome();
+    cy.intercept("PATCH", "**/vendor/business", (request) => {
+      expect(request.body.city).to.equal("Colombo");
+      expect(request.body.profileSettings.servesIslandWide).to.equal(true);
+      request.reply({ body: savedBusiness });
+    }).as("saveCoverage");
+    cy.get('[aria-label="Edit Location"]').click();
+    cy.contains("label", "I serve customers island-wide").find('input[type="checkbox"]').should("not.be.checked").check();
+    cy.contains("button", "Save changes").click();
+    cy.wait("@saveCoverage");
+  });
+
+  it("uses a compact header when no separate banner is uploaded", () => {
+    visitHome();
+    cy.contains("button", "View as customer").click();
+    cy.get('[data-testid="profile-banner"]').should("not.exist");
+    cy.contains("h1", "Sunrise Photography").should("be.visible");
+  });
+
+  it("uploads and previews a separate profile banner without changing the vendor card", () => {
+    const banner = "/test-wide-banner.svg";
+    cy.intercept("GET", banner, {
+      headers: { "content-type": "image/svg+xml" },
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="400"><rect width="100%" height="100%" fill="tan"/></svg>',
+    });
+    visitHome();
+    cy.intercept("POST", "**/vendor/business/upload", { body: { url: banner } }).as("uploadBanner");
+    cy.intercept("PATCH", "**/vendor/business", (request) => {
+      expect(request.body.coverImage).to.equal(savedBusiness.coverImage);
+      expect(request.body.profileSettings).not.to.have.property("vendorCardCover");
+      expect(request.body.profileSettings.profileBannerImage).to.equal(banner);
+      expect(request.body.profileSettings.profileBannerFrame).to.include({ mode: "fill", zoom: 100 });
+      request.reply({ body: savedBusiness });
+    }).as("saveBanner");
+    cy.get('[aria-label="Edit Name, logo & cover"]').click();
+    cy.contains("label", "Upload profile banner").find('input[type="file"]').selectFile("public/images/brand/nakathata-logo.jpg");
+    cy.contains("button", "Mobile", { matchCase: true }).click();
+    cy.get('[data-testid="profile-banner-framing-preview"]').should("have.css", "aspect-ratio", "2 / 1");
+    cy.contains("button", "Desktop", { matchCase: true }).click();
+    cy.get('[data-testid="profile-banner-framing-preview"]').should("have.css", "aspect-ratio", "4 / 1");
+    cy.contains("button", "Save changes").click();
+    cy.wait(["@uploadBanner", "@saveBanner"]);
+    cy.contains("button", "View as customer").click();
+    for (const width of [390, 1440]) {
+      cy.viewport(width, 900);
+      cy.get('[data-testid="profile-banner"]').should("have.css", "aspect-ratio", width === 390 ? "2 / 1" : "4 / 1");
+      cy.get('img[alt="Sunrise Photography Cover"]').should("have.attr", "src", banner);
+    }
+  });
+
   it("previews and saves cover framing without replacing the original upload", () => {
     visitHome();
     const originalUrl = "/images/brand/nakathata-logo.jpg?original";

@@ -6,6 +6,8 @@ export type Language = "en" | "si" | "ta";
 export const phrases: Record<string, readonly [string, string]> = {
   "Select district": ["දිස්ත්‍රික්කය තෝරන්න", "மாவட்டத்தைத் தேர்ந்தெடுக்கவும்"],
   "Select province": ["පළාත තෝරන්න", "மாகாணத்தைத் தேர்ந்தெடுக்கவும்"],
+  "I serve customers island-wide": ["මම දිවයින පුරා සේවා සපයමි", "நான் நாடு முழுவதும் சேவை வழங்குகிறேன்"],
+  "Keep your actual business location above. Select this if you serve customers across Sri Lanka.": ["ඔබේ සැබෑ ව්‍යාපාරික ස්ථානය ඉහතින් සඳහන් කරන්න. ශ්‍රී ලංකාව පුරා සේවා සපයන්නේ නම් මෙය තෝරන්න.", "உங்கள் உண்மையான வணிக இருப்பிடத்தை மேலே குறிப்பிடுங்கள். இலங்கை முழுவதும் சேவை வழங்கினால் இதைத் தேர்ந்தெடுக்கவும்."],
   "Western Province": ["බස්නාහිර පළාත", "மேல் மாகாணம்"],
   "Central Province": ["මධ්‍යම පළාත", "மத்திய மாகாணம்"],
   "Southern Province": ["දකුණු පළාත", "தென் மாகாணம்"],

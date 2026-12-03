@@ -16,6 +16,7 @@ export interface VendorCardProps {
     logo?: string;
     isVerified: boolean;
     city?: string;
+    servesIslandWide?: boolean;
     category?: { name: string };
     categories?: { id: string; name: string }[];
     startingPrice: number;
@@ -100,6 +101,7 @@ export function MarketplaceVendorCard({ business }: Pick<VendorCardProps, "busin
                 </p>
               )}
               {typeof business.distanceKm === "number" && <p>About {business.distanceKm.toFixed(1)} km away</p>}
+              {business.servesIslandWide && <span className="rounded-md bg-[#edf2eb] px-2 py-0.5 text-xs font-semibold text-[#355746]">Serves island-wide</span>}
               {business.rating > 0 && business.reviewCount > 0 && (
                 <p className="flex items-center gap-1" aria-label={`${business.rating} out of 5, based on ${business.reviewCount} reviews`}>
                   <Star className="size-3.5 fill-amber-400 text-amber-600" aria-hidden="true" />
@@ -217,6 +219,7 @@ export function VendorCard({
                   </div>
                 </>
               )}
+              {business.servesIslandWide && <span className="rounded-md bg-[#edf2eb] px-2 py-0.5 text-xs font-semibold text-[#355746]">Serves island-wide</span>}
             </div>
 
             <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">

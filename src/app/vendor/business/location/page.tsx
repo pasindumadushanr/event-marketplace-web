@@ -9,6 +9,7 @@ import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { currentLocation } from "@/lib/location";
+import { IslandWideServiceField } from "@/components/vendor/IslandWideServiceField";
 
 export default function LocationSettingsPage() {
   const { business, updateBusinessLocally } = useBusinessProfile();
@@ -16,6 +17,7 @@ export default function LocationSettingsPage() {
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
   const [locating, setLocating] = useState(false);
+  const [servesIslandWide, setServesIslandWide] = useState(false);
   const [formData, setFormData] = useState({
     address: "",
     province: "",
@@ -27,6 +29,7 @@ export default function LocationSettingsPage() {
 
   useEffect(() => {
     if (business) {
+      setServesIslandWide(business.profileSettings?.servesIslandWide === true);
       setLatitude(
         business.profileSettings?.location?.latitude?.toString() || "",
       );
@@ -88,6 +91,7 @@ export default function LocationSettingsPage() {
       const payload = {
         ...formData,
         profileSettings: {
+          servesIslandWide,
           location: hasCoordinates ? { latitude: lat, longitude: lng } : null,
         },
         googleMapLocation: extractMapSrc(formData.googleMapLocation),
@@ -193,6 +197,8 @@ export default function LocationSettingsPage() {
             required
           />
         </div>
+
+        <IslandWideServiceField checked={servesIslandWide} onChange={setServesIslandWide} />
 
         <div className="space-y-2">
           <label className="text-sm font-medium text-slate-700">

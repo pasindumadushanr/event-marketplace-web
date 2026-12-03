@@ -1,4 +1,4 @@
-import { normalizeVendorCoverFrame } from "@/lib/vendor-cover-frame";
+import { normalizeVendorCoverFrame, profileBannerFrame } from "@/lib/vendor-cover-frame";
 
 export type GalleryItem = {
   id: string;
@@ -22,6 +22,8 @@ export type Settings = {
   languages?: string | string[];
   whatsapp?: string;
   tiktok?: string;
+  profileBannerImage?: string;
+  servesIslandWide?: boolean;
   policies?: Record<string, string>;
   faqs?: { question: string; answer: string }[];
   faq?: { question: string; answer: string }[];
@@ -88,9 +90,11 @@ export function sectionPayload(
     case "hero":
       return {
         ...pick(["name", "logo", "coverImage"]),
-        ...(data.profileSettings.vendorCardCover !== undefined ? {
-          profileSettings: { vendorCardCover: normalizeVendorCoverFrame(data.profileSettings.vendorCardCover) },
-        } : {}),
+        profileSettings: {
+          ...(data.profileSettings.vendorCardCover !== undefined ? { vendorCardCover: normalizeVendorCoverFrame(data.profileSettings.vendorCardCover) } : {}),
+          profileBannerImage: data.profileSettings.profileBannerImage || "",
+          profileBannerFrame: profileBannerFrame(data.profileSettings.profileBannerFrame),
+        },
       };
     case "about":
       return {
@@ -116,14 +120,10 @@ export function sectionPayload(
         },
       };
     case "location":
-      return pick([
-        "address",
-        "city",
-        "district",
-        "province",
-        "zipCode",
-        "googleMapLocation",
-      ]);
+      return {
+        ...pick(["address", "city", "district", "province", "zipCode", "googleMapLocation"]),
+        profileSettings: { servesIslandWide: data.profileSettings.servesIslandWide === true },
+      };
     case "policies":
       return {
         profileSettings: { policies: data.profileSettings.policies || {} },

@@ -69,6 +69,9 @@ export interface FullBusinessProfile {
   name: string;
   logo: string;
   coverImage: string;
+  profileBannerImage?: string;
+  profileBannerFrame?: unknown;
+  servesIslandWide?: boolean;
   categoryId: string;
   categoryName: string;
   categoryNames?: string[];

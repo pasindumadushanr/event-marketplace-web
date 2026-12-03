@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import {
   DEFAULT_VENDOR_COVER_FRAME,
   normalizeVendorCoverFrame,
+  profileBannerFrame,
   vendorCoverStyle,
   type VendorCoverFrame,
 } from "@/lib/vendor-cover-frame";
@@ -13,12 +14,15 @@ export function VendorCoverFraming({
   src,
   value,
   onChange,
+  banner = false,
 }: {
   src: string;
   value: unknown;
   onChange: (value: VendorCoverFrame) => void;
+  banner?: boolean;
 }) {
-  const frame = normalizeVendorCoverFrame(value);
+  const [phone, setPhone] = useState(false);
+  const frame = banner ? profileBannerFrame(value) : normalizeVendorCoverFrame(value);
   const image = useRef<HTMLImageElement>(null);
   const drag = useRef<{
     id: number;
@@ -76,14 +80,21 @@ export function VendorCoverFraming({
   return (
     <fieldset className="min-w-0 space-y-3 rounded-xl border border-[#e4e9e0] p-3">
       <legend className="px-1 text-sm font-semibold text-[#294737]">
-        Cover on vendor cards
+        {banner ? "Profile banner framing" : "Cover on vendor cards"}
       </legend>
       <p className="text-xs text-slate-600">
-        Preview how your cover looks on Home and Find Vendors. A 1200 × 960 px
-        image fills this frame without cropping. Your wide profile banner uses
-        the original.
+        {banner
+          ? "A wide photo around 1600 × 400 px works best. Keep important details near the center for phones."
+          : "Preview how your card photo looks on Home and Find Vendors. This won’t change your profile banner."}
       </p>
-      <div className="grid grid-cols-2 gap-2">
+      {banner ? <div role="group" aria-label="Preview size" className="flex flex-wrap gap-2">
+        {([["Desktop", false], ["Mobile", true]] as const).map(([label, mobile]) => (
+          <button type="button" key={label} onClick={() => setPhone(mobile)} aria-pressed={phone === mobile}
+            className="min-h-11 rounded-lg border border-[#dde5db] px-3 text-xs font-semibold aria-pressed:bg-[#edf2eb]">
+            {label}
+          </button>
+        ))}
+      </div> : <div className="grid grid-cols-2 gap-2">
         {(
           [
             ["fit", "Fit full image"],
@@ -103,10 +114,10 @@ export function VendorCoverFraming({
             {label}
           </button>
         ))}
-      </div>
+      </div>}
       <div
-        data-testid="vendor-cover-framing-preview"
-        className={`relative mx-auto aspect-[5/4] w-full max-w-72 overflow-hidden rounded-xl bg-[#f2eee6] ${frame.mode === "fill" ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
+        data-testid={banner ? "profile-banner-framing-preview" : "vendor-cover-framing-preview"}
+        className={`relative mx-auto w-full overflow-hidden rounded-xl bg-[#f2eee6] ${banner ? (phone ? "aspect-[2/1] max-w-60" : "aspect-[4/1]") : "aspect-[5/4] max-w-72"} ${frame.mode === "fill" ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
         onPointerDown={beginDrag}
         onPointerMove={move}
         onLostPointerCapture={() => {
@@ -116,7 +127,7 @@ export function VendorCoverFraming({
         <img
           ref={image}
           src={src}
-          alt="Vendor card cover preview"
+          alt={banner ? "Profile banner preview" : "Vendor card cover preview"}
           draggable={false}
           className="pointer-events-none absolute inset-0 size-full select-none"
           style={vendorCoverStyle(frame)}

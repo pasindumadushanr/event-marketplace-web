@@ -17,7 +17,7 @@ import { mapBusinessData } from "@/lib/map-business-profile";
 import { publicContactUrl } from "@/lib/vendor-contact";
 import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
 import { VisualProfileFields } from "@/components/vendor/VisualProfileFields";
-import { DEFAULT_VENDOR_COVER_FRAME } from "@/lib/vendor-cover-frame";
+import { DEFAULT_PROFILE_BANNER_FRAME, DEFAULT_VENDOR_COVER_FRAME } from "@/lib/vendor-cover-frame";
 import {
   ProfileData,
   Section,
@@ -302,6 +302,10 @@ export function VisualBusinessEditor() {
         ),
       });
     else if (field === "coverImage") setDraft({ ...draft, coverImage: url, profileSettings: { ...draft.profileSettings, vendorCardCover: DEFAULT_VENDOR_COVER_FRAME } });
+    else if (field === "profileBannerImage") setDraft({
+      ...draft,
+      profileSettings: { ...draft.profileSettings, profileBannerImage: url, profileBannerFrame: DEFAULT_PROFILE_BANNER_FRAME },
+    });
     else setDraft({ ...draft, [field]: url });
   }
   async function upload(field: string) {
@@ -436,6 +440,8 @@ export function VisualBusinessEditor() {
           for (const field of ["logo", "coverImage"])
             if (files.current[field])
               next = { ...next, [field]: await upload(field) };
+          if (files.current.profileBannerImage && next.profileSettings.profileBannerImage)
+            next = { ...next, profileSettings: { ...next.profileSettings, profileBannerImage: await upload("profileBannerImage") } };
         }
         await api.patch("/vendor/business", sectionPayload(active, next));
       }

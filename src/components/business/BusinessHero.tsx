@@ -2,7 +2,8 @@
 
 import { FullBusinessProfile } from "@/types/business-profile";
 import { Building2, Star, MapPin } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { profileBannerFrame, vendorCoverStyle } from "@/lib/vendor-cover-frame";
 
 interface BusinessHeroProps {
   business: FullBusinessProfile;
@@ -12,50 +13,35 @@ interface BusinessHeroProps {
 export function BusinessHero({ business, contact }: BusinessHeroProps) {
   const categories = business.categoryNames?.length ? business.categoryNames : [business.categoryName];
   const location = [business.location.city, business.location.district].filter(Boolean).join(", ");
+  const [failedBanner, setFailedBanner] = useState("");
+  const banner = business.profileBannerImage || "";
   return (
     <div className="business-profile-hero bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 mb-8">
       {/* Cover Image */}
-      <div className={`business-profile-cover relative w-full bg-slate-100 ${contact ? "h-44 sm:h-60 lg:h-80" : "h-48 sm:h-64 md:h-96"}`}>
+      {banner && failedBanner !== banner && <div data-testid="profile-banner" className="relative aspect-[2/1] w-full overflow-hidden bg-[#ece7de] lg:aspect-[4/1]">
         <img
-          src={business.coverImage}
+          src={banner}
           alt={`${business.name} Cover`}
-          className="w-full h-full object-cover"
+          className="absolute inset-0 size-full"
+          style={vendorCoverStyle(profileBannerFrame(business.profileBannerFrame))}
+          onError={() => setFailedBanner(banner)}
         />
-        {!contact && (
-          <>
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
-            <div className="absolute top-4 inset-x-4 sm:top-6 sm:inset-x-6 flex flex-wrap gap-2">
-              <span className="bg-white/90 backdrop-blur-sm text-slate-900 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-md">
-                {business.categoryName}
-              </span>
-            </div>
-          </>
-        )}
-      </div>
+      </div>}
 
       {/* Main Info Section */}
       <div className={`@container/profile relative px-4 sm:px-6 md:px-10 ${contact ? "py-5 sm:py-7" : "pt-6 pb-6 md:pb-10"}`}>
-        {/* Logo (Overlapping) */}
-        {!contact && (
-          <div className="business-profile-logo absolute -top-12 left-4 h-24 w-24 rounded-2xl border border-slate-100 bg-white p-1.5 shadow-lg sm:left-6 md:-top-16 md:left-10 md:h-32 md:w-32 md:p-2">
-            <img src={business.logo} alt={`${business.name} Logo`} className="size-full rounded-xl object-cover" />
-          </div>
-        )}
-
-        <div className={`min-w-0 ${contact ? "grid items-start gap-4 @min-[48rem]/profile:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[48rem]/profile:gap-6 @min-[54rem]/profile:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]" : "business-profile-summary mt-8 md:mt-0 md:ml-40"}`}>
-          <div className={contact ? "flex min-w-0 items-start gap-3.5 sm:gap-5" : "min-w-0 w-full"}>
-            {contact && (
+        <div className={`min-w-0 ${contact ? "grid items-start gap-4 @min-[48rem]/profile:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[48rem]/profile:gap-6 @min-[54rem]/profile:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]" : ""}`}>
+          <div className="flex min-w-0 items-start gap-3.5 sm:gap-5">
               <span className="grid size-15 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e9e2d6] bg-white p-1.5 shadow-sm sm:size-20">
                 {business.logo ? (
                   <img src={business.logo} alt="" className="size-full rounded-lg object-contain" />
                 ) : <Building2 className="size-6 text-[#718274]" aria-hidden="true" />}
               </span>
-            )}
             <div className="min-w-0 flex-1">
               <h1 className={`mb-2 break-words text-2xl leading-tight font-bold [overflow-wrap:anywhere] md:text-4xl ${contact ? "text-[#263f34] max-sm:tracking-tight" : "text-slate-900"}`}>
                 {business.name}
               </h1>
-              {(contact || categories.length > 1) && (
+              {categories.length > 0 && (
                 <div aria-label="Business categories" className="mb-2.5 flex flex-wrap gap-1.5">
                   {categories.map((name) => (
                     <span
@@ -74,6 +60,7 @@ export function BusinessHero({ business, contact }: BusinessHeroProps) {
                     <span className="break-words [overflow-wrap:anywhere]">{location}</span>
                   </span>
                 )}
+                {business.servesIslandWide && <span className="w-fit rounded-md bg-[#edf2eb] px-2 py-1 text-xs font-semibold text-[#355746]">Serves island-wide</span>}
                 {business.reviewCount > 0 && (
                   <span className="flex items-center gap-1.5 text-[#755725]">
                     <Star className="size-4 shrink-0 fill-current" aria-hidden="true" />
