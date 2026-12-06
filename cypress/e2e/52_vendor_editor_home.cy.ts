@@ -41,6 +41,26 @@ function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   });
 }
 describe("Visual business editor as vendor home", () => {
+  it("distinguishes blocked dates from dates customers should confirm on the profile calendar", () => {
+    const today = new Date();
+    const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+    const month = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}`;
+    cy.viewport(375, 812);
+    visitHome();
+    cy.intercept("GET", "**/vendor/business", { body: {
+      ...savedBusiness,
+      profileSettings: { ...savedBusiness.profileSettings, blockedDates: [`${month}-10`] },
+    } });
+    cy.reload();
+    cy.contains("button", "View as customer").click();
+    cy.get('[data-profile-section="availability"]').within(() => {
+      cy.get('button[aria-label="Next month"]').click();
+      cy.get(`time[datetime="${month}-10"]`).should("have.class", "bg-rose-100").and("contain.text", "Unavailable");
+      cy.get(`time[datetime="${month}-11"]`).should("have.class", "bg-emerald-100").and("contain.text", "Not marked unavailable");
+      cy.contains("Contact the vendor to confirm your date.").should("exist");
+    });
+  });
+
   it("switches between a saved weekly schedule and 24/7 opening hours", () => {
     const hours = [{ day: "Monday", openTime: "07:00", closeTime: "21:00", isClosed: false }];
     let settings = { ...savedBusiness.profileSettings, hours, openAroundTheClock: false };

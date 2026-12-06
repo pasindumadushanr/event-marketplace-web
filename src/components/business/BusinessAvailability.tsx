@@ -70,47 +70,42 @@ export function BusinessAvailability({
         ))}
 
         {dates.map((date) => {
+          const dateKey = `${currentMonthStr}-${String(date).padStart(2, "0")}`;
           const isBlocked = blockedDaysInMonth.includes(date);
           const isPast =
             new Date(year, month, date) <
             new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          const status = isPast ? "Past date" : isBlocked ? "Unavailable" : "Not marked unavailable";
           return (
-            <div
+            <time
               key={date}
-              title={
-                isPast
-                  ? "Past date"
-                  : isBlocked
-                    ? "Unavailable / Fully booked"
-                    : "Available for booking"
-              }
+              dateTime={dateKey}
+              title={status}
               className={`
-                h-8 w-8 mx-auto rounded-full flex items-center justify-center text-sm font-medium transition-colors
+                h-8 w-full max-w-8 mx-auto rounded-lg flex items-center justify-center text-sm font-medium
                 ${
                   isPast
-                    ? "text-slate-300"
+                    ? "text-slate-500"
                     : isBlocked
-                      ? "bg-rose-100 text-rose-600 font-bold line-through cursor-not-allowed"
-                      : "bg-white hover:bg-slate-100 text-slate-700 cursor-pointer"
+                      ? "bg-rose-100 text-rose-900 font-semibold line-through"
+                      : "bg-emerald-100 text-emerald-900 font-semibold"
                 }
               `}
             >
-              {date}
-            </div>
+              <span>{date}<span className="sr-only"> — {status}</span></span>
+            </time>
           );
         })}
       </div>
 
-      <div className="flex items-center justify-between text-xs font-medium px-4">
-        <div className="flex items-center gap-1 text-slate-600">
-          <div className="h-3 w-3 rounded-full bg-slate-100 border border-slate-200" />{" "}
-          Available
-        </div>
-        <div className="flex items-center gap-1 text-rose-600">
-          <div className="h-3 w-3 rounded-full bg-rose-100 border border-rose-200" />{" "}
-          Unavailable / Blackout
-        </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium">
+        <span className="rounded-md bg-emerald-100 px-2 py-1 text-emerald-900">Not blocked</span>
+        <span className="rounded-md bg-rose-100 px-2 py-1 text-rose-900">Unavailable</span>
+        <span className="text-slate-600">Past dates</span>
       </div>
+      <p className="mt-3 text-xs leading-relaxed text-slate-600">
+        A green date isn’t a confirmed booking slot. Contact the vendor to confirm your date.
+      </p>
     </div>
   );
 }
