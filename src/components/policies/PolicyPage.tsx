@@ -2,7 +2,7 @@ import { Navbar } from "@/components/home/Navbar";
 import { Footer } from "@/components/home/Footer";
 import { policyDefaults, PolicyPage as PageData } from "@/data/policies";
 import { PolicyContent } from "./PolicyContent";
-import { cache } from "react";
+import { cache, type ReactNode } from "react";
 
 export const loadPublishedPolicy = cache(async (slug: string) => {
   const response = await fetch(
@@ -26,13 +26,14 @@ export const loadPublishedPolicy = cache(async (slug: string) => {
   return page;
 });
 
-export async function PolicyPage({ slug }: { slug: string }) {
+export async function PolicyPage({ slug, children }: { slug: string; children?: ReactNode }) {
   const page = await loadPublishedPolicy(slug);
   return (
     <div className="min-h-screen bg-slate-50 font-sans flex flex-col justify-between">
       <Navbar solid />
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-36 lg:pt-32 pb-12 sm:pb-16">
         <PolicyContent initial={page} />
+        {children}
       </main>
       <Footer />
     </div>
