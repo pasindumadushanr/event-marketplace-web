@@ -130,9 +130,10 @@ export function mapBusinessData(data: any) {
       : [],
 
     bookingMethod: data.profileSettings?.bookingMethod || "DIRECT_BOOKING",
-    blockedDates: parseArrayOrDelimited(
-      data.unavailableDates ?? data.profileSettings?.blockedDates,
-    ),
+    blockedDates: [...new Set([
+      ...parseArrayOrDelimited(data.unavailableDates ?? data.profileSettings?.blockedDates),
+      ...parseArrayOrDelimited(data.profileSettings?.manuallyBookedDates),
+    ])],
 
     openAroundTheClock: data.profileSettings?.openAroundTheClock === true,
     businessHours: (() => {

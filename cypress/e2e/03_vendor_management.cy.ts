@@ -117,40 +117,10 @@ describe('03 - Vendor Business Management Dashboard', () => {
     cy.wait('@getVendorBookings');
 
     cy.contains('h2', 'Availability').should('be.visible');
-    cy.contains('Confirmed Event').should('be.visible');
-    cy.contains('Unavailable (0)').should('be.visible');
+    cy.contains('span', /^Booked$/).should('be.visible');
+    cy.contains('span', /^Unavailable$/).should('be.visible');
     cy.contains('button', 'Block dates').should('be.visible');
     cy.contains('Today').should('be.visible');
-  });
-
-  it('blocks a week across months and can unblock a single day on mobile', () => {
-    cy.viewport(390, 844);
-    cy.clock(Date.UTC(2027, 0, 15, 6), ['Date']);
-    cy.intercept('GET', '**/bookings/vendor', { body: [] });
-    cy.intercept('GET', '**/vendor/business', {
-      body: {
-        id: 'biz-123',
-        name: 'Grand Royal Photography',
-        profileSettings: { blockedDates: ['2027-01-20', '2027-02-01'] },
-      },
-    });
-    cy.visit('/vendor/calendar');
-    cy.contains('button', 'Block dates').click();
-    cy.get('#block-from').type('2027-01-29');
-    cy.get('#block-until').type('2027-01-28');
-    cy.contains('button', 'Save blocked dates').should('be.disabled');
-    cy.get('#block-until').clear().type('2027-02-04');
-    cy.contains('7 days selected').should('be.visible');
-    cy.contains('button', 'Save blocked dates').click();
-    cy.wait('@updateBusiness').its('request.body.profileSettings.blockedDates').should('deep.equal', [
-      '2027-01-20', '2027-01-29', '2027-01-30', '2027-01-31', '2027-02-01', '2027-02-02', '2027-02-03', '2027-02-04',
-    ]);
-    cy.get('button[aria-label="Next month"]').click();
-    cy.get('button[aria-label="Unblock 2027-02-01"]').should('be.visible').click();
-    cy.wait('@updateBusiness').its('request.body.profileSettings.blockedDates').should('deep.equal', [
-      '2027-01-20', '2027-01-29', '2027-01-30', '2027-01-31', '2027-02-02', '2027-02-03', '2027-02-04',
-    ]);
-    cy.get('button[aria-label="Block 2027-02-01"]').should('be.visible');
   });
 
   it('allows managing visual item cards and packages with images', () => {

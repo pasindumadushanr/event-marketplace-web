@@ -13,7 +13,6 @@ import {
   startOfWeek,
   endOfWeek,
   isSameMonth,
-  isSameDay,
   addDays,
   parseISO,
 } from "date-fns";
@@ -23,11 +22,11 @@ import {
   CalendarRange,
   RefreshCw,
   Ban,
-  Lock,
-  Unlock,
+  CircleCheck,
   AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { blockDateRange, sriLankaDateKey } from "./date-range";
 
 type CalendarBooking = {
@@ -38,10 +37,23 @@ type CalendarBooking = {
   customer: { firstName: string; lastName: string };
 };
 
+type DateMark = "unavailable" | "booked" | "clear";
+type AvailabilityUpdate = { blockedDates: string[]; manuallyBookedDates?: string[] };
+
+const marks = [
+  { value: "unavailable", label: "Unavailable", detail: "You’re away or not taking bookings.", color: "bg-rose-600" },
+  { value: "booked", label: "Booked", detail: "You already have a booking outside Nakathata.", color: "bg-emerald-600" },
+  { value: "clear", label: "Clear mark", detail: "Remove the status you set for this date.", color: "border border-slate-400" },
+] as const;
+
 export default function VendorCalendarPage() {
   const [currentDate, setCurrentDate] = useState(() => parseISO(sriLankaDateKey()));
   const [bookings, setBookings] = useState<CalendarBooking[]>([]);
   const [blockedDates, setBlockedDates] = useState<string[]>([]);
+  const [manuallyBookedDates, setManuallyBookedDates] = useState<string[]>([]);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [draftMark, setDraftMark] = useState<DateMark>("clear");
+  const dateTrigger = useRef<HTMLButtonElement>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -51,6 +63,20 @@ export default function VendorCalendarPage() {
   const [rangeEnd, setRangeEnd] = useState("");
   const todayKey = sriLankaDateKey();
   const range = blockDateRange(rangeStart, rangeEnd, todayKey);
+  const bookingsByDate = new Map<string, CalendarBooking[]>();
+  for (const booking of bookings) {
+    // Booking dates are stored at UTC midnight as calendar dates, not times.
+    const date = booking.date.slice(0, 10);
+    const events = bookingsByDate.get(date) ?? [];
+    events.push(booking);
+    bookingsByDate.set(date, events);
+  }
+  const blocked = new Set(blockedDates);
+  const manuallyBooked = new Set(manuallyBookedDates);
+  const isBooked = (date: string) => bookingsByDate.has(date) || manuallyBooked.has(date);
+  const savedMark = (date: string): DateMark => manuallyBooked.has(date) ? "booked" : blocked.has(date) ? "unavailable" : "clear";
+  const selectedBookings = selectedDate ? bookingsByDate.get(selectedDate) ?? [] : [];
+  const skippedRangeDays = range.dates.filter(isBooked).length;
 
   const [loadAttempt, setLoadAttempt] = useState(0);
   useEffect(() => {
@@ -66,8 +92,9 @@ export default function VendorCalendarPage() {
         (b) => b.status === "CONFIRMED" || b.status === "COMPLETED",
       );
       setBookings(validBookings);
-      const existing = businessRes.data.profileSettings?.blockedDates;
-      setBlockedDates(Array.isArray(existing) ? existing : []);
+      const settings = businessRes.data.profileSettings;
+      setBlockedDates(Array.isArray(settings?.blockedDates) ? settings.blockedDates : []);
+      setManuallyBookedDates(Array.isArray(settings?.manuallyBookedDates) ? settings.manuallyBookedDates : []);
     }).catch(() => {
       if (controller.signal.aborted) return;
       setLoadError(true);
@@ -78,17 +105,14 @@ export default function VendorCalendarPage() {
     return () => controller.abort();
   }, [loadAttempt]);
 
-  const saveBlockedDates = async (nextBlockedDates: string[], success: string) => {
+  const saveAvailability = async (update: AvailabilityUpdate, success: string) => {
     if (saving.current || loadError) return false;
     saving.current = true;
     setIsSaving(true);
     try {
-      await api.patch("/vendor/business", {
-        profileSettings: {
-          blockedDates: nextBlockedDates,
-        },
-      });
-      setBlockedDates(nextBlockedDates);
+      await api.patch("/vendor/business", { profileSettings: update });
+      setBlockedDates(update.blockedDates);
+      if (update.manuallyBookedDates) setManuallyBookedDates(update.manuallyBookedDates);
       toast.success(success);
       return true;
     } catch {
@@ -100,13 +124,20 @@ export default function VendorCalendarPage() {
     }
   };
 
-  const toggleBlockDate = (dateStr: string) => {
-    if (dateStr < sriLankaDateKey()) return;
-    const isCurrentlyBlocked = blockedDates.includes(dateStr);
-    const nextBlockedDates = isCurrentlyBlocked
-      ? blockedDates.filter((d) => d !== dateStr)
-      : [...new Set([...blockedDates, dateStr])].sort();
-    return saveBlockedDates(nextBlockedDates, isCurrentlyBlocked ? `Date unblocked: ${dateStr}` : `Date marked unavailable: ${dateStr}`);
+  const saveDate = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedDate || selectedDate < sriLankaDateKey() || selectedBookings.length || draftMark === savedMark(selectedDate)) return;
+    const nextBlocked = new Set(blocked);
+    const nextBooked = new Set(manuallyBooked);
+    nextBlocked.delete(selectedDate);
+    nextBooked.delete(selectedDate);
+    if (draftMark === "unavailable") nextBlocked.add(selectedDate);
+    if (draftMark === "booked") nextBooked.add(selectedDate);
+    const updated = await saveAvailability({
+      blockedDates: [...nextBlocked].sort(),
+      manuallyBookedDates: [...nextBooked].sort(),
+    }, draftMark === "clear" ? "Date mark cleared." : `Date marked ${draftMark}.`);
+    if (updated) setSelectedDate(null);
   };
 
   const saveRange = async (event: FormEvent<HTMLFormElement>) => {
@@ -114,10 +145,10 @@ export default function VendorCalendarPage() {
     if (saving.current) return;
     const selection = blockDateRange(rangeStart, rangeEnd, sriLankaDateKey());
     if (!selection.dates.length) return;
-    const next = [...new Set([...blockedDates, ...selection.dates])].sort();
-    const added = selection.dates.filter((date) => !blockedDates.includes(date)).length;
-    if (added === 0) toast.info("Those dates are already unavailable.");
-    else if (!(await saveBlockedDates(next, `${added} ${added === 1 ? "date" : "dates"} marked unavailable.`))) return;
+    const newBlocks = selection.dates.filter((date) => !isBooked(date) && !blocked.has(date));
+    const added = newBlocks.length;
+    if (added === 0) toast.info("Those dates are already booked or unavailable.");
+    else if (!(await saveAvailability({ blockedDates: [...blocked, ...newBlocks].sort() }, `${added} ${added === 1 ? "date" : "dates"} marked unavailable.`))) return;
     setCurrentDate(parseISO(rangeStart));
     setShowRange(false);
   };
@@ -151,105 +182,48 @@ export default function VendorCalendarPage() {
     const rows = [];
     let days = [];
     let day = startDate;
-    let formattedDate = "";
-
     while (day <= endDate) {
       for (let i = 0; i < 7; i++) {
-        formattedDate = format(day, "d");
-        const cloneDay = day;
+        const formattedDate = format(day, "d");
         const dateStr = format(day, "yyyy-MM-dd");
-        const isBlocked = blockedDates.includes(dateStr);
+        const inMonth = isSameMonth(day, monthStart);
         const isPast = dateStr < todayKey;
-
-        // Find bookings for this day
-        const dayBookings = bookings.filter((b) =>
-          isSameDay(parseISO(b.date), cloneDay),
-        );
-
-        days.push(
-          <div
-            key={day.toString()}
-            className={`min-w-0 min-h-[92px] sm:min-h-[130px] p-0.5 sm:p-2 border-r border-b border-slate-100 relative flex flex-col justify-between
-              ${!isSameMonth(day, monthStart) ? "bg-slate-50/50 text-slate-400" : isBlocked ? "bg-rose-50/40 text-slate-900" : "bg-white text-slate-900"}
-              ${dateStr === todayKey ? "ring-2 ring-blue-500/30" : ""}
-            `}
-          >
-            <div>
-              <div className="flex justify-between items-start">
-                <span
-                  className={`text-sm font-semibold w-7 h-7 flex items-center justify-center rounded-full
-                  ${dateStr === todayKey ? "bg-primary text-white font-bold" : isBlocked ? "text-rose-600 font-bold" : ""}
-                `}
-                >
-                  {formattedDate}
-                </span>
-
-                <div className="flex items-center gap-1">
-                  {dayBookings.length > 0 && (
-                    <span className="hidden sm:inline text-[11px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded-full">
-                      {dayBookings.length}{" "}
-                      {dayBookings.length === 1 ? "event" : "events"}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Blocked Badge */}
-              {isBlocked && (
-                <div title="Unavailable" className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-100/90 border border-rose-200 px-1 lg:px-2 py-0.5 rounded-md">
-                  <Ban aria-hidden="true" className="w-3 h-3 text-rose-600" />
-                  <span className="sr-only lg:not-sr-only">Unavailable</span>
-                </div>
-              )}
-
-              {/* Bookings List */}
-              <div className="mt-1.5 space-y-1">
-                {dayBookings.map((b) => (
-                  <div
-                    key={b.id}
-                    className={`text-xs px-2 py-1 rounded-md truncate font-medium border
-                      ${b.status === "COMPLETED" ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"}
-                    `}
-                    title={`${b.package?.name || "Booking"} - ${b.customer.firstName} ${b.customer.lastName}`}
-                  >
-                    {format(parseISO(b.date), "h:mm a")} -{" "}
-                    {b.package?.name || "Booking"}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Blackout Toggle Action (Vendor Control) */}
-            {isSameMonth(day, monthStart) && !isPast && (
-              <div className="mt-2 pt-1 border-t border-slate-100/70 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => toggleBlockDate(dateStr)}
-                  disabled={isSaving}
-                  aria-label={`${isBlocked ? "Unblock" : "Block"} ${dateStr}`}
-                  title={isBlocked ? "Unblock date" : "Block date"}
-                  className={`min-h-10 w-full lg:min-h-8 lg:w-auto max-w-full text-[11px] font-medium px-1 rounded flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-50
-                    ${
-                      isBlocked
-                        ? "text-rose-700 bg-rose-50 hover:bg-rose-100"
-                        : "text-slate-700 bg-slate-50 hover:bg-slate-100"
-                    }
-                  `}
-                >
-                  {isBlocked ? (
-                    <>
-                      <Unlock aria-hidden="true" className="size-4 shrink-0 lg:size-3" /> <span className="hidden lg:inline">Unblock</span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock aria-hidden="true" className="size-4 shrink-0 lg:size-3" /> <span className="hidden lg:inline">Block Date</span>
-                    </>
-                  )}
-                </button>
-              </div>
+        const dayBookings = bookingsByDate.get(dateStr) ?? [];
+        const booked = isBooked(dateStr);
+        const unavailable = !booked && blocked.has(dateStr);
+        const status = booked ? "Booked" : unavailable ? "Unavailable" : "No mark";
+        const isToday = dateStr === todayKey;
+        const cellClass = `flex min-w-0 min-h-16 sm:min-h-24 flex-col items-center gap-1 border-b border-r border-slate-200 p-1 sm:items-start sm:p-2 ${
+          !inMonth || isPast ? "bg-slate-100 text-slate-500" : booked ? "bg-emerald-100 text-emerald-900" : unavailable ? "bg-rose-100 text-rose-900" : "bg-white text-slate-900"
+        } ${isToday ? "ring-2 ring-inset ring-primary/60" : ""}`;
+        const contents = (
+          <>
+            <time dateTime={dateStr} className="text-sm font-semibold">{formattedDate}</time>
+            {inMonth && (booked || unavailable) && (
+              <span className="flex max-w-full items-center gap-1 text-[11px] font-medium">
+                {booked ? <CircleCheck aria-hidden="true" className="size-4 shrink-0" /> : <Ban aria-hidden="true" className="size-4 shrink-0" />}
+                <span className="sr-only lg:not-sr-only">{status}</span>
+              </span>
             )}
-          </div>,
+            {inMonth && dayBookings.length > 0 && (
+              <span className="hidden max-w-full truncate text-xs lg:block">
+                {dayBookings.length === 1 ? dayBookings[0].package?.name || "Booking" : `${dayBookings.length} bookings`}
+              </span>
+            )}
+          </>
         );
+        days.push(inMonth && !isPast ? (
+          <button key={dateStr} type="button" aria-label={`${dateStr}, ${status}`} aria-haspopup="dialog" aria-current={isToday ? "date" : undefined}
+            disabled={isSaving} onClick={(event) => {
+              dateTrigger.current = event.currentTarget;
+              setDraftMark(savedMark(dateStr));
+              setSelectedDate(dateStr);
+            }} className={`${cellClass} cursor-pointer text-left hover:brightness-95 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-slate-900`}>
+            {contents}
+          </button>
+        ) : (
+          <div key={dateStr} className={cellClass}>{contents}</div>
+        ));
         day = addDays(day, 1);
       }
       rows.push(
@@ -291,7 +265,7 @@ export default function VendorCalendarPage() {
             Availability
           </h2>
           <p className="text-muted-foreground mt-1 text-slate-500">
-            View confirmed bookings and mark dates when you’re unavailable.
+            View bookings and mark future dates as booked or unavailable.
           </p>
         </div>
         <Button
@@ -314,7 +288,7 @@ export default function VendorCalendarPage() {
         <form id="block-dates-form" aria-labelledby="block-dates-title" aria-busy={isSaving} onSubmit={saveRange} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <div>
             <h3 id="block-dates-title" className="font-semibold text-slate-900">Block a date range</h3>
-            <p id="block-dates-help" className="mt-1 text-sm text-slate-600">Both dates are included. Existing bookings won’t be changed.</p>
+            <p id="block-dates-help" className="mt-1 text-sm text-slate-600">Both dates are included. Booked days are skipped.</p>
           </div>
           <div className="grid gap-3 sm:max-w-lg sm:grid-cols-2">
             <div className="min-w-0 space-y-1">
@@ -328,7 +302,7 @@ export default function VendorCalendarPage() {
           </div>
           {rangeStart && rangeEnd && (
             <p aria-live="polite" className={`text-sm ${range.error ? "text-rose-700" : "text-slate-600"}`}>
-              {range.error ?? `${range.dates.length} ${range.dates.length === 1 ? "day" : "days"} selected`}
+              {range.error ?? `${range.dates.length} ${range.dates.length === 1 ? "day" : "days"} selected${skippedRangeDays ? ` · ${skippedRangeDays} booked ${skippedRangeDays === 1 ? "day" : "days"} will be skipped` : ""}`}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -373,29 +347,62 @@ export default function VendorCalendarPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-300" />
-            <span className="text-slate-600 font-medium">
-              Confirmed Event ({bookings.length})
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3.5 h-3.5 rounded bg-rose-100 border border-rose-300" />
-            <span className="text-slate-600 font-medium">
-              Unavailable ({blockedDates.length})
-            </span>
-          </div>
+          <span className="flex items-center gap-1.5 text-slate-700"><CircleCheck aria-hidden="true" className="size-4 text-emerald-700" />Booked</span>
+          <span className="flex items-center gap-1.5 text-slate-700"><Ban aria-hidden="true" className="size-4 text-rose-700" />Unavailable</span>
+          <span className="flex items-center gap-1.5 text-slate-700"><span aria-hidden="true" className="size-3.5 rounded bg-slate-100 border border-slate-300" />Past days</span>
         </div>
       </div>
 
       <div className="text-sm text-slate-500 flex items-start gap-1.5">
         <AlertCircle aria-hidden="true" className="w-4 h-4 text-slate-400 shrink-0" />
-        <span>Use the lock on a day to block or unblock it. Customers can’t book blocked dates.</span>
+        <span>Tap a date to view or change its status. Unmarked dates have no date restriction.</span>
       </div>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         {renderDays()}
         {renderCells()}
       </div>
+
+      <Dialog open={selectedDate !== null} onOpenChange={(open) => {
+        if (!open && !saving.current) setSelectedDate(null);
+      }}>
+        <DialogContent finalFocus={dateTrigger} showCloseButton={!isSaving} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          {selectedDate && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{format(parseISO(selectedDate), "EEEE, d MMMM yyyy")}</DialogTitle>
+                <DialogDescription>{selectedBookings.length ? "Booked through Nakathata. Manage these bookings from the Bookings page." : "Choose how to mark this date on your calendar."}</DialogDescription>
+              </DialogHeader>
+              {selectedBookings.length ? (
+                <ul className="space-y-2">
+                  {selectedBookings.map((booking) => (
+                    <li key={booking.id} className="rounded-lg bg-emerald-50 p-3 text-emerald-950">
+                      <div className="font-semibold">{booking.package?.name || "Booking"}</div>
+                      {booking.customer && <div>{booking.customer.firstName} {booking.customer.lastName}</div>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <form className="space-y-4" onSubmit={saveDate}>
+                  <fieldset disabled={isSaving} className="space-y-2">
+                    <legend className="sr-only">Date status</legend>
+                    {marks.filter((mark) => mark.value !== "clear" || savedMark(selectedDate) !== "clear").map((mark) => (
+                      <label key={mark.value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 has-checked:border-slate-600 has-checked:bg-slate-50">
+                        <input type="radio" name="date-status" value={mark.value} checked={draftMark === mark.value} onChange={() => setDraftMark(mark.value)} className="size-4 shrink-0 accent-slate-800" />
+                        <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${mark.color}`} />
+                        <span><span className="block font-semibold">{mark.label}</span><span className="block text-xs text-slate-600">{mark.detail}</span></span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" disabled={isSaving} onClick={() => setSelectedDate(null)}>Cancel</Button>
+                    <Button type="submit" disabled={isSaving || draftMark === savedMark(selectedDate)}>{isSaving ? "Saving…" : "Save changes"}</Button>
+                  </div>
+                </form>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
