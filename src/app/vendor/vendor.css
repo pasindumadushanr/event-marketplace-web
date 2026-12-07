@@ -123,6 +123,40 @@
     z-index: 55;
   }
 }
+@media (max-width: 767px) {
+  .visual-editor-open {
+    padding-bottom: 0;
+  }
+  .visual-edit-panel {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    height: auto;
+  }
+  .visual-edit-panel :is(header, footer) {
+    flex-shrink: 0;
+    padding: 10px 14px;
+  }
+  .visual-edit-panel header {
+    align-items: center;
+  }
+  .visual-edit-panel header > button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    place-items: center;
+  }
+  .visual-edit-panel footer > [role="status"] {
+    margin-bottom: 6px;
+  }
+  .visual-edit-panel footer button {
+    min-height: 44px;
+  }
+  .visual-edit-panel .visual-fields {
+    overscroll-behavior-y: contain;
+    padding: 14px;
+  }
+}
 .vendor-sidebar {
   background: #fff;
   border-right: 1px solid #e4e9e3;

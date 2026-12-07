@@ -399,4 +399,22 @@ describe("Visual business editor as vendor home", () => {
       expect(doc.documentElement.scrollWidth).to.be.at.most(375),
     );
   });
+  it("opens the edit panel near the top on phones and keeps its actions visible", () => {
+    cy.viewport(375, 640);
+    visitHome();
+    cy.get('[aria-label="Edit Opening hours"]').click();
+    const panel = '[aria-label="Editing Opening hours"]';
+    cy.get(panel).should(($panel) => {
+      const box = $panel[0].getBoundingClientRect();
+      expect(box.top).to.be.lessThan(35);
+      expect(box.bottom).to.be.greaterThan(600);
+    });
+    cy.get(panel).find(".visual-fields").should(($fields) => {
+      expect($fields[0].getBoundingClientRect().height).to.be.greaterThan(440);
+    }).scrollTo("bottom");
+    cy.get(panel).contains("button", "Save changes").should("be.visible");
+    cy.get(panel).find('button[aria-label="Close editor"]').should("be.visible");
+    cy.viewport(1440, 900);
+    cy.get(panel).should("have.css", "top", "80px").and("have.css", "width", "340px");
+  });
 });
