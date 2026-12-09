@@ -55,9 +55,55 @@ describe("Multiple categories for one vendor", () => {
       body: { vendorStatus: "APPROVED", emailVerified: true },
     });
   });
+  it("offers the new catalogue without reopening unselected legacy categories", () => {
+    const catalogue = Array.from({ length: 17 }, (_, index) => ({
+      id: `root-${index + 1}`, name: `Main category ${index + 1}`,
+      slug: `mc${String(index + 1).padStart(3, "0")}-catalogue`, status: "ACTIVE", parentId: null,
+    }));
+    cy.intercept("GET", "**/business-categories", { body: [...categories, ...catalogue] });
+    cy.intercept("GET", "**/vendor/business", { body: original });
+    cy.visit("/vendor/business/general", { onBeforeLoad: auth });
+    cy.contains("label", "Photography (existing selection)").find("input").should("be.checked");
+    cy.contains("label", /^Videography$/).should("not.exist");
+    cy.get('[data-testid="business-category-selector"] > fieldset').first().find('input[type="checkbox"]').should("have.length", 18);
+    cy.contains("label", "Main category 17").find("input").check();
+    cy.contains("label", "Photography (existing selection)").find("input").should("be.checked");
+  });
+  it("reveals only matching subcategories and saves the specific choices on one profile", () => {
+    cy.viewport(390, 844);
+    cy.intercept("GET", "**/business-categories", { body: [
+      ...categories,
+      { id: "photo-weddings", name: "Wedding Photography", slug: "wedding-photography", status: "ACTIVE", parentId: "photo" },
+      { id: "video-weddings", name: "Wedding Videography", slug: "wedding-videography", status: "ACTIVE", parentId: "video" },
+      { id: "photo-candid", name: "Candid Photography", slug: "candid-photography", status: "ACTIVE", parentId: "photo-weddings" },
+    ] });
+    let saved = structuredClone(original);
+    cy.intercept("GET", "**/vendor/business", (request) => request.reply({ body: saved }));
+    cy.intercept("PATCH", "**/vendor/business", (request) => {
+      saved = { ...saved, ...request.body, categoryIds: request.body.profileSettings.categoryIds };
+      request.reply({ body: saved });
+    }).as("saveGroupedCategories");
+    cy.visit("/vendor/business/general", { onBeforeLoad: auth });
+    cy.contains("label", /^Wedding Photography$/).should("be.visible");
+    cy.contains("label", /^Wedding Videography$/).should("not.exist");
+    cy.contains("label", /^Candid Photography$/).should("not.exist");
+    cy.contains("label", /^Videography$/).find("input").check();
+    cy.contains("label", /^Wedding Videography$/).should("be.visible").find("input").check();
+    cy.contains("label", /^Wedding Photography$/).find("input").check();
+    cy.contains("label", /^Candid Photography$/).find("input").check();
+    cy.contains("label", "Primary category on your profile").find("select").should("have.value", "photo-candid");
+    cy.contains("button", "Save Changes").click();
+    cy.wait("@saveGroupedCategories").its("request.body.profileSettings.categoryIds")
+      .should("deep.equal", ["photo-candid", "video-weddings"]);
+    cy.reload();
+    cy.contains("label", /^Candid Photography$/).find("input").should("be.checked");
+    cy.contains("label", /^Videography$/).find("input").uncheck();
+    cy.contains("label", /^Wedding Videography$/).should("not.exist");
+    cy.contains("label", /^Candid Photography$/).find("input").should("be.checked");
+  });
   it("saves, reloads and removes custom category requests on mobile", () => {
     cy.viewport(390, 844);
-    let saved: any = structuredClone(original);
+    let saved = structuredClone(original);
     cy.intercept("GET", "**/vendor/business", (req) => req.reply({ body: saved }));
     cy.intercept("PATCH", "**/vendor/business", (req) => {
       saved = {
@@ -104,7 +150,7 @@ describe("Multiple categories for one vendor", () => {
     );
   });
   it("keeps the existing main category, saves another, reloads and removes it", () => {
-    let saved: any = structuredClone(original);
+    let saved = structuredClone(original);
     cy.intercept("GET", "**/vendor/business", (req) =>
       req.headers.authorization ? req.reply({ body: saved }) : req.continue(),
     );
@@ -127,9 +173,7 @@ describe("Multiple categories for one vendor", () => {
       req.reply({ body: saved });
     }).as("saveCategories");
     cy.visit("/vendor/business/general", { onBeforeLoad: auth });
-    cy.get('[data-testid="business-category-selector"] select')
-      .first()
-      .should("have.value", "photo");
+    cy.contains("label", /^Photography$/).find("input").should("be.checked");
     cy.contains('label:has(input[type="checkbox"])', "Videography")
       .find('input[type="checkbox"]')
       .check();
@@ -209,9 +253,7 @@ describe("Multiple categories for one vendor", () => {
     cy.get('input[name="email"]').type("new@example.com");
     cy.get('input[name="phone"]').type("0771234567");
     cy.contains("button", "Next").click();
-    cy.get('[data-testid="business-category-selector"] select')
-      .first()
-      .select("photo");
+    cy.contains("label", /^Photography$/).find("input").check();
     cy.contains('label:has(input[type="checkbox"])', "Videography")
       .find('input[type="checkbox"]')
       .check();
