@@ -52,19 +52,8 @@ function calculateTimeRemaining(): TimeRemaining {
 export function PrelaunchCover({
   siteName = "Nakathata.lk",
 }: PrelaunchCoverProps) {
-  // Check if user previously closed the banner in this browser session
-  const [isDismissed, setIsDismissed] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        return (
-          sessionStorage.getItem("nakathata_prelaunch_dismissed") === "true"
-        );
-      } catch {
-        return false;
-      }
-    }
-    return false;
-  });
+  // The welcome animation leads directly to Home. Keep the countdown opt-in.
+  const [isDismissed, setIsDismissed] = useState(true);
 
   const [timeRemaining, setTimeRemaining] = useState<TimeRemaining>(
     calculateTimeRemaining,
@@ -77,28 +66,20 @@ export function PrelaunchCover({
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
+    if (isDismissed) return;
     const timer = setInterval(() => {
       setTimeRemaining(calculateTimeRemaining());
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isDismissed]);
 
   const handleDismiss = () => {
     setIsDismissed(true);
-    try {
-      sessionStorage.setItem("nakathata_prelaunch_dismissed", "true");
-    } catch {
-      /* ignore */
-    }
   };
 
   const handleReopen = () => {
+    setTimeRemaining(calculateTimeRemaining());
     setIsDismissed(false);
-    try {
-      sessionStorage.removeItem("nakathata_prelaunch_dismissed");
-    } catch {
-      /* ignore */
-    }
   };
 
   const handleNotifySubmit = async (e: React.FormEvent) => {

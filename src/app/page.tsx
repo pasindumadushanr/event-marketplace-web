@@ -5,6 +5,7 @@ import { Footer } from "@/components/home/Footer";
 import { pageMetadata, BRAND_DESCRIPTION } from "@/lib/seo";
 import { getPlatformSettings } from "@/lib/platform-settings-server";
 import { PrelaunchCover } from "@/components/home/PrelaunchCover";
+import { HomeWelcome } from "@/components/home/HomeWelcome";
 
 export async function generateMetadata() {
   const { seo, general } = await getPlatformSettings();
@@ -39,6 +40,7 @@ export default async function HomePage() {
   const prelaunchEnabled = settings.general.prelaunchBanner !== "disabled";
   return (
     <div className="min-h-screen bg-background font-sans">
+      <HomeWelcome />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -54,7 +56,7 @@ export default async function HomePage() {
       {prelaunchEnabled && (
         <PrelaunchCover siteName={settings.general.siteName} />
       )}
-      <Navbar solid={!classic} simple={!classic} />
+      <Navbar sticky={prelaunchEnabled} solid={!classic} simple={!classic} />
       <main className="wedding-typography">
         {classic ? <ClassicHomepage /> : <SimpleHomepage />}
       </main>

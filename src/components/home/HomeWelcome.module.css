@@ -1,0 +1,132 @@
+.cover {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #fffefa 12%, #faf5eb 75%, #f4ead9);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .cover[data-playing] {
+    display: grid;
+    animation: unveil 420ms ease-in-out calc(var(--welcome-duration) - 420ms) both;
+  }
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(68vw, 32vh, 290px);
+  aspect-ratio: 1;
+}
+
+.decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.definitions { position: absolute; }
+.motif {
+  position: absolute;
+  top: 50%;
+  width: clamp(87px, 11vw, 150px);
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+.motif[data-welcome-motif="rings"] { left: 26%; }
+.motif[data-welcome-motif="invitation"] { left: 74%; }
+/* Recompose the invitation vertically on phones: never squeeze the artwork
+   between the screen edges and the central seal. */
+@media (max-aspect-ratio: 1/1) {
+  .motif { width: clamp(82px, 20vw, 130px); }
+  .motif[data-welcome-motif="rings"] { left: 50%; top: 23%; }
+  .motif[data-welcome-motif="invitation"] { left: 50%; top: 77%; }
+}
+.corner {
+  position: absolute;
+  width: clamp(160px, 27vmin, 310px);
+  height: auto;
+  color: #a98348;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  animation: unfurl 1100ms cubic-bezier(.2,.65,.2,1) both;
+}
+.upper { top: 4%; left: 2%; --entry: -8px; }
+.lower { bottom: 4%; right: 2%; --entry: 8px; transform: rotate(180deg); }
+.stem { stroke-width: 1.15; }
+.leaves {
+  stroke-width: .85;
+  fill: #f6e6d8;
+}
+.petal {
+  position: absolute;
+  aspect-ratio: .72;
+  border-radius: 80% 18% 66% 38% / 68% 25% 76% 36%;
+  background: linear-gradient(125deg, #f7dedb 12%, #e2a9aa 62%, #cc9291);
+  box-shadow: inset 1px 1px 2px #fff6eb99;
+  animation: drift 2350ms ease-in-out both;
+}
+.glint {
+  position: absolute;
+  width: clamp(8px, 1vw, 13px);
+  aspect-ratio: 1;
+  background: #c69b52;
+  clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 60%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+  animation: glimmer 1450ms ease-in-out both;
+}
+@keyframes unfurl {
+  from { opacity: .12; translate: var(--entry) var(--entry); }
+  to { opacity: .95; translate: 0 0; }
+}
+@keyframes drift {
+  0% { opacity: 0; transform: translate(0, -14px) rotate(var(--turn)); }
+  24% { opacity: .8; }
+  100% { opacity: .55; transform: translate(var(--drift), 36px) rotate(calc(var(--turn) + 48deg)); }
+}
+@keyframes glimmer {
+  0%, 100% { opacity: 0; transform: scale(.55); }
+  50% { opacity: .85; transform: scale(1); }
+}
+@media (max-width: 600px), (max-height: 480px) {
+  .corner { width: min(38vw, 25vh, 175px); }
+  .upper { top: 3%; left: -2%; }
+  .lower { bottom: 3%; right: -2%; }
+  .petal:nth-of-type(3n), .glint:nth-of-type(3n) { display: none; }
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.guide { stroke: #bda16d; stroke-opacity: .18; stroke-width: .65; }
+.stroke {
+  stroke: #ab8039;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: draw 950ms cubic-bezier(.35,.05,.18,1) both;
+}
+.artwork {
+  width: 74%;
+  mix-blend-mode: multiply;
+  animation: reveal 550ms ease-out 380ms both;
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes unveil {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}

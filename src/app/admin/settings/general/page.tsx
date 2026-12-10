@@ -15,14 +15,14 @@ export default function GeneralSettingsPage() {
           options: [
             {
               value: "enabled",
-              label: "Enabled — Show Launching Jan 1, 2027 cover banner with countdown & close icon",
+              label: "Enabled — Show launch announcement with optional countdown",
             },
             {
               value: "disabled",
               label: "Disabled — Standard full marketplace homepage",
             },
           ],
-          help: "Controls the pre-launch cover banner on the homepage. When enabled, visitors see the countdown, vendor registration button, and notify-me form, with a close (X) icon to preview the website. Set to Disabled when you are ready to open the full marketplace.",
+          help: "Shows an announcement bar on Home. Visitors can open the countdown, vendor registration link and notify-me form from the bar. This does not control the brief welcome animation.",
         },
         {
           key: "homepageVersion",

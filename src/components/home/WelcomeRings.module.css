@@ -1,0 +1,19 @@
+.left, .right {
+  transform-box: view-box;
+  animation: join 1000ms cubic-bezier(.2,.65,.22,1) 100ms both;
+}
+.left { --from-x: -18px; --twist: -16deg; transform-origin: 54px 59px; }
+.right { --from-x: 18px; --twist: 16deg; transform-origin: 84px 52px; }
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glint 800ms ease-in-out 1000ms both;
+}
+@keyframes join {
+  from { opacity: 0; transform: translate(var(--from-x), 5px) rotate(var(--twist)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes glint {
+  0%, 100% { opacity: 0; transform: scale(.5); }
+  45% { opacity: 1; transform: scale(1); }
+}

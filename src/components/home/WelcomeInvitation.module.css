@@ -1,0 +1,16 @@
+.flap, .lining {
+  transform-box: view-box;
+  transform-origin: 60px 44px;
+}
+
+.flap { transform: scaleY(0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flap { animation: liftFlap 350ms ease-in 280ms both; }
+  .lining { animation: openLining 290ms ease-out 630ms both; }
+  .card { animation: liftCard 610ms cubic-bezier(.2,.65,.25,1) 730ms both; }
+}
+
+@keyframes liftFlap { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@keyframes openLining { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes liftCard { from { transform: translateY(28px); } to { transform: translateY(0); } }
