@@ -128,7 +128,7 @@
     padding-bottom: 0;
   }
   .visual-edit-panel {
-    top: max(12px, env(safe-area-inset-top));
+    top: calc(32px + env(safe-area-inset-top, 0px));
     bottom: max(8px, env(safe-area-inset-bottom));
     height: auto;
   }

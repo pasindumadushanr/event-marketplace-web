@@ -41,18 +41,30 @@ function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   });
 }
 describe("Visual business editor as vendor home", () => {
-  it("opens the editable calendar from the mobile Availability card, but hides the shortcut in customer view", () => {
+  it("edits dates in the mobile Availability panel without leaving the profile editor", () => {
     const availability = '[data-profile-section="availability"]';
+    const editor = '[aria-label="Editing Availability"]';
     cy.viewport(375, 812);
     cy.intercept("GET", "**/bookings/vendor", { body: [] });
+    cy.intercept("PATCH", "**/vendor/business", { body: savedBusiness }).as("saveAvailability");
     visitHome();
 
     cy.contains("button", "View as customer").click();
-    cy.get(availability).contains("a", "Edit availability").should("not.exist");
+    cy.get(availability).contains("button", "Edit availability").should("not.exist");
     cy.contains("button", "Back to editing").click();
-    cy.get(availability).contains("a", "Edit availability").should("be.visible").click();
-    cy.location("pathname").should("eq", "/vendor/calendar");
-    cy.contains("button", "Block dates").should("be.visible");
+    cy.get(availability).contains("button", "Edit availability").click();
+    cy.get(editor).within(() => {
+      cy.contains("button", "Block dates").should("be.visible");
+      cy.get('button[aria-label$=", No mark"]').first().click();
+      cy.get('input[value="unavailable"]').check();
+      cy.contains("button", "Save changes").click();
+      cy.get('button[aria-label$=", Unavailable"]').should("exist");
+      cy.get('button[aria-label="Close editor"]').click();
+    });
+    cy.wait("@saveAvailability").its("request.body.profileSettings.blockedDates").should("have.length", 1);
+    cy.location("pathname").should("eq", "/vendor");
+    cy.get(editor).should("not.exist");
+    cy.get(availability).get('time[title="Unavailable"]').should("exist");
   });
 
   it("distinguishes blocked dates from dates customers should confirm on the profile calendar", () => {
@@ -420,11 +432,11 @@ describe("Visual business editor as vendor home", () => {
     const panel = '[aria-label="Editing Opening hours"]';
     cy.get(panel).should(($panel) => {
       const box = $panel[0].getBoundingClientRect();
-      expect(box.top).to.be.lessThan(35);
+      expect(box.top).to.be.within(30, 58);
       expect(box.bottom).to.be.greaterThan(600);
     });
     cy.get(panel).find(".visual-fields").should(($fields) => {
-      expect($fields[0].getBoundingClientRect().height).to.be.greaterThan(440);
+        expect($fields[0].getBoundingClientRect().height).to.be.greaterThan(420);
     }).scrollTo("bottom");
     cy.get(panel).contains("button", "Save changes").should("be.visible");
     cy.get(panel).find('button[aria-label="Close editor"]').should("be.visible");

@@ -34,6 +34,7 @@ import { BusinessReviews } from "@/components/business/BusinessReviews";
 import { BusinessFAQ } from "@/components/business/BusinessFAQ";
 import { BusinessPolicies } from "@/components/business/BusinessPolicies";
 import { BusinessAvailability } from "@/components/business/BusinessAvailability";
+import { VendorAvailabilityCalendar } from "@/components/vendor/VendorAvailabilityCalendar";
 import { BusinessHours } from "@/components/business/BusinessHours";
 import { BusinessContact } from "@/components/business/BusinessContact";
 import { BusinessLocation } from "@/components/business/BusinessLocation";
@@ -42,6 +43,9 @@ import {
   ProfileSection,
   profileSectionOrder,
 } from "@/components/business/ProfileSection";
+
+const editorSectionNames = { ...sectionNames, availability: "Availability" };
+type EditorSection = keyof typeof editorSectionNames;
 
 function publicationError(error: unknown, fallback: string) {
   const message = isAxiosError(error) ? error.response?.data?.message : null;
@@ -98,7 +102,7 @@ export function VisualBusinessEditor() {
     rejectionReason?: string | null;
   } | null>(null);
   const [error, setError] = useState("");
-  const [active, setActive] = useState<Section | null>(null);
+  const [active, setActive] = useState<EditorSection | null>(null);
   const [customerView, setCustomerView] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -215,7 +219,7 @@ export function VisualBusinessEditor() {
     releaseFiles();
     trigger.current?.focus();
   }
-  function edit(section: Section) {
+  function edit(section: EditorSection) {
     if (
       saving ||
       (dirty &&
@@ -322,7 +326,7 @@ export function VisualBusinessEditor() {
   }
   async function save(event: React.FormEvent) {
     event.preventDefault();
-    if (!draft || !saved || !active || saving) return;
+    if (!draft || !saved || !active || active === "availability" || saving) return;
     setError("");
     if (active === "hero" && !draft.name?.trim()) {
       setError("Enter your business name.");
@@ -767,13 +771,15 @@ export function VisualBusinessEditor() {
               <BusinessAvailability
                 blockedDates={business.blockedDates}
                 action={!customerView && (
-                  <Link
-                    href="/vendor/calendar"
+                  <button
+                    type="button"
+                    onClick={() => edit("availability")}
+                    aria-expanded={active === "availability"}
                     className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#173c34] px-3 text-xs font-semibold text-white hover:bg-[#214e43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173c34]"
                   >
                     <Pencil aria-hidden="true" className="size-3.5" />
                     Edit availability
-                  </Link>
+                  </button>
                 )}
               />
             </ProfileSection>
@@ -789,20 +795,19 @@ export function VisualBusinessEditor() {
         <aside
           ref={panel}
           tabIndex={-1}
-          aria-label={`Editing ${sectionNames[active]}`}
+          aria-label={`Editing ${editorSectionNames[active]}`}
           className="visual-edit-panel"
           onKeyDown={(e) => {
             if (e.key === "Escape") close();
           }}
         >
-          <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
-            <header className="flex items-start justify-between gap-3 border-b p-5">
+            <header className="flex shrink-0 items-start justify-between gap-3 border-b p-5">
               <div>
                 <p className="mb-1 text-[10px] uppercase tracking-widest text-slate-500">
                   Edit this section
                 </p>
                 <h2 className="text-base font-semibold text-[#183e38]">
-                  {sectionNames[active]}
+                  {editorSectionNames[active]}
                 </h2>
               </div>
               <button
@@ -815,6 +820,22 @@ export function VisualBusinessEditor() {
                 <X size={18} />
               </button>
             </header>
+          {active === "availability" ? (
+            <div className="visual-fields min-h-0 flex-1 overflow-y-auto p-5">
+              <VendorAvailabilityCalendar
+                embedded
+                onSavingChange={setSaving}
+                onSaved={(update) => {
+                  const applyUpdate = (profile: ProfileData | null) =>
+                    profile && { ...profile, profileSettings: { ...profile.profileSettings, ...update } };
+                  setSaved(applyUpdate);
+                  setDraft(applyUpdate);
+                  updateBusinessLocally({ profileSettings: update });
+                }}
+              />
+            </div>
+          ) : (
+          <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
             <fieldset
               disabled={saving}
               className="visual-fields min-h-0 flex-1 space-y-5 overflow-y-auto p-5"
@@ -876,6 +897,7 @@ export function VisualBusinessEditor() {
               </div>
             </footer>
           </form>
+          )}
         </aside>
       )}
     </div>
