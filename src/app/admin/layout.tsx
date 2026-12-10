@@ -38,7 +38,7 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   href?: string;
-  children?: { href: string; label: string }[];
+  children?: { href: string; label: string; superAdminOnly?: boolean }[];
 };
 const navGroups: { title: string; items: NavItem[] }[] = [
   {
@@ -123,6 +123,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
           { href: "/admin/settings/email", label: "Email" },
           { href: "/admin/settings/social", label: "Social Media" },
           { href: "/admin/settings/api-keys", label: "API Keys" },
+          { href: "/admin/settings/service-accounts", label: "Service Accounts", superAdminOnly: true },
           { href: "/admin/settings/media", label: "Media Storage" },
         ],
       },
@@ -154,9 +155,11 @@ function Navigation({
   onNavigate,
 }: {
   pathname: string;
+  isSuperAdmin,
   onNavigate: () => void;
 }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  isSuperAdmin: boolean;
   const selectedHref = pageContext(pathname)?.href;
   return (
     <nav aria-label="Admin navigation" className="space-y-6 px-4 py-5">
@@ -216,7 +219,7 @@ function Navigation({
                     hidden={!isOpen}
                     className="ml-5 mt-1 space-y-1 border-l border-white/15 pl-3"
                   >
-                    {item.children?.map((child) => (
+                    {item.children?.filter((child) => !child.superAdminOnly || isSuperAdmin).map((child) => (
                       <Link
                         key={child.href}
                         href={child.href}
@@ -310,7 +313,7 @@ export default function AdminLayout({
       <aside className="admin-sidebar fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col lg:flex">
         <Brand />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <Navigation pathname={pathname} onNavigate={() => {}} />
+          <Navigation pathname={pathname} onNavigate={() => {}} isSuperAdmin={user?.roleName === "SUPER_ADMIN"} />
         </div>
         {footer}
       </aside>
@@ -339,6 +342,7 @@ export default function AdminLayout({
                     onNavigate={() => setMobileOpen(false)}
                   />
                 </div>
+                    isSuperAdmin={user?.roleName === "SUPER_ADMIN"}
                 {footer}
               </SheetContent>
             </Sheet>
