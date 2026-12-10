@@ -764,7 +764,18 @@ export function VisualBusinessEditor() {
               </p>
             </ProfileSection>
             <ProfileSection name="availability">
-              <BusinessAvailability blockedDates={business.blockedDates} />
+              <BusinessAvailability
+                blockedDates={business.blockedDates}
+                action={!customerView && (
+                  <Link
+                    href="/vendor/calendar"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#173c34] px-3 text-xs font-semibold text-white hover:bg-[#214e43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173c34]"
+                  >
+                    <Pencil aria-hidden="true" className="size-3.5" />
+                    Edit availability
+                  </Link>
+                )}
+              />
             </ProfileSection>
             {wrap("hours", <BusinessHours hours={business.businessHours} openAroundTheClock={business.openAroundTheClock} />)}
             {wrap(

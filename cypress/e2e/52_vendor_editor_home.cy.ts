@@ -41,6 +41,20 @@ function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   });
 }
 describe("Visual business editor as vendor home", () => {
+  it("opens the editable calendar from the mobile Availability card, but hides the shortcut in customer view", () => {
+    const availability = '[data-profile-section="availability"]';
+    cy.viewport(375, 812);
+    cy.intercept("GET", "**/bookings/vendor", { body: [] });
+    visitHome();
+
+    cy.contains("button", "View as customer").click();
+    cy.get(availability).contains("a", "Edit availability").should("not.exist");
+    cy.contains("button", "Back to editing").click();
+    cy.get(availability).contains("a", "Edit availability").should("be.visible").click();
+    cy.location("pathname").should("eq", "/vendor/calendar");
+    cy.contains("button", "Block dates").should("be.visible");
+  });
+
   it("distinguishes blocked dates from dates customers should confirm on the profile calendar", () => {
     const today = new Date();
     const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);

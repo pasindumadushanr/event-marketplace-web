@@ -1,12 +1,14 @@
 "use client";
 
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 export function BusinessAvailability({
   blockedDates = [],
+  action,
 }: {
   blockedDates?: string[];
+  action?: ReactNode;
 }) {
   // Calendar structure for visualization
   const days = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -30,9 +32,12 @@ export function BusinessAvailability({
 
   return (
     <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-      <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-        <CalendarDays className="h-5 w-5 text-primary" /> Availability
-      </h3>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+          <CalendarDays className="h-5 w-5 text-primary" /> Availability
+        </h3>
+        {action}
+      </div>
 
       <div className="mb-4 flex items-center justify-between">
         <button
