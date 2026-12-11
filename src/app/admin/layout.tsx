@@ -121,9 +121,9 @@ const navGroups: { title: string; items: NavItem[] }[] = [
           { href: "/admin/settings/general", label: "General" },
           { href: "/admin/settings/seo", label: "SEO" },
           { href: "/admin/settings/email", label: "Email" },
+          { href: "/admin/settings/service-accounts", label: "Service Accounts", superAdminOnly: true },
           { href: "/admin/settings/social", label: "Social Media" },
           { href: "/admin/settings/api-keys", label: "API Keys" },
-          { href: "/admin/settings/service-accounts", label: "Service Accounts", superAdminOnly: true },
           { href: "/admin/settings/media", label: "Media Storage" },
         ],
       },
@@ -153,13 +153,13 @@ function pageContext(path: string) {
 function Navigation({
   pathname,
   onNavigate,
+  isSuperAdmin,
 }: {
   pathname: string;
-  isSuperAdmin,
   onNavigate: () => void;
+  isSuperAdmin: boolean;
 }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  isSuperAdmin: boolean;
   const selectedHref = pageContext(pathname)?.href;
   return (
     <nav aria-label="Admin navigation" className="space-y-6 px-4 py-5">
@@ -340,9 +340,9 @@ export default function AdminLayout({
                   <Navigation
                     pathname={pathname}
                     onNavigate={() => setMobileOpen(false)}
+                    isSuperAdmin={user?.roleName === "SUPER_ADMIN"}
                   />
                 </div>
-                    isSuperAdmin={user?.roleName === "SUPER_ADMIN"}
                 {footer}
               </SheetContent>
             </Sheet>
