@@ -8,6 +8,7 @@ import { Footer } from "@/components/home/Footer";
 import api from "@/lib/api";
 import Link from "next/link";
 import { BusinessCategory, categoryPath } from "@/lib/categories";
+import { questionsFor } from "@/lib/wedding-service-tips";
 
 export default function CategoryLandingPage({
   initialData,
@@ -19,6 +20,7 @@ export default function CategoryLandingPage({
 }) {
   const params = useParams();
   const slug = params.categorySlug as string;
+  const questions = questionsFor(slug);
   const [categories, setCategories] = useState<BusinessCategory[]>(
     initialData?.categories || [],
   );
@@ -174,6 +176,17 @@ export default function CategoryLandingPage({
               Next
             </button>
           </div>
+        )}
+        {category && questions.length > 0 && (
+          <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-slate-700">
+            <h2 className="text-xl font-semibold text-[#183e38]">Questions to ask before booking: {categoryName}</h2>
+            <ul className="my-5 list-disc space-y-2 pl-5">
+              {questions.map(question => <li key={question}>{question}</li>)}
+            </ul>
+            <Link className="font-medium text-[#355746] underline" href={slug === "hotels-venues" ? "/blog/wedding-venue-visit-checklist" : "/blog/choosing-wedding-vendors-sri-lanka"}>
+              {slug === "hotels-venues" ? "Take the venue visit checklist" : "Compare quotes with a sample enquiry"}
+            </Link>
+          </section>
         )}
       </main>
 

@@ -1,9 +1,10 @@
 import { InvitationCatalogue } from "@/components/invitations/InvitationCatalogue";
-export const metadata = {
-  title: "Wedding invitation templates | Nakathata.lk",
-  description:
-    "Choose a digital wedding invitation. Our team personalises your design and gives you a link to share on WhatsApp.",
-};
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata(
+  "Digital Wedding Invitations in Sri Lanka | Nakathata.lk",
+  "Browse digital wedding invitation designs and prices in Sri Lanka. Choose a template, approve your personalised invitation and share the link on WhatsApp.",
+  "/invitation-templates",
+);
 export default function CataloguePage() {
   return <InvitationCatalogue />;
 }

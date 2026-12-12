@@ -171,11 +171,11 @@ function SimpleHero() {
             className="max-w-xl text-[42px] leading-[1.06] font-semibold text-[#294737] sm:text-6xl"
           >
             Find wedding vendors{" "}
-            <span className="italic text-[#96763b]">near you.</span>
+            <span className="italic text-[#96763b]">in Sri Lanka.</span>
           </h1>
           <p className="mt-5 max-w-md text-base leading-7 text-[#6d726b]">
-            Explore venues, photographers, salons and more. Find the right
-            people for your celebration.
+            Compare services, photos and prices by district. Contact vendors
+            directly to confirm your wedding date.
           </p>
         </div>
         <div className="order-3 h-44 overflow-hidden rounded-2xl bg-[#e7e4db] sm:h-64 lg:order-2 lg:h-72">
@@ -253,9 +253,9 @@ function SimpleHero() {
   );
 }
 
-function SimpleVendors() {
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [loading, setLoading] = useState(true);
+function SimpleVendors({ initial }: { initial?: Vendor[] }) {
+  const [vendors, setVendors] = useState<Vendor[]>(initial ?? []);
+  const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -279,7 +279,7 @@ function SimpleVendors() {
           );
       })
       .catch(() => {
-        if (active) setError(true);
+        if (active && !initial?.length) setError(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -288,7 +288,7 @@ function SimpleVendors() {
       active = false;
       controller.abort();
     };
-  }, [retry]);
+  }, [retry, initial]);
   return (
     <section
       aria-labelledby="simple-vendors-title"
@@ -365,7 +365,7 @@ function SimpleVendors() {
   );
 }
 
-export function SimpleHomepage() {
+export function SimpleHomepage({ initialVendors }: { initialVendors?: Vendor[] }) {
   const { media } = useSiteMedia();
   return (
     <>
@@ -423,7 +423,7 @@ export function SimpleHomepage() {
           </div>
         </div>
       </section>
-      <SimpleVendors />
+      <SimpleVendors initial={initialVendors} />
       <section
         aria-labelledby="simple-vendor-invitation"
         className="bg-white px-5 py-8 sm:px-8 sm:py-10"

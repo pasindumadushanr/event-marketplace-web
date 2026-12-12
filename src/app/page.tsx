@@ -6,11 +6,15 @@ import { pageMetadata, BRAND_DESCRIPTION } from "@/lib/seo";
 import { getPlatformSettings } from "@/lib/platform-settings-server";
 import { PrelaunchCover } from "@/components/home/PrelaunchCover";
 import { HomeWelcome } from "@/components/home/HomeWelcome";
+import { DEFAULT_SEO } from "@/lib/platform-settings";
+import { HomeDirectory, getHomeDirectory } from "@/components/home/HomeDirectory";
 
 export async function generateMetadata() {
   const { seo, general } = await getPlatformSettings();
   const result = pageMetadata(
-    seo.metaTitle,
+    seo.metaTitle === DEFAULT_SEO.metaTitle
+      ? "Wedding Vendors in Sri Lanka | Nakathata.lk"
+      : seo.metaTitle,
     seo.metaDescription || BRAND_DESCRIPTION,
     "/",
   );
@@ -35,7 +39,7 @@ const brandStructuredData = {
 };
 
 export default async function HomePage() {
-  const settings = await getPlatformSettings();
+  const [settings, directory] = await Promise.all([getPlatformSettings(), getHomeDirectory()]);
   const classic = settings.general.homepageVersion === "v1";
   const prelaunchEnabled = settings.general.prelaunchBanner !== "disabled";
   return (
@@ -58,7 +62,8 @@ export default async function HomePage() {
       )}
       <Navbar sticky={prelaunchEnabled} solid={!classic} simple={!classic} />
       <main className="wedding-typography">
-        {classic ? <ClassicHomepage /> : <SimpleHomepage />}
+        {classic ? <ClassicHomepage /> : <SimpleHomepage initialVendors={directory.vendors} />}
+        <HomeDirectory directory={directory} />
       </main>
       <Footer />
     </div>
