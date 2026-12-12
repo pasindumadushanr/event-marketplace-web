@@ -15,11 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         robots: { index: false, follow: false },
       };
     const seo = business.profileSettings?.seo || {};
-    const title = seo.metaTitle || `${business.name} | Nakathata.lk`;
+    const place = business.district || business.city || "Sri Lanka";
+    const service = business.category?.name || "Event services";
+    const title = seo.metaTitle?.trim() || `${business.name} | ${service} in ${place} | Nakathata.lk`;
     const description =
       seo.metaDescription ||
       business.description?.replace(/<[^>]*>/g, "").slice(0, 160) ||
-      `Discover ${business.name} on Nakathata.lk.`;
+      `Explore ${service} from ${business.name} in ${place}. Contact the vendor directly for wedding packages, prices and availability.`;
     const url = `${SITE_URL}/business/${encodeURIComponent(seo.slug || business.id)}`;
     const image = seo.ogImage || business.coverImage || business.logo;
     return pageMetadata(title, description, new URL(url).pathname, image);
@@ -45,7 +47,9 @@ export default async function BusinessPage({ params }: Props) {
   const data = business
     ? {
         "@context": "https://schema.org",
-        "@type": "LocalBusiness",
+        "@type": business.address || business.city ? "LocalBusiness" : "Organization",
+        areaServed: business.profileSettings?.servesIslandWide ? "Sri Lanka" : business.district || business.city || undefined,
+        knowsAbout: business.category?.name || undefined,
         "@id": `${SITE_URL}${path}#business`,
         name: business.name,
         url: `${SITE_URL}${path}`,
@@ -81,7 +85,7 @@ export default async function BusinessPage({ params }: Props) {
             __html: jsonLd(
               breadcrumbs([
                 { name: "Home", path: "/" },
-                { name: "Vendors", path: "/search" },
+                { name: "Vendor categories", path: "/categories" },
                 { name: business.name, path },
               ]),
             ),

@@ -1,3 +1,6 @@
+import { weddingGuides } from "@/data/wedding-guides";
+import { SRI_LANKA_DISTRICTS } from "@/data/districts";
+import { isLocal, type Listing } from "@/lib/vendor-directory";
 import type { MetadataRoute } from "next";
 import { SITE_URL, PUBLIC_API_URL } from "@/lib/site-url";
 import { BusinessCategory, categoryPath } from "@/lib/categories";
@@ -12,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/contact",
     "/faq",
     "/blog",
+    ...weddingGuides.map(g => "/blog/" + g.slug),
     "/terms",
     "/privacy",
     "/trust",
@@ -41,6 +45,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
   }
   await Promise.all([
+    (async () => {
+      try {
+        const response = await fetch(PUBLIC_API_URL + "/discovery/search?limit=100", {
+          next: { revalidate: 300 }, signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) return;
+        const { data }: { data: Listing[] } = await response.json();
+        for (const d of SRI_LANKA_DISTRICTS)
+          if (data.some(v => isLocal(v, d.name)))
+            entries.push({ url: SITE_URL + "/locations/" + d.id, changeFrequency: "weekly" });
+      } catch {
+        console.warn("District sitemap entries unavailable");
+      }
+    })(),
     (async () => {
       try {
         const response = await fetch(`${PUBLIC_API_URL}/business-categories`, {
@@ -90,5 +108,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     })(),
   ]);
-  return entries;
+  return [...new Map(entries.map(entry => [entry.url, entry])).values()];
 }

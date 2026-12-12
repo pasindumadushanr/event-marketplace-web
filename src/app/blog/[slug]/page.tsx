@@ -1,3 +1,4 @@
+import { weddingGuides } from "@/data/wedding-guides";
 import { notFound } from "next/navigation";
 import { Calendar, User, ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -8,6 +9,10 @@ import { pageMetadata, breadcrumbs, jsonLd } from "@/lib/seo";
 import { PUBLIC_API_URL, SITE_URL } from "@/lib/site-url";
 
 async function getBlogPost(slug: string) {
+  return (await getCmsPost(slug)) ?? weddingGuides.find(item => item.slug === slug);
+}
+
+async function getCmsPost(slug: string) {
   try {
     const res = await fetch(
       `${PUBLIC_API_URL}/admin/cms/public/blog/${encodeURIComponent(slug)}`,
@@ -77,7 +82,7 @@ export default async function BlogPostPage({
             dateModified: post.updatedAt || undefined,
             mainEntityOfPage: `${SITE_URL}/blog/${encodeURIComponent(slug)}`,
             publisher: { "@id": `${SITE_URL}/#organization` },
-            author: post.author
+            author: post.author && post.id !== post.slug
               ? {
                   "@type": "Person",
                   name: `${post.author.firstName} ${post.author.lastName}`.trim(),

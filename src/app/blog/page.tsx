@@ -1,3 +1,4 @@
+import { weddingGuides } from "@/data/wedding-guides";
 import Link from "next/link";
 import { Calendar, User } from "lucide-react";
 import { Navbar } from "@/components/home/Navbar";
@@ -25,7 +26,8 @@ export const metadata = pageMetadata(
 );
 
 export default async function BlogListingPage() {
-  const posts = await getBlogPosts();
+  const cms = await getBlogPosts();
+  const posts = [...(Array.isArray(cms) ? cms : []), ...weddingGuides.filter(g => !Array.isArray(cms) || !cms.some(p => p.slug === g.slug))];
 
   return (
     <div className="public-page-surface min-h-screen">

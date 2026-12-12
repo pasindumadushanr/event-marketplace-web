@@ -82,7 +82,8 @@ export default function CategoryLandingPage({
             {categoryName}
           </h1>
           <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-            Explore vendors in this category and its specialist services.
+            Compare {categoryName} for weddings and events in Sri Lanka. Check packages, travel costs and availability directly with each vendor.{" "}
+            <Link href="/locations" className="underline">Browse by district</Link>
           </p>
         </div>
       </div>

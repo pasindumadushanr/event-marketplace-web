@@ -1,3 +1,5 @@
+import { vendorList } from "@/lib/vendor-directory";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PUBLIC_API_URL } from "@/lib/site-url";
 import { pageMetadata, breadcrumbs, jsonLd } from "@/lib/seo";
@@ -44,14 +46,16 @@ export async function generateMetadata({ params }: Props) {
       `Explore ${name.toLowerCase()} for weddings and events in Sri Lanka. Compare vendor services, locations and customer reviews, then contact businesses directly.`,
       `/c/${encodeURIComponent(categorySlug)}`,
     ),
-    robots: { index: data.results.meta?.total > 0, follow: true },
+    robots: { index: data.results.data.length > 0, follow: true },
   };
 }
 export default async function CategoryPage({ params }: Props) {
   const { categorySlug } = await params;
   const data = await load(categorySlug);
+  if (data && !data.category) notFound();
   return (
     <>
+      {data?.category && data.results.data.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(vendorList(data.category.name, data.results.data)) }} />}
       {data?.category && (
         <script
           type="application/ld+json"
