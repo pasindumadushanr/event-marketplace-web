@@ -15,9 +15,9 @@ import {
 
 export const aboutData = {
   hero: {
-    title: "Elevating the Art of Celebration",
+    title: "About Nakathata.lk",
     description:
-      "We connect visionary event professionals with clients seeking extraordinary experiences. Discover the finest venues, planners, and creatives all in one exclusive marketplace.",
+      "Nakathata.lk is an online wedding and event marketplace in Sri Lanka. Find local vendors, compare their work and explore digital invitations for your celebration.",
     primaryCTA: "Explore Vendors",
     primaryLink: "/search",
     secondaryCTA: "Become a Vendor",
@@ -25,21 +25,21 @@ export const aboutData = {
   },
 
   story: {
-    title: "Our Story",
+    title: "Planning a wedding in Sri Lanka",
     content:
-      "Founded on the belief that every milestone deserves to be celebrated flawlessly, Nakathata.lk was created to eliminate the friction in event planning. We recognized a gap between elite event professionals and the clients searching for them. Our platform serves as a curated bridge—bringing together the industry's most talented creators with those who appreciate true craftsmanship.",
+      "Finding a venue is often just the start. You may still need a photographer who travels to your district, a caterer for your guest list or a florist who understands your style. We built Nakathata.lk so you can look through their work in one place, shortlist your favourites and ask each vendor about your date and budget.",
   },
 
   missionVision: {
     mission: {
       title: "Our Mission",
       description:
-        "To simplify the event planning process by providing a secure, transparent, and inspiring platform where clients can seamlessly discover and book top-tier event professionals.",
+        "Help couples and families compare services and speak directly with the people who will be part of their celebration.",
     },
     vision: {
       title: "Our Vision",
       description:
-        "To become the global standard for luxury event planning, where every significant life moment is crafted by trusted experts through our platform.",
+        "Give independent wedding and event professionals across Sri Lanka a place to show their work and reach families beyond their local networks.",
     },
   },
 
@@ -74,13 +74,13 @@ export const aboutData = {
     {
       title: "Search",
       description:
-        "Explore our curated marketplace using advanced filters to find the perfect match.",
+        "Choose a service and location to find vendors for your event.",
       icon: Search,
     },
     {
       title: "Compare",
       description:
-        "Review portfolios, pricing, and authentic client testimonials side-by-side.",
+        "Compare photos, package details and listed prices. Ask for a quote if the price is not shown.",
       icon: GitCompare,
     },
     {

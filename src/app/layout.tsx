@@ -8,7 +8,7 @@ import {
 import "./globals.css";
 import "@/components/ui/public-page.css";
 import { SITE_URL } from "@/lib/site-url";
-import { BRAND_DESCRIPTION, jsonLd } from "@/lib/seo";
+import { BRAND_DESCRIPTION, jsonLd, organizationSchema } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -128,24 +128,7 @@ export default async function RootLayout({
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{
-                __html: jsonLd({
-                  "@context": "https://schema.org",
-                  "@type": "Organization",
-                  "@id": `${SITE_URL}/#organization`,
-                  name: settings.general.siteName,
-                  url: SITE_URL,
-                  logo: {
-                    "@type": "ImageObject",
-                    url: `${SITE_URL}/images/brand/nakathata-logo.jpg`,
-                    width: 2048,
-                    height: 2048,
-                  },
-                  sameAs: Object.values(settings.social).filter((url) =>
-                    /^https:\/\//i.test(url),
-                  ),
-                  email: settings.general.contactEmail,
-                  telephone: settings.general.supportPhone || undefined,
-                }),
+                __html: jsonLd(organizationSchema(settings)),
               }}
             />
             <LanguageProvider>

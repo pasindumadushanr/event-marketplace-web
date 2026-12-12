@@ -69,6 +69,19 @@ describe("Official domain and technical SEO", () => {
           .filter((item) => item["@type"] === "Organization");
         expect(organization).to.have.length(1);
         expect(organization[0].url).to.equal("https://nakathata.lk");
+        const business = organization[0];
+        expect(business.description).to.include("Sri Lanka");
+        expect(business.contactPoint.email).to.equal("support@nakathata.lk");
+        expect(business.makesOffer).to.have.length(2);
+        expect(business.sameAs || []).not.to.include(business.url);
+        if (path === "/about") {
+          expect(doc.title).to.include("Wedding & Event Marketplace");
+          expect(doc.querySelector("h1")?.textContent).to.equal("About Nakathata.lk");
+          const about = [...doc.querySelectorAll('script[type="application/ld+json"]')]
+            .flatMap(item => JSON.parse(item.textContent || "{}"))
+            .find(item => item["@type"] === "AboutPage");
+          expect(about.mainEntity["@id"]).to.equal(business["@id"]);
+        }
       });
     }
   });
