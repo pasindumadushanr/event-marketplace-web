@@ -141,9 +141,9 @@ describe("Invitation Studio first template", () => {
   it("shows the template, actual price, demo, and WhatsApp order message on a phone", () => {
     cy.viewport(390, 844);
     cy.visit("/invitation-templates");
-    cy.contains("h1", "A beautiful beginning").should("be.visible");
+    cy.contains("h1", "Wedding invitations").should("be.visible");
     cy.contains("LKR 2,500").should("exist");
-    cy.contains("a", "Choose on WhatsApp")
+    cy.contains("article", "Olive & Ivory").find('a[href*="wa.me"]')
       .invoke("attr", "href")
       .then((href) => {
         expect(href).to.contain("https://wa.me/94771234567");
@@ -151,7 +151,7 @@ describe("Invitation Studio first template", () => {
           "W01",
         );
       });
-    cy.contains("a", "View demo").click();
+    cy.contains("article", "Olive & Ivory").contains("a", "View demo").click();
     invitationFrame().find("#open-invitation").should("be.visible");
     cy.screenshot("w01-original-envelope-phone", { capture: "viewport" });
     invitationFrame().find("#open-invitation").click();

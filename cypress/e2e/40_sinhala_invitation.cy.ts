@@ -63,7 +63,7 @@ describe("Sinhala invitation template", () => {
         "href",
         "/invitation-templates/w02",
       );
-      cy.contains("a", "Choose on WhatsApp")
+      cy.get('a[href*="wa.me"]')
         .invoke("attr", "href")
         .then((href) => {
           expect(new URL(href!).searchParams.get("text")).to.contain(

@@ -1,0 +1,89 @@
+.layer {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.drift {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--left);
+  width: var(--size);
+  opacity: 0;
+}
+
+.petal {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.2;
+  border-radius: 78% 32% 65% 36% / 65% 38% 79% 37%;
+  background:
+    radial-gradient(ellipse at 27% 78%, #b6455e 0%, transparent 62%),
+    linear-gradient(140deg, #ffe1df, #ed9ca9 58%, #c95973);
+  box-shadow: inset 1px 1px 2px #fff3;
+}
+
+.drift:nth-child(even) .petal {
+  border-radius: 66% 52% 73% 32% / 52% 56% 68% 46%;
+}
+
+.control {
+  display: none;
+  position: absolute;
+  inset-inline-end: 1rem;
+  bottom: 6px;
+  z-index: 3;
+  min-height: 32px;
+  align-items: center;
+  border: 1px solid #775760;
+  border-radius: 999px;
+  padding: 0 0.75rem;
+  background: #fff8fa;
+  color: #67414b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.control:hover { background: #fce6ed; }
+.control:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+@keyframes roseDrift {
+  0% { transform: translate3d(0, -5%, 0); opacity: 0; }
+  12%, 81% { opacity: .61; }
+  100% { transform: translate3d(var(--sway), 105%, 0); opacity: 0; }
+}
+
+@keyframes roseTumble {
+  0% { transform: translateX(-8px) rotate(-25deg) rotateY(18deg); }
+  48% { transform: translateX(11px) rotate(29deg) rotateY(55deg); }
+  100% { transform: translateX(-6px) rotate(var(--turn)) rotateY(24deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer { display: block; }
+  .control { display: inline-flex; }
+  .drift { animation: roseDrift var(--duration) linear var(--delay) infinite; }
+  .petal { animation: roseTumble var(--duration) ease-in-out var(--delay) infinite; }
+  .layer[data-paused="true"] :is(.drift, .petal) { animation-play-state: paused; }
+}
+
+@media (max-width: 639px) {
+  .drift:nth-child(2n) { display: none; }
+}
+
+.wedding { position: fixed; top: 70px; }
+.wedding .drift { filter: opacity(.67); }
+.wedding .drift:nth-child(3n) .petal {
+  background: linear-gradient(135deg, #fff0b8, #eab661 55%, #ae6c26);
+}
+.wedding + .control {
+  position: static;
+  margin: 0 auto 16px;
+  border-color: #cbb99c;
+  background: #fffaf2;
+  color: #705027;
+}
