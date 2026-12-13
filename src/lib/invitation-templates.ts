@@ -63,6 +63,17 @@ export const invitationTemplates = [
     sinhala: false,
     accent: "Asymmetric ivory parchment, olive sprigs & wax seal",
   },
+  {
+    id: "W10",
+    name: "Rose & Gold",
+    price: 2500,
+    image: "/invitation-assets/w10/cover.webp",
+    demo: "/invitation-templates/w10",
+    description: "Open a gold-sealed envelope to reveal an English wedding invitation framed by roses, falling petals and candlelit arches.",
+    music: false,
+    sinhala: false,
+    accent: "Animated gold seal, blush roses & candlelit arches",
+  },
 ] as const;
 
 export const birthdayTemplate = {

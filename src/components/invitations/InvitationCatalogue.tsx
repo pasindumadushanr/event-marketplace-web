@@ -61,9 +61,9 @@ export function InvitationCatalogue() {
                     className={`absolute inset-0 h-full w-full ${classic ? "object-contain" : "object-cover"}`}
                   />
                   <div
-                    className={`absolute inset-0 flex flex-col items-center ${sinhala || classic ? "justify-end pb-5" : "justify-center bg-black/25"} p-8 text-center text-[#fff5da]`}
+                    className={`absolute inset-0 flex flex-col items-center ${template.id !== "W01" ? "justify-end pb-5" : "justify-center bg-black/25"} p-8 text-center text-[#fff5da]`}
                   >
-                    {!sinhala && !classic && (
+                    {template.id === "W01" && (
                       <>
                         <p className="text-xs tracking-widest">
                           W01 · OLIVE & IVORY
@@ -96,7 +96,11 @@ export function InvitationCatalogue() {
                   </p>
                   <ul className="space-y-3 text-sm text-stone-600">
                     <li>♡ {template.accent}</li>
-                    {classic ? <>
+                    {template.id === "W10" ? <>
+                      <li>♡ Animated envelope & personalised wedding details</li>
+                      <li>♡ Optional story, couple photo & gallery</li>
+                      <li>♡ Directions & WhatsApp RSVP</li>
+                    </> : classic ? <>
                       <li>♡ Opens directly to the wedding details</li>
                       <li>♡ Optional family names, verse & photos</li>
                       <li>♡ Directions & WhatsApp RSVP</li>

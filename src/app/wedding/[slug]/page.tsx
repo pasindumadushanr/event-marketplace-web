@@ -32,7 +32,7 @@ export async function generateMetadata({
     templateId === "W02"
       ? c.welcome
       : `Join us to celebrate our wedding at ${c.venue}.`;
-  const shareImage = c.couplePhoto || (isClassicWedding(templateId)
+  const shareImage = c.couplePhoto || (templateId === "W10" || isClassicWedding(templateId)
     ? `${SITE_URL}/invitation-assets/${templateId.toLowerCase()}/share.jpg` : "");
   return {
     title,

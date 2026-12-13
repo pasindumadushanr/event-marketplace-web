@@ -49,6 +49,7 @@ export default function InvitationStudio() {
   const template = studioTemplates.find((item) => item.id === templateId);
   const birthday = isBirthdayTemplate(templateId);
   const classic = isClassicWedding(templateId);
+  const photoOptional = classic || templateId === "W10";
   const [draft, setDraft] = useState<InvitationContent>({ ...emptyInvitation });
   const [slug, setSlug] = useState("");
   const [dirty, setDirty] = useState(false);
@@ -397,7 +398,7 @@ export default function InvitationStudio() {
               ))}
             </div>
             <p className="mt-6 text-sm text-stone-500">
-              W01 is currently available. New designs will appear here as they
+              New designs will appear here as they
               are added.
             </p>
           </section>
@@ -512,7 +513,7 @@ export default function InvitationStudio() {
                 </label>}
                 <div className="space-y-3">
                   <label className="block text-sm font-medium">
-                    {birthday ? "Featured photo (optional)" : classic ? "Couple photo (optional)" : "Couple photo · recommended 1200 × 1600 px"}
+                    {birthday ? "Featured photo (optional)" : photoOptional ? "Couple photo (optional)" : "Couple photo · recommended 1200 × 1600 px"}
                     <input
                       className={inputClass}
                       type="file"
@@ -528,7 +529,7 @@ export default function InvitationStudio() {
                       className="h-48 w-36 rounded-t-full object-cover"
                     />
                   )}
-                  {classic && draft.couplePhoto && <button className={buttonClass} type="button" disabled={busy} onClick={() => update("couplePhoto", "")}>Remove couple photo</button>}
+                  {photoOptional && draft.couplePhoto && <button className={buttonClass} type="button" disabled={busy} onClick={() => update("couplePhoto", "")}>Remove couple photo</button>}
                   <p className="text-xs text-stone-500">
                     JPG, PNG or WebP · max 5 MB. Portrait display crops to fit;
                     check Preview. Uploaded photos use public image hosting.
