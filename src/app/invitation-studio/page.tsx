@@ -49,7 +49,7 @@ export default function InvitationStudio() {
   const template = studioTemplates.find((item) => item.id === templateId);
   const birthday = isBirthdayTemplate(templateId);
   const classic = isClassicWedding(templateId);
-  const photoOptional = classic || templateId === "W10";
+  const photoOptional = classic || templateId === "W10" || templateId === "W11";
   const [draft, setDraft] = useState<InvitationContent>({ ...emptyInvitation });
   const [slug, setSlug] = useState("");
   const [dirty, setDirty] = useState(false);
@@ -495,6 +495,24 @@ export default function InvitationStudio() {
                   </label>
                   <label className="block text-sm font-medium">Verse or quote
                     <textarea className={inputClass} dir="auto" rows={3} maxLength={400} value={draft.weddingVerse ?? ""} onChange={(e) => update("weddingVerse", e.target.value)} />
+                  </label>
+                </fieldset>}
+                {templateId === "W11" && <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
+                  <legend className="px-2 text-sm font-semibold">Timeline & dress code (optional)</legend>
+                  <label className="block text-sm font-medium">
+                    Ceremony label
+                    <input className={inputClass} maxLength={80} placeholder="e.g. Poruwa Ceremony" value={draft.ceremonyLabel ?? ""} onChange={(e) => update("ceremonyLabel", e.target.value)} />
+                  </label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block text-sm font-medium">Reception time
+                      <input className={inputClass} type="time" value={draft.receptionAt ?? ""} onChange={(e) => update("receptionAt", e.target.value)} />
+                    </label>
+                    <label className="block text-sm font-medium">Dinner time
+                      <input className={inputClass} type="time" value={draft.dinnerAt ?? ""} onChange={(e) => update("dinnerAt", e.target.value)} />
+                    </label>
+                  </div>
+                  <label className="block text-sm font-medium">Dress code
+                    <textarea className={inputClass} rows={2} maxLength={300} placeholder="e.g. Garden formal" value={draft.dressCode ?? ""} onChange={(e) => update("dressCode", e.target.value)} />
                   </label>
                 </fieldset>}
                 {!birthday && <label className="block text-sm font-medium">

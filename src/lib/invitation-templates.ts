@@ -64,6 +64,17 @@ export const invitationTemplates = [
     accent: "Asymmetric ivory parchment, olive sprigs & wax seal",
   },
   {
+    id: "W11",
+    name: "Sage & Crystal",
+    price: 2500,
+    image: "/invitation-assets/w11/cover.webp",
+    demo: "/invitation-templates/w11",
+    description: "A chandelier opening, sage drapes, wedding programme and floral arch with WhatsApp RSVP.",
+    music: false,
+    sinhala: false,
+    accent: "Crystal chandelier & sage drapery",
+  },
+  {
     id: "W10",
     name: "Rose & Gold",
     price: 2500,

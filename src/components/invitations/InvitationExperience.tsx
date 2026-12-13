@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { InvitationContent } from "@/lib/invitations";
 import { BirthdayExperience } from "./BirthdayExperience";
 import { BirthdayRewind } from "./BirthdayRewind";
+import { SageInvitation } from "./SageInvitation";
 import { RoseGoldInvitation } from "./RoseGoldInvitation";
 import { ClassicWeddingInvitation } from "./ClassicWeddingInvitation";
 import { isClassicWedding } from "@/lib/invitation-templates";
@@ -20,6 +21,7 @@ export function InvitationExperience(props: {
     return <BirthdayRewind content={props.content} preview={props.preview || props.demo} />;
   if (props.templateId === "B01")
     return <BirthdayExperience content={props.content} preview={props.preview || props.demo} />;
+  if (props.templateId === "W11") return <SageInvitation {...props} />;
   if (props.templateId === "W10")
     return <RoseGoldInvitation content={props.content} demo={props.demo} preview={props.preview} />;
   if (isClassicWedding(props.templateId))

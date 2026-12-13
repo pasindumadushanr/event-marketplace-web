@@ -15,6 +15,10 @@ export interface InvitationContent {
   music: boolean;
   birthdayNameSi?: string;
   birthdayMessageSi?: string;
+  ceremonyLabel?: string;
+  receptionAt?: string;
+  dinnerAt?: string;
+  dressCode?: string;
   familyOne?: string;
   familyTwo?: string;
   weddingVerse?: string;
