@@ -1,21 +1,19 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   X,
   Sparkles,
   ArrowRight,
   Mail,
-  Calendar,
   Phone,
   Eye,
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BrandLogo } from "@/components/brand/BrandLogo";
 import api from "@/lib/api";
 
 interface PrelaunchCoverProps {
@@ -32,6 +30,7 @@ interface TimeRemaining {
 
 // Official launch target: January 1, 2027 00:00:00 (Sri Lanka GMT+5:30)
 const LAUNCH_DATE_MS = new Date("2027-01-01T00:00:00+05:30").getTime();
+const dismissalKey = "nakathata_prelaunch_dismissed";
 
 function calculateTimeRemaining(): TimeRemaining {
   const now = Date.now();
@@ -52,12 +51,8 @@ function calculateTimeRemaining(): TimeRemaining {
 export function PrelaunchCover({
   siteName = "Nakathata.lk",
 }: PrelaunchCoverProps) {
-  // The welcome animation leads directly to Home. Keep the countdown opt-in.
-  const [isDismissed, setIsDismissed] = useState(true);
-
-  const [timeRemaining, setTimeRemaining] = useState<TimeRemaining>(
-    calculateTimeRemaining,
-  );
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [timeRemaining, setTimeRemaining] = useState<TimeRemaining | null>(null);
 
   // Customer Waitlist state
   const [email, setEmail] = useState("");
@@ -66,20 +61,51 @@ export function PrelaunchCover({
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
-    if (isDismissed) return;
-    const timer = setInterval(() => {
-      setTimeRemaining(calculateTimeRemaining());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isDismissed]);
+    if (location.hash) return;
+    try {
+      if (sessionStorage.getItem(dismissalKey)) return;
+    } catch {
+      // The cover still works when browser storage is disabled.
+    }
+
+    const welcome = document.getElementById("home-welcome");
+    const open = () => setTimeRemaining(calculateTimeRemaining());
+    if (welcome?.hasAttribute("data-playing")) {
+      const observer = new MutationObserver(() => {
+        if (!welcome.hasAttribute("data-playing")) {
+          observer.disconnect();
+          open();
+        }
+      });
+      observer.observe(welcome, { attributeFilter: ["data-playing"] });
+      return () => observer.disconnect();
+    }
+    const frame = requestAnimationFrame(open);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const visible = timeRemaining !== null && !timeRemaining.isExpired;
+  useEffect(() => {
+    const cover = dialog.current;
+    if (!visible || !cover) return;
+    cover.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const timer = setInterval(() => setTimeRemaining(calculateTimeRemaining()), 1000);
+    return () => {
+      clearInterval(timer);
+      document.body.style.overflow = previousOverflow;
+      cover.close();
+    };
+  }, [visible]);
 
   const handleDismiss = () => {
-    setIsDismissed(true);
-  };
-
-  const handleReopen = () => {
-    setTimeRemaining(calculateTimeRemaining());
-    setIsDismissed(false);
+    setTimeRemaining(null);
+    try {
+      sessionStorage.setItem(dismissalKey, "true");
+    } catch {
+      // Dismiss for this visit only.
+    }
   };
 
   const handleNotifySubmit = async (e: React.FormEvent) => {
@@ -110,53 +136,14 @@ export function PrelaunchCover({
     }
   };
 
-  // If user closed the banner, show an elegant notification bar at the top with a reopen button
-  if (isDismissed) {
-    return (
-      <aside
-        aria-label="Launch announcement"
-        className="relative z-40 bg-gradient-to-r from-[#112a23] via-[#1a4438] to-[#112a23] text-white border-b border-amber-300/40 px-4 py-2.5 shadow-md"
-      >
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-          <div className="flex items-center gap-2">
-            <span className="flex size-6 items-center justify-center rounded-full bg-amber-400/20 text-amber-300">
-              <Calendar className="size-3.5" />
-            </span>
-            <span className="font-semibold text-amber-200">
-              Customer Launch: January 1, 2027
-            </span>
-            <span className="text-emerald-100/80 hidden md:inline">
-              — Vendor registration is open now.
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/vendor/register"
-              className="font-bold text-amber-300 hover:text-amber-200 underline underline-offset-4"
-            >
-              Are you a vendor? Join Free →
-            </Link>
-            <button
-              type="button"
-              onClick={handleReopen}
-              className="inline-flex items-center gap-1 rounded-lg bg-white/15 hover:bg-white/25 px-2.5 py-1 text-xs font-semibold text-white transition cursor-pointer"
-            >
-              <Eye className="size-3" />
-              <span>Show Launch Cover</span>
-            </button>
-          </div>
-        </div>
-      </aside>
-    );
-  }
+  if (!visible) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Nakathata.lk Official Launch January 1, 2027"
-      className="fixed inset-0 z-[9999] overflow-y-auto bg-[#faf6f0] font-sans"
+    <dialog
+      ref={dialog}
+      onCancel={handleDismiss}
+      aria-label={`${siteName} Official Launch January 1, 2027`}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-[#faf6f0] p-0 font-sans"
     >
       {/* =====================================================================
           BACKGROUND: CLEAN LUXURY WEDDING PHOTOGRAPH (WITHOUT BAKED-IN TEXT)
@@ -172,78 +159,48 @@ export function PrelaunchCover({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.14)_0%,transparent_75%)]" />
       </div>
 
-      {/* =====================================================================
-          FLOATING TOP BAR: ORIGINAL BRAND LOGO + TOP RIGHT CLOSE BUTTON
-      ===================================================================== */}
-      <div className="sticky top-0 z-30 px-4 sm:px-8 py-3 bg-[#fbf8f2]/90 backdrop-blur-md border-b border-amber-900/10 shadow-xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          {/* Original Official Platform Logo */}
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              aria-label={siteName}
-              className="flex items-center gap-2"
-            >
-              <BrandLogo
-                priority
-                className="w-24 sm:w-28 shadow-xs border border-amber-900/10"
-              />
-            </Link>
-            <div className="hidden md:block border-l border-amber-900/15 pl-3">
-              <span className="text-xs uppercase tracking-[0.2em] text-[#8a6b35] font-bold block font-serif">
-                Wedding & Event Services
-              </span>
-              <span className="text-[10px] text-slate-500 font-medium block">
-                Sri Lanka&apos;s Premier Marketplace
-              </span>
-            </div>
-          </div>
-
-          {/* RIGHT SIDE: CUSTOMER LOGIN | VENDOR LOGIN | EXPLORE WEBSITE CLOSE BUTTON */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="hidden sm:flex items-center gap-3 text-xs font-semibold text-slate-600">
-              <Link href="/login" className="hover:text-[#183e38] transition">
-                Customer Login
-              </Link>
-              <span className="text-slate-300">|</span>
-              <Link
-                href="/vendor/login"
-                className="text-[#183e38] font-bold hover:underline"
-              >
-                Vendor Login
-              </Link>
-            </div>
-
-            {/* TOP RIGHT CLOSE BUTTON */}
-            <button
-              type="button"
-              onClick={handleDismiss}
-              aria-label="Close launch cover and view website preview"
-              className="group inline-flex items-center gap-2 rounded-2xl bg-[#183e38] hover:bg-[#12302b] text-white px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-            >
-              <span>Explore Website</span>
-              <span className="flex size-5 items-center justify-center rounded-full bg-white/20 text-white font-bold group-hover:rotate-90 transition-transform duration-200">
-                <X className="size-3.5" />
-              </span>
-            </button>
-          </div>
-        </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden select-none lg:fixed lg:[--spray:min(33vw,50vh)] lg:[--edge:min(0px,calc(50vw_-_23rem_-_var(--spray)))]"
+      >
+        {["left", "right"].map((side) => (
+          <img
+            key={side}
+            src="/images/launch-lilies.webp"
+            alt=""
+            width={1024}
+            height={1536}
+            className={`absolute -top-2 w-[min(26vw,7rem)] opacity-90 saturate-75 max-lg:[mask-image:linear-gradient(black_55px,transparent_100px)] lg:w-[var(--spray)] ${
+              side === "left"
+                ? "-left-3 lg:left-[var(--edge)] lg:top-[15%] lg:-rotate-12"
+                : "-right-3 -scale-x-100 lg:right-[var(--edge)] lg:top-[27%] lg:rotate-12"
+            }`}
+          />
+        ))}
       </div>
 
-      {/* =====================================================================
-          MAIN HERO CONTENT WITH SRI LANKAN WEDDING TEXT STYLE
-      ===================================================================== */}
-      <div className="relative min-h-[calc(100vh-80px)] flex flex-col justify-between p-4 sm:p-6 lg:p-10 max-w-6xl mx-auto">
-        <main className="my-auto py-6 sm:py-10 flex flex-col items-center text-center space-y-7 max-w-3xl mx-auto">
+      <div className="relative min-h-dvh flex flex-col gap-4 p-4 sm:px-8 max-w-6xl mx-auto">
+        <button
+          type="button"
+          onClick={handleDismiss}
+          className="inline-flex self-center lg:self-end items-center gap-2 rounded-full border border-[#183e38]/25 bg-white/80 px-4 py-3 text-xs font-bold text-[#183e38] hover:bg-white cursor-pointer"
+        >
+          Explore Website <X className="size-4" />
+        </button>
+        <div className="flex flex-col items-center text-center gap-5 max-w-3xl mx-auto w-full max-sm:gap-[clamp(1.25rem,3.4svh,2rem)] max-sm:py-3 max-sm:max-w-sm sm:my-auto">
           {/* Traditional Auspicious Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-600/30 bg-amber-500/10 px-4 py-1.5 text-xs sm:text-sm font-bold text-[#8a6b35] shadow-xs">
+          <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-amber-600/30 bg-amber-500/10 px-4 py-1.5 text-[10px] sm:text-xs font-bold text-[#8a6b35] shadow-xs">
             <Sparkles className="size-4 text-amber-600" />
             <span>OFFICIAL PUBLIC LAUNCH • JANUARY 1, 2027</span>
           </div>
 
+          <span className="sm:hidden text-sm font-medium text-[#785926]">
+            Launching January 1, 2027
+          </span>
+
           {/* Traditional Sri Lankan Wedding Heading & Typography */}
           <div className="space-y-3">
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-black text-[#14382e] tracking-tight leading-[1.18]">
+            <h1 className="text-[clamp(1.35rem,5.7vw,3rem)] font-serif font-black text-[#14382e] tracking-tight leading-[1.18]">
               A Grand New Beginning for <br />
               <span className="text-[#8a6b35] italic font-serif">
                 Weddings in Sri Lanka
@@ -251,100 +208,80 @@ export function PrelaunchCover({
             </h1>
 
             {/* Lotus Motif Divider */}
-            <div className="flex items-center justify-center gap-2 text-[#8a6b35] pt-1">
+            <div className="hidden sm:flex items-center justify-center gap-2 text-[#8a6b35] pt-1">
               <span className="h-px w-12 sm:w-16 bg-gradient-to-r from-transparent to-[#8a6b35]/50" />
-              <span className="text-xs uppercase tracking-widest font-serif font-bold text-[#8a6b35]">
+              <span className="text-xs uppercase tracking-widest font-serif font-bold text-[#8a6b35] max-sm:shrink-0 max-sm:text-[clamp(9px,2.8vw,12px)] max-sm:whitespace-nowrap">
                 ✦ Wedding & Event Services ✦
               </span>
               <span className="h-px w-12 sm:w-16 bg-gradient-to-l from-transparent to-[#8a6b35]/50" />
             </div>
 
-            <p className="text-sm sm:text-base font-serif italic text-[#8a6b35] font-semibold">
+            <p className="max-sm:mx-auto max-sm:max-w-[32ch] max-sm:font-sans max-sm:not-italic max-sm:font-normal max-sm:text-[#46584f] max-sm:text-balance text-sm sm:text-base font-serif italic text-[#8a6b35] font-semibold">
               Personalised Sinhala Wedding Invitations & Curated Event Vendors
             </p>
-
-            <p className="max-w-2xl mx-auto text-sm sm:text-base text-slate-700 leading-relaxed font-sans pt-1">
-              We are currently onboarding Sri Lanka&apos;s finest wedding
-              venues, photographers, bridal artists, wedding cars, and caterers
-              before opening to customers nationwide on January 1, 2027.
-            </p>
           </div>
+
+          <Link
+            href="/vendor/register"
+            className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-[#14382e] hover:bg-[#0e261f] px-3 py-4 text-white text-sm sm:text-base font-bold sm:shadow-md max-sm:rounded-xl"
+          >
+            Are You a Vendor? Join Free
+            <ArrowRight className="size-4 text-amber-300" />
+          </Link>
 
           {/* ===============================================================
               LIVE COUNTDOWN TIMER CARDS (CHAMPAGNE GOLD & EMERALD)
           =============================================================== */}
-          <div className="w-full max-w-2xl pt-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#8a6b35] mb-3">
+          <div className="w-full max-w-2xl sm:pt-2">
+            <p className="max-sm:sr-only text-[11px] font-bold uppercase tracking-[0.25em] text-[#8a6b35] mb-3">
               COUNTDOWN TO LAUNCH DAY
             </p>
-            <div className="grid grid-cols-4 gap-2.5 sm:gap-4">
+            <div className="grid grid-cols-4 sm:gap-4 max-sm:divide-x max-sm:divide-[#8a6b35]/25 max-sm:rounded-2xl max-sm:bg-white/60 max-sm:py-4">
               {/* Days */}
-              <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl border border-amber-900/15 bg-white/95 p-3 sm:p-5 shadow-md">
-                <span className="text-2xl sm:text-5xl font-serif font-black tracking-tight text-[#14382e]">
+              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
+                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#14382e]">
                   {String(timeRemaining.days).padStart(2, "0")}
                 </span>
-                <span className="mt-1 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#8a6b35]">
+                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-[#8a6b35]">
                   Days
                 </span>
               </div>
 
               {/* Hours */}
-              <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl border border-amber-900/15 bg-white/95 p-3 sm:p-5 shadow-md">
-                <span className="text-2xl sm:text-5xl font-serif font-black tracking-tight text-[#14382e]">
+              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
+                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#14382e]">
                   {String(timeRemaining.hours).padStart(2, "0")}
                 </span>
-                <span className="mt-1 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#8a6b35]">
+                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-[#8a6b35]">
                   Hours
                 </span>
               </div>
 
               {/* Minutes */}
-              <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl border border-amber-900/15 bg-white/95 p-3 sm:p-5 shadow-md">
-                <span className="text-2xl sm:text-5xl font-serif font-black tracking-tight text-[#14382e]">
+              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
+                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#14382e]">
                   {String(timeRemaining.minutes).padStart(2, "0")}
                 </span>
-                <span className="mt-1 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#8a6b35]">
+                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-[#8a6b35]">
                   Minutes
                 </span>
               </div>
 
               {/* Seconds */}
-              <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl border border-amber-900/15 bg-white/95 p-3 sm:p-5 shadow-md">
-                <span className="text-2xl sm:text-5xl font-serif font-black tracking-tight text-[#8a6b35]">
+              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
+                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#8a6b35]">
                   {String(timeRemaining.seconds).padStart(2, "0")}
                 </span>
-                <span className="mt-1 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-slate-500">
                   Seconds
                 </span>
               </div>
             </div>
           </div>
 
-          {/* ===============================================================
-              CLEAN, MINIMAL & INTEGRATED ACTION SECTION (NO BULKY BOXES)
-          =============================================================== */}
-          <div className="w-full max-w-md mx-auto pt-4 space-y-5">
-            {/* 1. Main Vendor Action Button */}
-            <div className="space-y-2">
-              <Link href="/vendor/register" className="block">
-                <Button
-                  size="lg"
-                  className="w-full h-13 rounded-2xl bg-[#14382e] hover:bg-[#0e261f] text-white text-base font-bold shadow-md hover:shadow-lg transition-all hover:scale-[1.01] active:scale-[0.99] gap-2 cursor-pointer"
-                >
-                  <span>Are You a Vendor? Join Free</span>
-                  <ArrowRight className="size-4 text-amber-300" />
-                </Button>
-              </Link>
-              <p className="text-xs text-slate-600 font-medium">
-                Vendor registration is open • First two months free from signup
-              </p>
-              <p className="text-xs text-slate-600 font-medium">
-                Direct WhatsApp contact • No automatic charges
-              </p>
-            </div>
-
+          <div className="w-full max-w-md mx-auto space-y-4">
             {/* Subtle Divider */}
-            <div className="flex items-center gap-3 pt-1">
+            <div className="hidden sm:flex items-center gap-3 pt-1">
               <span className="h-px flex-1 bg-amber-900/15" />
               <span className="text-[11px] uppercase tracking-wider font-semibold text-[#8a6b35]">
                 or get notified on launch day
@@ -352,6 +289,7 @@ export function PrelaunchCover({
               <span className="h-px flex-1 bg-amber-900/15" />
             </div>
 
+            <p className="sm:hidden text-sm text-[#46584f]">Get an email when we launch</p>
             {/* 2. Customer Waitlist Form */}
             <div className="space-y-2">
               <form onSubmit={handleNotifySubmit} className="flex gap-2">
@@ -362,7 +300,8 @@ export function PrelaunchCover({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter email for launch updates"
+                    aria-label="Email for launch updates"
+                    placeholder="Email address"
                     className="h-11 pl-10 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 border-slate-200 text-xs sm:text-sm font-medium shadow-2xs"
                   />
                 </div>
@@ -390,15 +329,15 @@ export function PrelaunchCover({
               )}
             </div>
           </div>
-        </main>
+        </div>
 
         {/* =====================================================================
             FOOTER: DIRECT CLOSE LINK & CONTACT SUPPORT
         ===================================================================== */}
-        <footer className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-amber-900/10 pt-4 text-xs text-slate-500">
+        <footer className="max-sm:mt-auto flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-amber-900/10 pt-4 text-xs text-slate-500">
           <p>© 2026 {siteName}. Sri Lanka&apos;s Wedding Marketplace.</p>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap justify-center items-center gap-3">
             <a
               href="https://wa.me/94760762353"
               target="_blank"
@@ -408,17 +347,17 @@ export function PrelaunchCover({
               <Phone className="size-3 text-[#183e38]" /> WhatsApp Support: 076
               076 2353
             </a>
-            <span>•</span>
+            <span className="hidden sm:inline">•</span>
             <button
               type="button"
               onClick={handleDismiss}
-              className="text-[#183e38] font-bold underline underline-offset-4 flex items-center gap-1 cursor-pointer"
+              className="text-[#183e38] font-bold underline underline-offset-4 hidden sm:flex items-center gap-1 cursor-pointer"
             >
               <Eye className="size-3" /> Close and View Website
             </button>
           </div>
         </footer>
       </div>
-    </div>
+    </dialog>
   );
 }
