@@ -17,45 +17,31 @@ describe("Homepage welcome", () => {
 
   const showMidpoint = (width: number, height: number, screenshot: string) => {
     cy.viewport(width, height);
-    // Install the fake clock before the inline entry script. Even if hydration
-    // or image decoding takes longer than the welcome, the check stays stable.
     cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
-    cy.visit("/");
-    cy.get(welcome).should("have.attr", "data-playing");
-    cy.get(welcome).then(($cover) => {
-      $cover[0].getAnimations({ subtree: true }).forEach((animation) => {
-        animation.pause();
-        animation.currentTime = 1100;
-      });
-    });
-    cy.get(welcome + " [data-welcome-decor]").should("have.css", "pointer-events", "none");
-    cy.get(welcome + " [data-welcome-petal]:visible").its("length").should("be.greaterThan", 1);
-    cy.get(welcome + " [data-welcome-glint]:visible").its("length").should("be.greaterThan", 0);
-    cy.get(welcome + " [data-welcome-motif]").should("have.length", 2).each(($motif) => {
-      const motif = $motif[0];
-      const bounds = motif.getBoundingClientRect();
-      const seal = motif.ownerDocument.querySelector(welcome + " img")!.parentElement!.getBoundingClientRect();
-      expect(bounds.width, "motif is drawn").to.be.greaterThan(0);
-      expect(bounds.right <= seal.left || bounds.left >= seal.right ||
-        bounds.bottom <= seal.top || bounds.top >= seal.bottom, "motif stays clear of logo").to.equal(true);
-      expect(motif.getAnimations({ subtree: true }).length, "motif has animated parts").to.be.greaterThan(0);
-    });
-    cy.get(welcome + " img").should("have.attr", "src").and("contain", "nakathata-logo.jpg");
-    cy.get<HTMLImageElement>(welcome + " img").should(($image) => {
-      expect($image[0].naturalWidth, "logo loaded").to.be.greaterThan(0);
+    cy.visit("/", { onBeforeLoad(win) {
+      win.document.addEventListener("playing", event => {
+        const film = event.target as HTMLVideoElement;
+        if (film.closest(welcome)) {
+          film.pause();
+          film.currentTime = 1.6;
+        }
+      }, true);
+    } });
+    cy.get<HTMLVideoElement>(welcome + " video").should(($video) => {
+      const film = $video[0];
+      expect(film.videoWidth).to.equal(720);
+      expect(film.paused).to.equal(true);
+      expect(film.readyState).to.be.at.least(2);
+      expect(film.currentTime).to.be.closeTo(1.6, 0.1);
+      expect(film.clientWidth).to.equal(Math.min(film.ownerDocument.documentElement.clientWidth, height, 720));
     });
     cy.screenshot(screenshot, { capture: "viewport", disableTimersAndAnimations: false, overwrite: true });
   };
 
-  it("frames the original logo, reveals Home after 2.8 seconds and skips repeat visits", () => {
+  it("plays the lotus and procession, then skips repeat visits", () => {
     showMidpoint(1280, 800, "welcome-desktop");
-    cy.tick(2799);
-    cy.get(welcome).should("have.attr", "data-playing");
-    cy.tick(1);
-    cy.get(welcome).should("not.have.attr", "data-playing");
+    cy.get(welcome + " video").then(($film) => $film[0].dispatchEvent(new Event("ended")));
     cy.get(welcome).should("not.be.visible");
-    cy.get("main h1").first().should("be.visible");
-    cy.get('[role="dialog"][aria-label*="Official Launch"]').should("not.exist");
     cy.clock().invoke("restore");
     let replayed = false;
     cy.visit("/", { onBeforeLoad: (win) => witness(win, () => { replayed = true; }) });
@@ -63,21 +49,10 @@ describe("Homepage welcome", () => {
     cy.then(() => expect(replayed).to.equal(false));
   });
 
-  it("keeps petals around the mobile logo and lets a tap skip the welcome", () => {
+  it("fits on mobile and lets a tap skip the welcome", () => {
     showMidpoint(390, 844, "welcome-mobile");
-    cy.get(welcome + " img").then(($img) => {
-      // BrandLogo crops the original image using its parent frame.
-      const logo = $img[0].parentElement!.getBoundingClientRect();
-      cy.get(welcome + " [data-welcome-petal]:visible").each(($petal) => {
-        const p = $petal[0].getBoundingClientRect();
-        expect(p.right <= logo.left || p.left >= logo.right ||
-          p.bottom <= logo.top || p.top >= logo.bottom, "petal stays outside logo").to.equal(true);
-      });
-    });
     cy.get(welcome).click("topLeft");
-    cy.get(welcome).should("not.have.attr", "data-playing");
     cy.get(welcome).should("not.be.visible");
-    cy.get("main h1").first().should("be.visible");
   });
 
   it("goes straight to Home on mobile when reduced motion is requested", () => {

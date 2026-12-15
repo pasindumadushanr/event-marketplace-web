@@ -3,18 +3,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import {
-  X,
-  Sparkles,
-  ArrowRight,
-  Mail,
-  Phone,
-  Eye,
-  Loader2,
-} from "lucide-react";
+import { ArrowRight, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
+import styles from "./PrelaunchCover.module.css";
 
 interface PrelaunchCoverProps {
   siteName?: string;
@@ -63,7 +56,8 @@ export function PrelaunchCover({
   useEffect(() => {
     if (location.hash) return;
     try {
-      if (sessionStorage.getItem(dismissalKey)) return;
+      const preview = process.env.NODE_ENV === "development" && new URLSearchParams(location.search).get("preview") === "welcome";
+      if (!preview && sessionStorage.getItem(dismissalKey)) return;
     } catch {
       // The cover still works when browser storage is disabled.
     }
@@ -143,219 +137,86 @@ export function PrelaunchCover({
       ref={dialog}
       onCancel={handleDismiss}
       aria-label={`${siteName} Official Launch January 1, 2027`}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-[#faf6f0] p-0 font-sans"
+      className={`${styles.cover} fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain p-0 font-sans text-[#532f38]`}
     >
-      {/* =====================================================================
-          BACKGROUND: CLEAN LUXURY WEDDING PHOTOGRAPH (WITHOUT BAKED-IN TEXT)
-      ===================================================================== */}
-      <div className="fixed inset-0 pointer-events-none">
-        <img
-          src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80"
-          alt="Luxury Wedding Setting"
-          className="h-full w-full object-cover object-center filter contrast-[1.02] brightness-[0.97]"
-        />
-        {/* Soft champagne-gold luminous overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#fbf8f2]/94 via-[#faf5eb]/88 to-[#f5eee0]/96" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.14)_0%,transparent_75%)]" />
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden select-none lg:fixed lg:[--spray:min(33vw,50vh)] lg:[--edge:min(0px,calc(50vw_-_23rem_-_var(--spray)))]"
-      >
-        {["left", "right"].map((side) => (
-          <img
-            key={side}
-            src="/images/launch-lilies.webp"
-            alt=""
-            width={1024}
-            height={1536}
-            className={`absolute -top-2 w-[min(26vw,7rem)] opacity-90 saturate-75 max-lg:[mask-image:linear-gradient(black_55px,transparent_100px)] lg:w-[var(--spray)] ${
-              side === "left"
-                ? "-left-3 lg:left-[var(--edge)] lg:top-[15%] lg:-rotate-12"
-                : "-right-3 -scale-x-100 lg:right-[var(--edge)] lg:top-[27%] lg:rotate-12"
-            }`}
-          />
-        ))}
-      </div>
-
-      <div className="relative min-h-dvh flex flex-col gap-4 p-4 sm:px-8 max-w-6xl mx-auto">
+      <div className="mx-auto flex min-h-dvh max-w-[1220px] flex-col gap-4 px-[6vw] py-4 md:gap-7 md:px-[5vw] md:py-7">
         <button
           type="button"
           onClick={handleDismiss}
-          className="inline-flex self-center lg:self-end items-center gap-2 rounded-full border border-[#183e38]/25 bg-white/80 px-4 py-3 text-xs font-bold text-[#183e38] hover:bg-white cursor-pointer"
+          className="inline-flex cursor-pointer items-center gap-1 self-center rounded-full border border-[#cbb58e] bg-white/60 px-5 py-2.5 text-xs font-semibold text-[#79384c] hover:bg-white md:self-end md:px-7 md:text-sm"
         >
-          Explore Website <X className="size-4" />
+          Explore Website <X className="size-3" />
         </button>
-        <div className="flex flex-col items-center text-center gap-5 max-w-3xl mx-auto w-full max-sm:gap-[clamp(1.25rem,3.4svh,2rem)] max-sm:py-3 max-sm:max-w-sm sm:my-auto">
-          {/* Traditional Auspicious Badge */}
-          <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-amber-600/30 bg-amber-500/10 px-4 py-1.5 text-[10px] sm:text-xs font-bold text-[#8a6b35] shadow-xs">
-            <Sparkles className="size-4 text-amber-600" />
-            <span>OFFICIAL PUBLIC LAUNCH • JANUARY 1, 2027</span>
+
+        <div className="flex flex-col items-center gap-3 max-md:grow md:my-auto md:grid md:grid-cols-[36%_1fr] md:justify-items-center md:gap-[5%]">
+          <div className={styles.portrait}>
+            <img
+              src="/images/launch-couple.webp"
+              alt=""
+              width={720}
+              height={1080}
+              className="relative z-10 h-full w-full object-contain"
+            />
           </div>
-
-          <span className="sm:hidden text-sm font-medium text-[#785926]">
-            Launching January 1, 2027
-          </span>
-
-          {/* Traditional Sri Lankan Wedding Heading & Typography */}
-          <div className="space-y-3">
-            <h1 className="text-[clamp(1.35rem,5.7vw,3rem)] font-serif font-black text-[#14382e] tracking-tight leading-[1.18]">
-              A Grand New Beginning for <br />
-              <span className="text-[#8a6b35] italic font-serif">
-                Weddings in Sri Lanka
-              </span>
+          <div className="flex w-full min-w-0 flex-col items-center gap-3 text-center max-md:grow max-md:justify-evenly md:items-start md:gap-5 md:text-left">
+            <p className="rounded-full border border-[#dfbd75] bg-linear-to-r from-[#f9e7b8] via-[#fffaf0] to-[#f9e7b8] px-5 py-1 text-[10px] font-bold uppercase text-[#795729] md:px-9 md:py-1.5 md:text-xs">
+              Official public launch · January 1, 2027
+            </p>
+            <h1 className="text-[clamp(1.32rem,6.8vw,2.3rem)] font-normal leading-[1.12] tracking-tight md:text-[clamp(1.85rem,3.75vw,3.25rem)]" style={{fontFamily: 'Georgia, "Times New Roman", serif'}}>
+              A Grand New Beginning for
+              <em className="block text-[#87662f]">Weddings in Sri Lanka</em>
             </h1>
-
-            {/* Lotus Motif Divider */}
-            <div className="hidden sm:flex items-center justify-center gap-2 text-[#8a6b35] pt-1">
-              <span className="h-px w-12 sm:w-16 bg-gradient-to-r from-transparent to-[#8a6b35]/50" />
-              <span className="text-xs uppercase tracking-widest font-serif font-bold text-[#8a6b35] max-sm:shrink-0 max-sm:text-[clamp(9px,2.8vw,12px)] max-sm:whitespace-nowrap">
-                ✦ Wedding & Event Services ✦
-              </span>
-              <span className="h-px w-12 sm:w-16 bg-gradient-to-l from-transparent to-[#8a6b35]/50" />
-            </div>
-
-            <p className="max-sm:mx-auto max-sm:max-w-[32ch] max-sm:font-sans max-sm:not-italic max-sm:font-normal max-sm:text-[#46584f] max-sm:text-balance text-sm sm:text-base font-serif italic text-[#8a6b35] font-semibold">
-              Personalised Sinhala Wedding Invitations & Curated Event Vendors
+            <p className="text-xs leading-relaxed text-[#645457] md:text-base">
+              Personalised Sinhala Wedding Invitations<br /> &amp; Curated Event Vendors
             </p>
-          </div>
-
-          <Link
-            href="/vendor/register"
-            className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-[#14382e] hover:bg-[#0e261f] px-3 py-4 text-white text-sm sm:text-base font-bold sm:shadow-md max-sm:rounded-xl"
-          >
-            Are You a Vendor? Join Free
-            <ArrowRight className="size-4 text-amber-300" />
-          </Link>
-
-          {/* ===============================================================
-              LIVE COUNTDOWN TIMER CARDS (CHAMPAGNE GOLD & EMERALD)
-          =============================================================== */}
-          <div className="w-full max-w-2xl sm:pt-2">
-            <p className="max-sm:sr-only text-[11px] font-bold uppercase tracking-[0.25em] text-[#8a6b35] mb-3">
-              COUNTDOWN TO LAUNCH DAY
-            </p>
-            <div className="grid grid-cols-4 sm:gap-4 max-sm:divide-x max-sm:divide-[#8a6b35]/25 max-sm:rounded-2xl max-sm:bg-white/60 max-sm:py-4">
-              {/* Days */}
-              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
-                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#14382e]">
-                  {String(timeRemaining.days).padStart(2, "0")}
-                </span>
-                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-[#8a6b35]">
-                  Days
-                </span>
-              </div>
-
-              {/* Hours */}
-              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
-                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#14382e]">
-                  {String(timeRemaining.hours).padStart(2, "0")}
-                </span>
-                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-[#8a6b35]">
-                  Hours
-                </span>
-              </div>
-
-              {/* Minutes */}
-              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
-                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#14382e]">
-                  {String(timeRemaining.minutes).padStart(2, "0")}
-                </span>
-                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-[#8a6b35]">
-                  Minutes
-                </span>
-              </div>
-
-              {/* Seconds */}
-              <div className="flex flex-col items-center justify-center sm:rounded-3xl sm:border sm:border-amber-900/15 sm:bg-white/95 sm:p-4 sm:shadow-md">
-                <span className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#8a6b35]">
-                  {String(timeRemaining.seconds).padStart(2, "0")}
-                </span>
-                <span className="mt-1 text-xs max-sm:font-medium max-sm:text-[#46584f] sm:font-bold sm:uppercase sm:tracking-wider text-slate-500">
-                  Seconds
-                </span>
+            <Link
+              href="/vendor/register"
+              className="inline-flex max-w-full items-center justify-center gap-1 rounded-xl bg-[#803c51] px-7 py-3 text-sm font-semibold text-white hover:bg-[#662e40] md:w-80 md:py-3.5 md:text-base"
+            >
+              Are You a Vendor? Join Free <ArrowRight className="size-4" />
+            </Link>
+            <div className="w-full max-w-md pt-1 md:pt-2">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-[#795729] md:mb-3 md:text-xs">
+                Countdown to launch day
+              </p>
+              <div className="grid grid-cols-4 gap-1.5 md:gap-2.5" role="timer">
+                {(["days", "hours", "minutes", "seconds"] as const).map(unit => (
+                  <div key={unit} className="flex flex-col items-center gap-1 rounded-xl border border-[#ead19a] bg-white py-2.5 shadow-[0_5px_16px_#a16c1410] md:py-3">
+                    <span className="font-serif text-xl font-bold text-[#803c51] tabular-nums md:text-3xl">
+                      {String(timeRemaining[unit]).padStart(2, "0")}
+                    </span>
+                    <span className="text-[9px] font-semibold uppercase text-[#60494d] md:text-[10px]">{unit}</span>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
-
-          <div className="w-full max-w-md mx-auto space-y-4">
-            {/* Subtle Divider */}
-            <div className="hidden sm:flex items-center gap-3 pt-1">
-              <span className="h-px flex-1 bg-amber-900/15" />
-              <span className="text-[11px] uppercase tracking-wider font-semibold text-[#8a6b35]">
-                or get notified on launch day
-              </span>
-              <span className="h-px flex-1 bg-amber-900/15" />
-            </div>
-
-            <p className="sm:hidden text-sm text-[#46584f]">Get an email when we launch</p>
-            {/* 2. Customer Waitlist Form */}
-            <div className="space-y-2">
-              <form onSubmit={handleNotifySubmit} className="flex gap-2">
-                <div className="relative flex-1">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
-                  <Input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    aria-label="Email for launch updates"
-                    placeholder="Email address"
-                    className="h-11 pl-10 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 border-slate-200 text-xs sm:text-sm font-medium shadow-2xs"
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="h-11 rounded-xl bg-[#8a6b35] hover:bg-[#73582a] text-white font-bold text-xs sm:text-sm px-5 shrink-0 shadow-2xs cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    "Notify Me"
-                  )}
-                </Button>
-              </form>
-
-              {subscribeMessage && (
-                <p
-                  className={`text-xs text-center font-semibold pt-1 ${
-                    isSuccess ? "text-emerald-700" : "text-amber-700"
-                  }`}
-                >
-                  {subscribeMessage}
-                </p>
-              )}
-            </div>
+            <form onSubmit={handleNotifySubmit} className="flex w-full max-w-md gap-2 md:gap-3">
+              <Input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email address"
+                aria-label="Email for launch updates"
+                className="h-11 min-w-0 flex-1 rounded-xl border-[#dfc997] bg-white px-4 text-base text-[#532f38] shadow-none"
+              />
+              <Button type="submit" disabled={isSubmitting} className="h-11 rounded-xl bg-[#803c51] px-5 text-white hover:bg-[#662e40] md:px-7">
+                {isSubmitting ? <Loader2 aria-label="Submitting" className="size-4 animate-spin" /> : "Notify Me"}
+              </Button>
+            </form>
+            {subscribeMessage && (
+              <p role="status" className={isSuccess ? "text-sm text-emerald-800" : "text-sm text-red-800"}>
+                {subscribeMessage}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* =====================================================================
-            FOOTER: DIRECT CLOSE LINK & CONTACT SUPPORT
-        ===================================================================== */}
-        <footer className="max-sm:mt-auto flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-amber-900/10 pt-4 text-xs text-slate-500">
-          <p>© 2026 {siteName}. Sri Lanka&apos;s Wedding Marketplace.</p>
-
-          <div className="flex flex-wrap justify-center items-center gap-3">
-            <a
-              href="https://wa.me/94760762353"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#183e38] transition flex items-center gap-1 font-semibold"
-            >
-              <Phone className="size-3 text-[#183e38]" /> WhatsApp Support: 076
-              076 2353
-            </a>
-            <span className="hidden sm:inline">•</span>
-            <button
-              type="button"
-              onClick={handleDismiss}
-              className="text-[#183e38] font-bold underline underline-offset-4 hidden sm:flex items-center gap-1 cursor-pointer"
-            >
-              <Eye className="size-3" /> Close and View Website
-            </button>
-          </div>
+        <footer className="flex justify-center border-t border-[#dfc997] pt-3 text-xs md:justify-between md:pt-5">
+          <p className="hidden text-[#645457] md:block">© 2026 {siteName}. Sri Lanka&apos;s Wedding Marketplace.</p>
+          <a href="https://wa.me/94760762353" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#79384c] hover:underline">
+            WhatsApp Support: 076 076 2353
+          </a>
         </footer>
       </div>
     </dialog>

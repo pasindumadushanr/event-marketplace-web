@@ -1,0 +1,20 @@
+.cover {
+  background:
+    radial-gradient(ellipse 55% 65% at 0 0, #f7df9e99, transparent 78%),
+    radial-gradient(ellipse 55% 65% at 100% 100%, #f4d58b80, transparent 80%),
+    linear-gradient(115deg, #fffbef, white 52%, #fffdf7);
+}
+
+.portrait {
+  position: relative;
+  height: clamp(128px, 26svh, 255px);
+  aspect-ratio: 2 / 3;
+  max-width: 100%;
+}
+
+@media (min-width: 48rem) {
+  .portrait {
+    height: auto;
+    width: min(90%, 40vh, 340px);
+  }
+}
