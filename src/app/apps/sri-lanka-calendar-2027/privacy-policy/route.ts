@@ -1,5 +1,4 @@
 // A static document deliberately outside the marketplace layout and analytics.
-// Source: https://pasindumadushanr.github.io/sri-lanka-calendar-2027-privacy/
 export const dynamic = "force-static";
 
 export function GET() {
@@ -109,7 +108,7 @@ const documentHtml = `<!doctype html>
     <p><a href="https://policies.google.com/privacy">Google Privacy Policy</a></p>
     <p><a href="https://policies.google.com/technologies/ads">How Google uses advertising data</a></p>
   </aside>
-  <footer lang="en"><p>Privacy information for the Sri Lanka Calendar 2027 app.</p><p><a href="https://pasindumadushanr.github.io/sri-lanka-calendar-2027-privacy/">Original policy</a> · Hosting: GitHub Pages · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a></p></footer>
+  <footer lang="en"><p>Privacy information for the Sri Lanka Calendar 2027 app.</p></footer>
 </main>
 </body>
 </html>`;
