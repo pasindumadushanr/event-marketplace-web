@@ -35,6 +35,10 @@ describe("Homepage welcome", () => {
       expect(film.currentTime).to.be.closeTo(1.6, 0.1);
       expect(film.clientWidth).to.equal(Math.min(film.ownerDocument.documentElement.clientWidth, height, 720));
     });
+    cy.get<HTMLImageElement>(welcome + " img").should(($img) => {
+      expect($img[0].naturalWidth).to.equal(1600);
+      expect($img.css("opacity")).to.equal("1");
+    });
     cy.screenshot(screenshot, { capture: "viewport", disableTimersAndAnimations: false, overwrite: true });
   };
 

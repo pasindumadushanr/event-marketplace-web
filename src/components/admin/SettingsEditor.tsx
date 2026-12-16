@@ -193,6 +193,26 @@ export function SettingsEditor({
           >
             {fields.map((field) => (
               <div key={field.key} className="space-y-2">
+                {field.key === "launchTheme" ? (
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium">{field.label}</legend>
+                    <div className="flex gap-3">
+                      {field.options?.map(({ value, label }) => (
+                        <div key={value} className="flex-1 text-center">
+                          <button
+                            type="button"
+                            aria-pressed={values[field.key] === value}
+                            onClick={() => setValues({ ...values, [field.key]: value })}
+                            className={`mb-1 min-h-11 w-full cursor-pointer rounded-lg border font-semibold aria-pressed:ring-2 aria-pressed:ring-current aria-pressed:ring-offset-1 ${value === "gold" ? "border-[#d9b86a] bg-[#fff5dc] text-[#805014]" : "border-[#dcabbc] bg-[#fff1f5] text-[#803c51]"}`}
+                          >
+                            {values[field.key] === value && "✓ "}{label}
+                          </button>
+                          <a className="text-xs underline" href={`/launch-preview/${value}`} target="_blank" rel="noopener noreferrer">Preview {label}</a>
+                        </div>
+                      ))}
+                    </div>
+                  </fieldset>
+                ) : <>
                 <Label htmlFor={`setting-${field.key}`}>{field.label}</Label>
                 {field.options ? (
                   <select
@@ -225,6 +245,7 @@ export function SettingsEditor({
                     }
                   />
                 )}
+                </>}
                 {field.help && (
                   <p className="text-xs text-slate-500">{field.help}</p>
                 )}

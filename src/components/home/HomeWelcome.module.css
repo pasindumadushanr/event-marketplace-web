@@ -8,18 +8,52 @@
   background: radial-gradient(circle at 50% 47%, #fdf9f1, #f9eee8 52%, #f4e3e5);
 }
 
+.cover[data-theme="gold"] {
+  background: radial-gradient(circle, #fffefa, #fff7e5 55%, #f5e2ba);
+}
+.cover[data-theme="gold"] .stage {
+  mix-blend-mode: multiply;
+}
+.cover[data-theme="gold"] .film {
+  filter: sepia(.5) saturate(1.35) brightness(1.14);
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
   .cover[data-playing] {
     display: grid;
   }
 }
 
-.film {
+.stage {
+  position: relative;
   width: min(100%, 100dvh, 720px);
-  height: auto;
+  aspect-ratio: 1;
   pointer-events: none;
-  /* Keep the full procession visible while feathering the square edges. */
+}
+
+.film {
+  width: 100%;
+  height: auto;
+  /* Retain the original lotus and wordmark only. */
   mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent),
-    linear-gradient(transparent, black 14%, black 86%, transparent);
+    linear-gradient(transparent, black 14%, black 61%, transparent 64%);
   mask-composite: intersect;
+}
+
+.procession {
+  position: absolute;
+  width: 92%;
+  left: 4%;
+  top: 43%;
+  height: auto;
+  /* Exclude the two sample medallions above the supplied banner. */
+  clip-path: polygon(0 46%, 24% 46%, 24% 49%, 37% 49%, 62% 49%, 62% 51%, 100% 51%, 100% 95%, 0 95%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.cover[data-procession] .procession {
+  opacity: 1;
+  transition-duration: 380ms;
 }

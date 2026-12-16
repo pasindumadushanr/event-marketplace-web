@@ -14,6 +14,7 @@ export const DEFAULT_GENERAL = {
   currency: "LKR",
   homepageVersion: "v2",
   prelaunchBanner: "enabled",
+  launchTheme: "gold",
 };
 export const DEFAULT_SEO = {
   metaTitle: "Nakathata.lk | Wedding Venues & Event Services in Sri Lanka",
@@ -56,7 +57,7 @@ export function isPlatformSettings(value: unknown): value is PlatformSettings {
       !Object.keys(defaults).every(
         (key) =>
           (group === "general" &&
-            ["homepageVersion", "prelaunchBanner"].includes(key) &&
+            ["homepageVersion", "prelaunchBanner", "launchTheme"].includes(key) &&
             (record as Record<string, unknown>)[key] === undefined) ||
           typeof (record as Record<string, unknown>)[key] === "string",
       )

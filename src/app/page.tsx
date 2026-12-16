@@ -42,9 +42,10 @@ export default async function HomePage() {
   const [settings, directory] = await Promise.all([getPlatformSettings(), getHomeDirectory()]);
   const classic = settings.general.homepageVersion === "v1";
   const prelaunchEnabled = settings.general.prelaunchBanner !== "disabled";
+  const theme = settings.general.launchTheme === "pink" ? "pink" : "gold";
   return (
     <div className="min-h-screen bg-background font-sans">
-      <HomeWelcome />
+      <HomeWelcome theme={theme} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -58,7 +59,7 @@ export default async function HomePage() {
         }}
       />
       {prelaunchEnabled && (
-        <PrelaunchCover siteName={settings.general.siteName} />
+        <PrelaunchCover theme={theme} siteName={settings.general.siteName} />
       )}
       <Navbar sticky={prelaunchEnabled} solid={!classic} simple={!classic} />
       <main className="wedding-typography">

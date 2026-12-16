@@ -22,7 +22,16 @@ export default function GeneralSettingsPage() {
               label: "Disabled — Standard full marketplace homepage",
             },
           ],
-          help: "Shows an announcement bar on Home. Visitors can open the countdown, vendor registration link and notify-me form from the bar. This does not control the brief welcome animation.",
+          help: "Show the countdown after the welcome animation. Disabling the countdown keeps the animation.",
+        },
+        {
+          key: "launchTheme",
+          label: "Launch theme",
+          options: [
+            { value: "gold", label: "Gold" },
+            { value: "pink", label: "Pink" },
+          ],
+          help: "Choose a theme for the welcome animation and countdown, then save changes. Allow about a minute for new visits to update.",
         },
         {
           key: "homepageVersion",
