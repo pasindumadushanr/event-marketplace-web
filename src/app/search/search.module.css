@@ -2,9 +2,14 @@
   --wine: #803d52;
   --gold: #885a23;
   --line: #e9d7be;
+  --lotus: url("/images/brand/lotus-lace.svg");
+  --petals: clamp(0px, 50vw - 574px, 156px);
   --serif: var(--font-cormorant-garamond, Georgia), serif;
   color: #40291e;
-  background: radial-gradient(ellipse 70% 530px at top left, #f9e7bc, transparent),
+  background:
+    var(--lotus) left calc(-1 * var(--petals)) top 490px / calc(2 * var(--petals)) no-repeat,
+    var(--lotus) right calc(-1 * var(--petals)) top 490px / calc(2 * var(--petals)) no-repeat,
+    radial-gradient(ellipse 70% 530px at top left, #f9e7bc, transparent),
     linear-gradient(#fffaf2, #fffefd 840px);
 }
 .directory { max-width: 1184px; margin: auto; padding: 0 32px 72px; }
@@ -36,7 +41,7 @@
   border: 1px solid #dab988;
   border-radius: 22px;
   box-shadow: 0 10px 28px #7b461211, inset 0 0 0 4px #fff9ef;
-  background: white;
+  background: white var(--lotus) right -96px bottom -96px / 192px no-repeat;
 }
 .filterBar, .toolbar, .filterBar h2, .field label, .nearby {
   display: flex;
@@ -130,7 +135,12 @@
   .hero h1 { font-size: clamp(29px,8.7vw,40px); }
   .hero span { display: block; font-size: 14px; }
   .fields, .cards { grid-template-columns: minmax(0,1fr); gap: 12px; }
-  .filters { padding: 14px 16px 8px; }
+  .filters {
+    padding: 14px 16px 8px;
+    background:
+      var(--lotus) left -50px bottom -50px / 100px no-repeat,
+      var(--lotus) right -50px bottom -50px / 100px no-repeat white;
+  }
   .filterBar { margin-bottom: 10px; }
   .nearby { justify-content: center; text-align: center; }
   .nearby .locate { min-height: 44px; }
