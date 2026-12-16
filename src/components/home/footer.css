@@ -1,3 +1,59 @@
+.wedding-footer[data-gold] {
+  color: #594036;
+  background: radial-gradient(ellipse at 50% 0%, #fff 5%, transparent 73%),
+    linear-gradient(115deg, #f7e4bc, #fff8e9 50%, #f9e8c9);
+  padding-top: 1.5rem;
+}
+.kalasa-crest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto 1.5rem;
+  width: min(90%, 1120px);
+  gap: 1.5%;
+}
+.kalasa-crest::before, .kalasa-crest::after {
+  content: "";
+  width: clamp(54px, 13vw, 114px);
+  aspect-ratio: 180/212;
+  background: url("/images/brand/punkalasa.svg") center/contain no-repeat;
+}
+.kalasa-crest a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 3%;
+  min-width: 0;
+}
+.kalasa-crest img { width: min(92%, 280px); height: auto }
+.kalasa-crest a::after, .kalasa-crest a::before {
+  content: "";
+  flex: 1;
+  height: 5px;
+  border-block: 1px solid #c5984c;
+  mask-image: linear-gradient(90deg,transparent,black 45%);
+}
+.kalasa-crest a::after { transform: scaleX(-1) }
+.wedding-footer[data-gold] > div:last-child { max-width: 1200px }
+.wedding-footer[data-gold] .wedding-footer-brand {
+  border: none;
+  background: none;
+  padding: 0;
+}
+.wedding-footer[data-gold] .wedding-footer-heading { color: #702c40 }
+.wedding-footer[data-gold] .wedding-footer-social { color: #7c3549; border-color: #d8b77f }
+.wedding-footer[data-gold] .wedding-footer-link { min-height: 42px }
+.wedding-footer[data-gold] .wedding-footer-bottom { color: #62473b; border-color: #d9b87f }
+@media (max-width: 767px) {
+  .kalasa-crest a { justify-content: center }
+  .kalasa-crest a::after, .kalasa-crest a::before { display: none }
+  .wedding-footer[data-gold] .wedding-footer-brand { text-align: center }
+  .wedding-footer[data-gold] .wedding-footer-brand > p { margin-inline: auto }
+  .wedding-footer[data-gold] [aria-label="Social media links"] { justify-content: center }
+  .wedding-footer[data-gold] nav:last-child { grid-column: 1/-1 }
+  .wedding-footer[data-gold] nav:last-child ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem }
+}
+
 .wedding-footer {
   background:
     radial-gradient(ellipse at 0% 100%, #dce4d955 0%, transparent 48%),

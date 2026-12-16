@@ -43,3 +43,27 @@ export function orderedCategories(categories: BusinessCategory[]) {
   visit(null, 0);
   return result;
 }
+
+const catalogueCode = /^(mc(?:00[1-9]|01[0-7]))-/;
+
+export function discoveryCategoryRoots(categories: BusinessCategory[]) {
+  const active = categories.filter((item) => !item.status || item.status === "ACTIVE");
+  const all = orderedCategories(active)
+    .filter(({ depth }) => depth === 0)
+    .map(({ category }) => category);
+  const branded = all.flatMap((root) => {
+    const code = catalogueCode.exec(root.slug)?.[1] ??
+      active
+        .filter((item) => item.parentId === root.id)
+        .map((item) => catalogueCode.exec(item.slug)?.[1])
+        .find(Boolean);
+    return code ? [{ root, code }] : [];
+  });
+  // Keep all existing options if the new catalogue has not fully arrived.
+  if (branded.length !== 17 || new Set(branded.map(({ code }) => code)).size !== 17) {
+    return { main: all, legacy: [], ready: false };
+  }
+  const main = branded.sort((a, b) => a.code.localeCompare(b.code)).map(({ root }) => root);
+  const ids = new Set(main.map(({ id }) => id));
+  return { main, legacy: all.filter(({ id }) => !ids.has(id)), ready: true };
+}

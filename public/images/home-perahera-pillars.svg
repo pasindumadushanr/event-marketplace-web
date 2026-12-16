@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 528">
+  <defs>
+    <linearGradient id="brass">
+      <stop stop-color="#ac6024"/>
+      <stop offset=".14" stop-color="#efb65a"/>
+      <stop offset=".34" stop-color="#fff1b2"/>
+      <stop offset=".57" stop-color="#eab368"/>
+      <stop offset=".86" stop-color="#b66a2e"/>
+      <stop offset="1" stop-color="#ffda80"/>
+    </linearGradient>
+    <g id="band">
+      <rect x="-31" y="-5" width="62" height="10" rx="4"/>
+      <path d="M-28 -2h56" stroke="#fff0b6" stroke-width="2"/>
+    </g>
+    <g id="petals">
+      <path d="M0 0Q-32 -1 -36 -26Q-14 -24 0 0M0 0Q32 -1 36 -26Q14 -24 0 0" fill="#bc672e"/>
+      <path d="M0 0Q-24 -4 -21 -36Q-2 -27 0 0M0 0Q24 -4 21 -36Q2 -27 0 0"/>
+      <path d="M0 0Q-21 -17 0 -48Q21 -17 0 0" fill="#ffdb8d"/>
+      <path d="M0 -6Q-10 -20 0 -36Q10 -20 0 -6" fill="#a63229"/>
+    </g>
+    <g id="carving" fill="#fff0b8">
+      <path d="M0 0Q-24 22 0 44Q24 22 0 0Z"/>
+      <path d="M0 10Q-11 22 0 34Q11 22 0 10" fill="#b36a2c"/>
+      <circle cy="22" r="3" fill="#ffdc83"/>
+    </g>
+    <g id="pillar" fill="url(#brass)" stroke="#96501e" stroke-width="1.8" stroke-linejoin="round">
+      <ellipse cy="519" rx="49" ry="7" fill="#975522" opacity=".16" stroke="none"/>
+      <path d="M-25 172H25L29 460H-29Z"/>
+      <path d="M-20 193L-23 432M20 193L23 432" fill="none" stroke-width="3"/>
+      <path d="M-16 197L-18 427M16 197L18 427" stroke="#ffe7a9" fill="none"/>
+      <use href="#carving" y="202"/>
+      <use href="#carving" y="246"/>
+      <use href="#carving" y="290"/>
+      <use href="#carving" y="334"/>
+      <use href="#carving" y="378"/>
+      <path d="M-38 145Q-35 168 -24 175H24Q35 168 38 145Z"/>
+      <use href="#petals" y="133"/>
+      <rect x="-45" y="132" width="90" height="13" rx="5"/>
+      <path d="M-42 136H42" stroke="#ffedb1" stroke-width="3"/>
+      <use href="#band" y="174"/>
+      <rect x="-26" y="179" width="52" height="11" fill="#8a2921"/>
+      <use href="#band" y="193"/>
+      <use href="#band" y="432"/>
+      <rect x="-28" y="437" width="56" height="12" fill="#8a2921"/>
+      <use href="#band" y="453"/>
+      <path d="M-27 458Q-20 476 -39 495H39Q20 476 27 458Z"/>
+      <use href="#petals" transform="translate(0 493) scale(.88 .7)"/>
+      <rect x="-39" y="493" width="78" height="10" rx="4"/>
+      <rect x="-45" y="503" width="90" height="15" rx="3"/>
+      <path d="M-42 508H42" stroke="#ffe7a4" stroke-width="3"/>
+    </g>
+  </defs>
+  <use href="#pillar" x="49"/>
+  <use href="#pillar" transform="translate(1711 0) scale(-1 1)"/>
+</svg>

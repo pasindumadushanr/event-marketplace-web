@@ -95,13 +95,13 @@ describe("Gradual languages and nationwide launch support", () => {
       });
       req.reply({ statusCode: 503 });
     }).as("register");
-    cy.visit("/register");
+    cy.visit("/vendor/register");
     language("si");
     cy.get("#firstName").type("Nimali");
     cy.get("#lastName").type("Perera");
     cy.get("#email").type("nimali@example.com");
     cy.get("#password").type("test-password");
-    cy.get('label[for="vendor"]').click();
+    cy.get("#phone").type("0771234567");
     cy.get('form button[type="submit"]').click();
     cy.wait("@register");
     cy.contains(translate("si", "Failed to register")).should("be.visible");

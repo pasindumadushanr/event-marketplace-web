@@ -1,0 +1,173 @@
+[data-background="gold"] .hero {
+  background:
+    radial-gradient(ellipse 52% 85% at 0% 8%, #f8e6bc, transparent 90%),
+    radial-gradient(ellipse 46% 85% at 100% 88%, #f6e2b4, transparent 92%),
+    linear-gradient(165deg, #fffaf0, #fff 48%, #fffdf7 80%, #fff7e9);
+}
+
+[data-background="gold"] .intro {
+  color: #534238;
+  text-wrap: pretty;
+}
+
+[data-background="gold"] .intro span {
+  font-weight: 650;
+  color: #522b32;
+}
+
+[data-background="gold"] .hero form {
+  border: 1px solid #c79c5c;
+  border-radius: 20px;
+  background: #fffdf7;
+  box-shadow:
+    0 0 0 3px rgb(207 159 80 / 12%),
+    0 4px 8px rgb(105 65 22 / 6%),
+    0 14px 30px -12px rgb(105 65 22 / 24%);
+}
+
+[data-background="gold"] .hero form:focus-within {
+  border-color: #98672d;
+}
+
+[data-background="gold"] .hero label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #36221e;
+}
+
+[data-background="gold"] .hero input::placeholder {
+  color: #71605c;
+}
+
+[data-background="gold"] :is(.services, .vendors, .invite) > div {
+  max-width: 1120px;
+}
+[data-background="gold"] :is(.services, .vendors) h2 {
+  color: #44281d;
+  font-size: clamp(2rem, 3.5vw, 2.85rem);
+  line-height: 1.1;
+}
+[data-background="gold"] :is(.services, .vendors) h2::before {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 12px;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, #bd8a38, transparent) center right/78% 1px no-repeat,
+    conic-gradient(from 45deg, #b68234, #f0c981, #986523, #b68234) left/12px 12px no-repeat;
+  clip-path: polygon(0 50%, 6px 0, 12px 50%, 12px 0, 100% 0, 100% 100%, 12px 100%, 12px 50%, 6px 100%);
+}
+[data-background="gold"] :is(.services, .vendors) > div > div:first-child a {
+  color: #81374c;
+  gap: 10px;
+}
+[data-background="gold"] .services {
+  border-top: 1px solid #efdfc4;
+  background: linear-gradient(#fff, #fffcf7);
+}
+[data-background="gold"] .choices { gap: clamp(10px, 1.4vw, 20px) }
+[data-background="gold"] .choices a {
+  position: relative;
+  min-height: clamp(145px, 16vw, 184px);
+  border-radius: 90px 90px 16px 16px;
+  border-color: #e5c996;
+  background: linear-gradient(#fff6df, #fffcf6 76%);
+  box-shadow: inset 0 0 0 5px white, 0 8px 20px -14px #935d26aa;
+  transition: transform .25s, border-color .25s;
+}
+[data-background="gold"] .choices a:nth-child(even) {
+  background: linear-gradient(#fae9e8, #fffaf7 76%);
+  border-color: #e3c2b5;
+}
+[data-background="gold"] .choices a:hover { border-color: #ae7524 }
+[data-background="gold"] .choices a > span:first-child {
+  width: 58px;
+  height: 58px;
+  color: #884957;
+  background: white;
+  border: 1px solid #e3c08a;
+  outline: 1px solid #ecd9b8;
+  outline-offset: 3px;
+  margin-bottom: 5px;
+}
+[data-background="gold"] .choices a:nth-child(even) > span:first-child { color: #a47632 }
+[data-background="gold"] .choices a > span:last-child {
+  color: #51332a;
+  font-weight: 600;
+}
+[data-background="gold"] .vendors {
+  background: radial-gradient(ellipse at top, #fffdf8, #fcf2e1);
+  border-block: 1px solid #ecdabb;
+}
+[data-background="gold"] .vendors article > a { border-color: #e3c999; background: white }
+[data-background="gold"] .vendors h3 { color: #44281d }
+[data-background="gold"] .vendors article a > div:last-child > span:last-child {
+  background: #fbefee;
+  color: #783448;
+}
+[data-background="gold"] .vendors article a:hover > div:last-child > span:last-child {
+  background: #7e384c;
+  color: #fff;
+}
+[data-background="gold"] .invite > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 55px);
+  border: 1px solid #692838;
+  background: linear-gradient(110deg, #54202e, #853e50 65%, #692335);
+  outline: 1px solid #efcc8d99;
+  outline-offset: -8px;
+}
+[data-background="gold"] .invite > div::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/images/brand/lotus-lace.svg") 79% center / 380px no-repeat;
+  opacity: .26;
+}
+[data-background="gold"] .invite h2 { font: 600 clamp(1.85rem, 3.5vw, 2.65rem)/1.12 var(--font-cormorant-garamond), Georgia, serif; color: #fff6df }
+[data-background="gold"] .invite p { color: #ffebe3; margin-top: 10px }
+[data-background="gold"] .invite a { background: #fff4da; border-color: #d7b778; color: #662437 }
+[data-background="gold"] .invite a:hover { background: white }
+@media (max-width: 639px) {
+  [data-background="gold"] .invite > div::before {
+    background-position: right -130px bottom -60px;
+    background-size: 260px;
+    opacity: .16;
+  }
+}
+.goldHome > nav {
+  background: #fffdf9;
+  border-top: 1px solid #efdec4;
+}
+.goldHome > nav > div { max-width: 1120px }
+.goldHome > nav h2 {
+  color: #48271c;
+  font: 600 1.7rem/1.2 var(--font-cormorant-garamond), Georgia, serif;
+}
+.goldHome > nav a { color: #674338; text-decoration: none; gap: 10px }
+.goldHome > nav a::before { content: "✧"; color: #ad752b }
+.goldHome > nav a:hover { text-decoration: underline; color: #782f47 }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-background="gold"] .choices a:hover { transform: translateY(-5px) }
+}
+
+@keyframes revealSection {
+  from {
+    opacity: 0.65;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: revealSection 340ms ease-out;
+  }
+}

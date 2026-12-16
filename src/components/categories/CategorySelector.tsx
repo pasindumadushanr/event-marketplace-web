@@ -1,18 +1,24 @@
 "use client";
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
-import { BusinessCategory, categoryPath } from "@/lib/categories";
+import {
+  BusinessCategory,
+  categoryPath,
+  discoveryCategoryRoots,
+} from "@/lib/categories";
 
 export function CategorySelector({
   value,
   slug,
   onChange,
   required = false,
+  forDiscovery = false,
 }: {
   value: string;
   slug?: string;
   onChange: (id: string) => void;
   required?: boolean;
+  forDiscovery?: boolean;
 }) {
   const [categories, setCategories] = useState<BusinessCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,6 +32,7 @@ export function CategorySelector({
   }, []);
   const selectedId = value || categories.find((item) => item.slug === slug)?.id || '';
   const path = categoryPath(categories, selectedId);
+  const discovery = forDiscovery ? discoveryCategoryRoots(categories) : null;
   return (
     <fieldset className="space-y-3 min-w-0">
       <legend className="mb-2 text-sm font-semibold">
@@ -79,11 +86,20 @@ export function CategorySelector({
                       ? "Choose a main category"
                       : "Keep the broader category"}
                   </option>
-                  {options.map((item) => (
+                  {(depth === 0 && discovery ? discovery.main : options).map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
                     </option>
                   ))}
+                  {depth === 0 && !!discovery?.legacy.length && (
+                    <optgroup label="Previous categories">
+                      {discovery.legacy.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
             );

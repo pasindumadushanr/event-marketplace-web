@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import styles from "./Navbar.module.css";
 import { usePathname } from "next/navigation";
 import {
   Menu,
@@ -164,12 +166,13 @@ export function Navbar({
     "/terms": "Terms of Service",
     "/privacy": "Privacy Policy",
   };
-  const currentPageName =
+  const currentPageName = simple ? null :
     pageNames[pathname] ||
     (pathname.startsWith("/blog/") ? "Blog Article" : null) ||
     (pathname.startsWith("/business/") ? "Vendor Profile" : null) ||
     (pathname.startsWith("/c/") ? "Category Vendors" : null);
   const isActiveLink = (href: string) => {
+    if (simple && pathname === "/home-v2" && href === "/") return true;
     if (href === "/home-v1" && pathname === "/home-classic") return true;
     if (href.includes("#")) return false;
     if (href === "/categories" && pathname.startsWith("/c/")) return true;
@@ -198,9 +201,9 @@ export function Navbar({
   return (
     <nav
       aria-label="Main navigation"
-      className={`${sticky ? "sticky shrink-0" : "fixed"} top-0 left-0 right-0 z-50 bg-white shadow-sm border-b border-slate-100 py-1`}
+      className={`${sticky || simple ? "sticky shrink-0" : "fixed"} top-0 left-0 right-0 z-50 border-b ${simple ? "border-[#e7dacb] bg-[#fffaf1] py-2 sm:py-4" : "bg-white shadow-sm border-slate-100 py-1"}`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={simple ? "mx-auto max-w-[1184px] px-5 sm:px-8" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"}>
         <div className="flex justify-between items-center">
           {/* Logo */}
           <Link
@@ -208,7 +211,11 @@ export function Navbar({
             aria-label={`${general.siteName} home`}
             className="flex shrink-0 items-center gap-2 z-50"
           >
-            <BrandLogo priority className="w-24 sm:w-28" />
+            {simple ? (
+              <span className={styles.goldLogo}>
+                <Image priority src="/images/brand/nakathata-gold-horizontal.svg" width={244} height={45} className="w-[min(57vw,244px)]" alt={general.siteName} />
+              </span>
+            ) : <BrandLogo priority className="w-24 sm:w-28" />}
           </Link>
 
           {/* Desktop Navigation Links */}
@@ -218,7 +225,7 @@ export function Navbar({
                 key={link.name}
                 href={link.href}
                 aria-current={isActiveLink(link.href) ? "page" : undefined}
-                className={`text-sm hover:text-primary transition-colors ${
+                className={`text-sm hover:text-primary transition-colors ${simple ? "text-[#51392a] hover:text-[#803d52] aria-[current=page]:text-[#89581e] aria-[current=page]:underline underline-offset-8 decoration-2" :
                   isActiveLink(link.href)
                     ? `${isScrolled ? "text-[#355346]" : "text-primary"} underline underline-offset-8 decoration-2`
                     : isScrolled

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 212" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="brass">
+      <stop stop-color="#97511c"/><stop offset=".14" stop-color="#edaf51"/>
+      <stop offset=".33" stop-color="#fff1b1"/><stop offset=".55" stop-color="#efb651"/>
+      <stop offset=".84" stop-color="#af5d20"/><stop offset="1" stop-color="#ffdc80"/>
+    </linearGradient>
+    <linearGradient id="petal" x2="0" y2="1">
+      <stop stop-color="#9b3049"/><stop offset=".36" stop-color="#e68a87"/>
+      <stop offset="1" stop-color="#fff1c9"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2="0" y2="1">
+      <stop stop-color="#b8ad50"/><stop offset="1" stop-color="#515627"/>
+    </linearGradient>
+    <g id="spray">
+      <path d="M90 109Q52 22 7 41Q34 40 60 95Z" fill="url(#leaf)" stroke="#65642c"/>
+      <path d="M17 40Q54 47 83 103" stroke="#f8d788"/>
+      <path d="M93 115Q39 54 1 87Q32 75 53 107Z" fill="url(#leaf)" stroke="#65642c"/>
+      <path d="M6 85Q30 73 77 104" stroke="#ffdf90"/>
+      <path d="M80 95Q35 51 43 14Q69 35 80 95Z" fill="url(#brass)" stroke="#a86422"/>
+      <path d="M78 99Q35 49 23 117" stroke="#927024" stroke-width="2"/>
+      <path d="M20 120Q13 102 18 98L24 110L32 99Q36 112 20 120" fill="url(#petal)" stroke="#933644"/>
+      <path d="M87 92Q63 31 69 18" stroke="#a87428" stroke-width="2"/>
+      <path d="M69 26Q52 22 65 3Q78 11 69 26Z" stroke="#ab4750" fill="url(#petal)"/>
+    </g>
+    <g id="lotus" fill="url(#petal)" stroke="#a33d47" stroke-width="1.3">
+      <path d="M0 0Q-32 1 -42 -30Q-11 -30 0 0M0 0Q32 1 42 -30Q11 -30 0 0"/>
+      <path d="M0 0Q-33 -11 -27 -48Q-3 -38 0 0M0 0Q33 -11 27 -48Q3 -38 0 0"/>
+      <path d="M0 0Q-28 -26 0 -65Q28 -26 0 0Z"/>
+      <path d="M0 0Q-14 -19 0 -37Q14 -19 0 0Z" fill="#ffebc5"/>
+    </g>
+    <path id="engraving" d="M0 0Q-15 -11 0 -29Q15 -11 0 0Z" fill="url(#brass)" stroke="#96511d"/>
+  </defs>
+  <ellipse cx="90" cy="201" rx="61" ry="7" fill="#a05f1a" opacity=".14"/>
+  <use href="#spray"/><use href="#spray" transform="translate(180) scale(-1 1)"/>
+  <use href="#lotus" transform="translate(90 78)"/>
+  <use href="#lotus" transform="translate(75 98) rotate(-48) scale(.83)"/>
+  <use href="#lotus" transform="translate(105 98) rotate(48) scale(.83)"/>
+  <use href="#lotus" transform="translate(90 103) scale(.62)"/>
+  <g stroke="#90471d" stroke-width="1.6" fill="url(#brass)">
+    <path d="M65 98Q73 109 49 119C9 138 43 183 70 187H110C137 183 171 138 131 119Q107 109 115 98Z"/>
+    <path d="M41 125Q90 136 139 125L144 136Q90 147 36 136Z" fill="#882b32"/>
+    <path d="M38 131Q90 142 142 131" stroke="#f9d17b" stroke-dasharray="1 7" stroke-linecap="round" stroke-width="4"/>
+    <path d="M51 115Q90 122 129 115M48 171Q90 185 132 171" stroke="#b27026"/>
+    <rect x="52" y="96" width="76" height="9" rx="4"/>
+    <rect x="59" y="106" width="62" height="6" rx="3"/>
+    <g transform="translate(90 176)">
+      <use href="#engraving"/><use href="#engraving" transform="rotate(45)"/>
+      <use href="#engraving" transform="rotate(-45)"/>
+      <path d="M0 -6Q-6 -13 0 -20Q6 -13 0 -6" fill="#9c3038"/>
+    </g>
+    <rect x="58" y="183" width="64" height="7" rx="3"/>
+    <path d="M63 190H117L134 198H46Z"/>
+    <rect x="42" y="197" width="96" height="6" rx="3"/>
+  </g>
+</svg>

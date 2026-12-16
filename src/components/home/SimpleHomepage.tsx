@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Combobox } from "@base-ui/react/combobox";
@@ -10,15 +10,16 @@ import {
   Car,
   ChevronDown,
   Flower2,
-  MapPin,
-  Search,
   Sparkles,
   Utensils,
 } from "lucide-react";
 import api from "@/lib/api";
+import { discoveryCategoryRoots, type BusinessCategory } from "@/lib/categories";
 import { homeCategories } from "@/lib/home-categories";
 import { useSiteMedia, fallbackImage } from "@/lib/site-media";
 import { MarketplaceVendorCard, type VendorCardProps } from "@/components/discovery/VendorCard";
+import { Perahera } from "./Perahera";
+import styles from "./SimpleHomepage.module.css";
 
 const heroFallback =
   "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop";
@@ -64,17 +65,49 @@ type Vendor = VendorCardProps["business"];
 const HOME_VENDOR_LIMIT = 4;
 const vendorGridClass = "grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 
-const services = [{ label: "All services", slug: "" }, ...homeCategories];
-type Service = (typeof services)[number];
+function useScrollReveal() {
+  const ref = useRef<HTMLElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const section = ref.current;
+    if (!section || typeof IntersectionObserver === "undefined" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Leave sections already on screen alone; only animate as they enter view.
+    const { top, bottom } = section.getBoundingClientRect();
+    if (top < window.innerHeight && bottom > 0) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (!section.contains(document.activeElement) &&
+          !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setRevealed(true);
+      }
+    }, { rootMargin: "0px 0px -20px 0px" });
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, revealed] as const;
+}
+
+const allServices = { label: "All services", slug: "" };
+const fallbackServices = [allServices, ...homeCategories];
+type Service = { label: string; slug: string };
 const matchesService = (item: Service, query: string) =>
   item.label.toLowerCase().startsWith(query.trim().toLowerCase());
 
 function ServicePicker({
+  services,
   value,
   text,
   onChange,
   onType,
 }: {
+  services: Service[];
   value: Service | null;
   text: string;
   onChange: (value: Service | null) => void;
@@ -142,12 +175,22 @@ function ServicePicker({
   );
 }
 
-function SimpleHero() {
+function SimpleHero({ torana }: { torana: boolean }) {
   const router = useRouter();
   const { media } = useSiteMedia();
   const [service, setService] = useState<Service | null>(null);
+  const [services, setServices] = useState<Service[]>(fallbackServices);
   const [searchText, setSearchText] = useState("");
   const [location, setLocation] = useState("");
+  useEffect(() => {
+    let current = true;
+    api.get<BusinessCategory[]>("/business-categories").then(({ data }) => {
+      if (!current || !Array.isArray(data)) return;
+      const { main, ready } = discoveryCategoryRoots(data);
+      if (ready) setServices([allServices, ...main.map(({ name, slug }) => ({ label: name, slug }))]);
+    }).catch(() => { /* Keep the existing suggestions when the API is unavailable. */ });
+    return () => { current = false; };
+  }, []);
   function search(event: React.FormEvent) {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -159,53 +202,40 @@ function SimpleHero() {
   return (
     <section
       aria-labelledby="simple-hero-title"
-      className="bg-[#faf8f3] px-5 pb-10 pt-28 sm:px-8 sm:pb-14"
+      className={`${styles.hero} relative isolate bg-[#fffaf1] px-5 py-10 sm:px-8 sm:py-14`}
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-7 lg:grid-cols-[1.1fr_1fr] lg:gap-x-16 lg:gap-y-9">
-        <div className="order-1">
-          <p className="mb-4 text-xs font-semibold tracking-[.16em] uppercase text-[#96763b]">
+      <div className="mx-auto max-w-[1120px]">
+        <div className="relative z-[2] order-1">
+          <p className="mb-4 text-xs font-semibold tracking-[.16em] uppercase text-[#815624]">
             Weddings & events in Sri Lanka
           </p>
           <h1
             id="simple-hero-title"
-            className="max-w-xl text-[42px] leading-[1.06] font-semibold text-[#294737] sm:text-6xl"
+            className="text-[clamp(1.85rem,5.6vw,4.25rem)] leading-[1.08] text-[#392519]"
           >
             Find wedding vendors{" "}
-            <span className="italic text-[#96763b]">in Sri Lanka.</span>
+            <span className="italic text-[#875e26] max-sm:block">in Sri Lanka.</span>
           </h1>
-          <p className="mt-5 max-w-md text-base leading-7 text-[#6d726b]">
-            Compare services, photos and prices by district. Contact vendors
-            directly to confirm your wedding date.
+          <p className={`${styles.intro} mt-5 text-sm leading-relaxed text-[#64554d] sm:text-lg`}>
+            Compare <span>services, photos and prices</span> by district.<br />
+            <span>Contact vendors directly</span> to confirm your wedding date.
           </p>
-        </div>
-        <div className="order-3 h-44 overflow-hidden rounded-2xl bg-[#e7e4db] sm:h-64 lg:order-2 lg:h-72">
-          <img
-            key={media.heroImage || heroFallback}
-            src={media.heroImage || heroFallback}
-            alt="A beautifully arranged wedding celebration"
-            className="h-full w-full object-cover"
-            fetchPriority="high"
-            onError={(event) => fallbackImage(event, heroFallback)}
-          />
         </div>
         <form
           aria-label="Find wedding vendors"
           onSubmit={search}
-          className="order-2 grid gap-3 rounded-2xl border border-[#e6e0d3] bg-white p-3 shadow-[0_12px_32px_-24px_rgba(40,60,45,.4)] sm:grid-cols-[1fr_1fr_auto] lg:order-3 lg:col-span-2"
+          className="relative z-[2] mt-7 grid gap-2 rounded-2xl border border-[#e6d7c6] p-2 md:grid-cols-[1fr_1fr_.75fr] md:gap-3 md:p-3"
         >
-          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#f7f8f4] px-4 py-3 focus-within:ring-2 focus-within:ring-[#9d865b]">
-            <Search
-              className="h-5 w-5 shrink-0 text-[#879280]"
-              aria-hidden="true"
-            />
+          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#f8efef] px-4 py-2 focus-within:ring-2 focus-within:ring-[#9d865b]">
             <div className="min-w-0 flex-1">
               <label
                 htmlFor="simple-service"
-                className="block text-xs font-semibold text-[#5e6d5a]"
+                className="block text-[13px] font-semibold text-[#402b25]"
               >
                 Vendor name, keyword or category
               </label>
               <ServicePicker
+                services={services}
                 value={service}
                 text={searchText}
                 onChange={(category) => {
@@ -219,15 +249,11 @@ function SimpleHero() {
               />
             </div>
           </div>
-          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#f7f8f4] px-4 py-3 focus-within:ring-2 focus-within:ring-[#9d865b]">
-            <MapPin
-              className="h-5 w-5 shrink-0 text-[#879280]"
-              aria-hidden="true"
-            />
+          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[#f8efef] px-4 py-2 focus-within:ring-2 focus-within:ring-[#9d865b]">
             <div className="min-w-0 flex-1">
               <label
                 htmlFor="simple-location"
-                className="block text-xs font-semibold text-[#5e6d5a]"
+                className="block text-[13px] font-semibold text-[#402b25]"
               >
                 Which town or district?
               </label>
@@ -243,17 +269,24 @@ function SimpleHero() {
           </div>
           <button
             type="submit"
-            className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#355746] px-7 text-base font-semibold text-white transition-colors hover:bg-[#284434] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
+            className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#803d52] px-7 text-base font-semibold text-white transition-colors hover:bg-[#682c40] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#96763b]"
           >
             Find Vendors <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>
+        <Perahera torana={torana} />
+        {media.heroImage && (
+          <img src={media.heroImage} alt="A beautifully arranged wedding celebration"
+            loading="lazy" className="mt-10 h-44 w-full rounded-2xl object-cover sm:h-64"
+            onError={(event) => fallbackImage(event, heroFallback)} />
+        )}
       </div>
     </section>
   );
 }
 
 function SimpleVendors({ initial }: { initial?: Vendor[] }) {
+  const [vendorRef, vendorsRevealed] = useScrollReveal();
   const [vendors, setVendors] = useState<Vendor[]>(initial ?? []);
   const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState(false);
@@ -291,10 +324,11 @@ function SimpleVendors({ initial }: { initial?: Vendor[] }) {
   }, [retry, initial]);
   return (
     <section
+      ref={vendorRef}
       aria-labelledby="simple-vendors-title"
-      className="bg-[#faf8f5] px-5 py-10 sm:px-8 sm:py-14"
+      className={`${styles.vendors} bg-[#faf8f5] px-5 py-10 sm:px-8 sm:py-14`}
     >
-      <div className="mx-auto max-w-6xl">
+      <div className={`mx-auto max-w-6xl ${vendorsRevealed ? styles.reveal : ""}`} data-scroll-reveal={vendorsRevealed ? "played" : "idle"}>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2
@@ -365,17 +399,19 @@ function SimpleVendors({ initial }: { initial?: Vendor[] }) {
   );
 }
 
-export function SimpleHomepage({ initialVendors }: { initialVendors?: Vendor[] }) {
+export function SimpleHomepage({ initialVendors, torana = false }: { initialVendors?: Vendor[]; torana?: boolean }) {
   const { media } = useSiteMedia();
+  const [servicesRef, servicesRevealed] = useScrollReveal();
   return (
     <>
-      <SimpleHero />
+      <SimpleHero torana={torana} />
       <section
+        ref={servicesRef}
         id="categories"
         aria-labelledby="simple-services-title"
-        className="scroll-mt-24 bg-white px-5 py-10 sm:px-8 sm:py-14"
+        className={`${styles.services} scroll-mt-24 bg-white px-5 py-10 sm:px-8 sm:py-14`}
       >
-        <div className="mx-auto max-w-6xl">
+        <div className={`mx-auto max-w-6xl ${servicesRevealed ? styles.reveal : ""}`} data-scroll-reveal={servicesRevealed ? "played" : "idle"}>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h2
               id="simple-services-title"
@@ -391,7 +427,7 @@ export function SimpleHomepage({ initialVendors }: { initialVendors?: Vendor[] }
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className={`${styles.choices} grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6`}>
             {popular.map(({ name, slug, icon: Icon, color }) => (
               <Link
                 key={slug}
@@ -426,7 +462,7 @@ export function SimpleHomepage({ initialVendors }: { initialVendors?: Vendor[] }
       <SimpleVendors initial={initialVendors} />
       <section
         aria-labelledby="simple-vendor-invitation"
-        className="bg-white px-5 py-8 sm:px-8 sm:py-10"
+        className={`${styles.invite} bg-white px-5 py-8 sm:px-8 sm:py-10`}
       >
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 rounded-2xl bg-[#eaf0e7] px-6 py-7 sm:flex-row sm:items-center sm:px-8">
           <div>

@@ -1,0 +1,153 @@
+.page {
+  --wine: #803d52;
+  --gold: #885a23;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100svh;
+  color: #38251f;
+  background: white;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 4vh, 54px);
+  padding: 28px 0;
+  background: radial-gradient(ellipse at 50% 55%, white 25%, #fffaf0 65%, #f7e7cb);
+  border-right: 1px solid #ebd8ba;
+}
+.scene::before, .scene::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 72%;
+  aspect-ratio: 1;
+  background: url("/images/brand/lotus-lace.svg") center/contain no-repeat;
+  opacity: .22;
+}
+.scene::before { top: -10%; left: -38%; }
+.scene::after { bottom: -12%; right: -33%; }
+.logo { width: clamp(185px, 17vw, 244px); }
+.arch {
+  position: relative;
+  width: min(84%, 59svh, 560px);
+  text-align: center;
+}
+.arch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #dfbc7e;
+  border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+  outline: 1px solid #ecd6b1;
+  outline-offset: 6px;
+  mask-image: linear-gradient(black 45%, transparent 95%);
+}
+.hello {
+  padding-top: 2rem;
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 600;
+  color: var(--wine);
+}
+.couple {
+  display: block;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  margin: 14px auto 0;
+  width: 75%;
+  mix-blend-mode: multiply;
+  filter: brightness(1.07);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hello { animation: welcome 1s ease-out both; }
+}
+@keyframes welcome {
+  from { opacity: 0; transform: translateY(7px); }
+}
+.panel { display: grid; place-items: center; padding: 40px 7%; }
+.content { width: min(100%, 410px); text-align: center; }
+.content header { margin-bottom: 26px; }
+.content header span {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-size: 11px;
+  font-weight: 700;
+}
+.content h1 {
+  margin: 8px 0;
+  font: 700 clamp(36px, 4vw, 48px)/1.12 var(--font-cormorant-garamond, Georgia), serif;
+}
+.content header p, .signup { font-size: 14px; color: #705e56; }
+.content form { text-align: left; }
+.content label { color: #4c362f; }
+.content a { color: var(--wine); font-weight: 600; }
+.content a:hover { text-decoration: underline; }
+.content button, .content input:not([type="checkbox"], [type="radio"]) {
+  height: 48px;
+  border: 1px solid #dfcfbd;
+  border-radius: 12px;
+  box-shadow: none;
+  font-size: 16px;
+}
+.content input:not([type="checkbox"], [type="radio"]) { background: #fffdf9; padding-inline: 14px; }
+.content input:focus-visible { outline: 2px solid #ad7938; outline-offset: 2px; }
+.content input[type="checkbox"] { accent-color: var(--wine); }
+.content form button {
+  background: var(--wine);
+  border-color: transparent;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 5px 14px #803d5221;
+}
+.content form button:hover { background: #672c40; }
+.divider { display: flex; align-items: center; gap: 14px; font-size: 13px; color: #746056; margin: 20px 0; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #eee1d1; }
+.signup { margin-top: 24px; }
+.registration fieldset { justify-content: center; }
+.registration fieldset button {
+  font-size: 14px;
+  padding-inline: 10px;
+  height: 44px;
+  color: #634933;
+}
+.registration fieldset button[aria-pressed="true"] {
+  color: var(--wine);
+  border-color: var(--wine);
+  background: #fbf0f3;
+  box-shadow: inset 0 0 0 1px var(--wine);
+}
+.registration h1 { font-size: clamp(30px, 3vw, 39px); text-wrap: balance; }
+.registration:lang(si) h1, .registration:lang(ta) h1 { font: 600 25px/1.55 sans-serif; }
+.registration header, .registration .divider { margin-block: 14px; }
+.registration .signup { margin-top: 16px; }
+.registration form > div { margin-bottom: 12px; }
+.registration label { line-height: 1.45; }
+.registration button { white-space: normal; min-height: 48px; height: auto; }
+@media (min-width: 800px) {
+  .page:has(.registration) .scene { position: sticky; top: 0; height: max(100svh, 610px); }
+  .panel:has(.registration) { padding-block: 24px; }
+}
+@media (max-width: 799px) {
+  .page { display: block; }
+  .scene {
+    display: grid;
+    grid-template-columns: min(47vw, 194px) clamp(82px, 14svh, 124px);
+    gap: 0 6%;
+    padding: 12px 0 0;
+    border: none;
+    border-bottom: 1px solid #ebd8ba;
+  }
+  .logo { width: 100%; align-self: end; }
+  .arch { display: contents; }
+  .arch::before { display: none; }
+  .hello { padding-top: 8px; align-self: start; font-size: 18px; text-align: center; }
+  .couple { grid-area: 1 / 2 / 3 / 3; width: 100%; margin: 0; }
+  .panel { padding: 24px 6%; }
+  .content header { margin-bottom: 18px; }
+  .divider, .signup { margin: 16px 0; }
+}

@@ -1,0 +1,24 @@
+.goldLogo {
+  position: relative;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .goldLogo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: url("/images/brand/nakathata-gold-horizontal.svg") center / contain no-repeat;
+    background: linear-gradient(108deg,
+      transparent 31%, #bc771bb3 41%, #efb645 47%,
+      #fff0ac 49.5%, #ffd773 51%, #ce882a 55%, transparent 63%
+    ) 110% center / 220% 100% no-repeat;
+    animation: goldSweep 4s ease-in-out 0.6s infinite;
+  }
+}
+
+@keyframes goldSweep {
+  0% { background-position-x: 110%; }
+  57%, 100% { background-position-x: -10%; }
+}

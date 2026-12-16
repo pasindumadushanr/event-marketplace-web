@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/home/Navbar";
 import { SimpleHomepage } from "@/components/home/SimpleHomepage";
+import styles from "@/components/home/SimpleHomepage.module.css";
 import { ClassicHomepage } from "@/components/home/ClassicHomepage";
 import { Footer } from "@/components/home/Footer";
 import { pageMetadata, BRAND_DESCRIPTION } from "@/lib/seo";
@@ -62,11 +63,11 @@ export default async function HomePage() {
         <PrelaunchCover theme={theme} siteName={settings.general.siteName} />
       )}
       <Navbar sticky={prelaunchEnabled} solid={!classic} simple={!classic} />
-      <main className="wedding-typography">
-        {classic ? <ClassicHomepage /> : <SimpleHomepage initialVendors={directory.vendors} />}
+      <main className={`wedding-typography ${classic ? "" : styles.goldHome}`} data-background={classic ? undefined : "gold"}>
+        {classic ? <ClassicHomepage /> : <SimpleHomepage torana initialVendors={directory.vendors} />}
         <HomeDirectory directory={directory} />
       </main>
-      <Footer />
+      <Footer gold={!classic} />
     </div>
   );
 }

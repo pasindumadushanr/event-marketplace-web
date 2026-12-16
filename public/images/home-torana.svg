@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 528">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffedaf"/><stop offset=".38" stop-color="#edb459"/>
+      <stop offset=".75" stop-color="#c7772c"/><stop offset="1" stop-color="#ffe09a"/>
+    </linearGradient>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#6d1816"/><stop offset=".65" stop-color="#b53e23"/><stop offset="1" stop-color="#7d2218"/>
+    </linearGradient>
+    <g id="bell" fill="url(#gold)">
+      <path d="M0 0v12"/><circle cy="15" r="3"/>
+      <path d="M-8 29Q-5 25 -5 21Q0 14 5 21Q5 25 8 29Z"/>
+      <circle cy="31" r="2"/>
+    </g>
+    <g id="wing">
+      <path fill="url(#tile)" d="M172 29Q93 99 11 84L35 116H172Z"/>
+      <path fill="none" stroke="#f7c267" stroke-width="2" d="M155 46L137 97M136 59L111 98M112 71L86 99M86 79L63 99M59 86L44 96"/>
+      <path d="M172 24Q97 95 18 81Q98 102 172 36Z"/>
+      <path d="M172 95Q24 105 5 68Q1 95 36 110H172Z"/>
+      <path fill="none" stroke="#fff1bd" stroke-width="2" d="M10 82Q34 106 172 100"/>
+      <path d="M30 116Q46 181 90 193L78 165Q110 140 172 145V116Z"/>
+      <path fill="#982c1e" d="M69 164Q70 130 119 132Q87 138 69 164Z"/>
+      <path fill="none" stroke-width="3" d="M85 124Q40 133 76 180"/>
+      <use href="#bell" x="94" y="157"/>
+      <use href="#bell" x="125" y="144"/>
+    </g>
+    <g id="petal">
+      <path d="M0 0Q-16 -14 0 -30Q16 -14 0 0" fill="#fff1bc"/>
+      <path d="M0 -5Q-6 -13 0 -22Q6 -13 0 -5" fill="#df8552"/>
+    </g>
+  </defs>
+  <g stroke="#8e431c" stroke-width="1.8" stroke-linejoin="round" fill="url(#gold)">
+    <use href="#wing"/><use href="#wing" transform="translate(344) scale(-1 1)"/>
+    <rect x="22" y="108" width="300" height="20" rx="6"/>
+    <path d="M29 114H315M34 122H310" stroke="#ffde95" stroke-width="3"/>
+    <path d="M172 2Q155 25 172 29Q189 25 172 2Z"/><ellipse cx="172" cy="33" rx="10" ry="5"/>
+    <path d="M172 38Q135 71 71 73Q95 88 172 84Q249 88 273 73Q209 71 172 38Z"/>
+    <g transform="translate(172 108)">
+      <circle r="40"/><circle r="35" fill="#93261c" stroke="#fff2c6" stroke-width="2"/>
+      <use href="#petal"/><use href="#petal" transform="rotate(45)"/>
+      <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/>
+      <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/>
+      <use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/>
+      <circle r="8"/>
+    </g>
+    <use href="#bell" x="172" y="148"/>
+  </g>
+</svg>

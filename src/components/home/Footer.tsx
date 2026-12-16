@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import {
   Globe,
@@ -97,7 +98,7 @@ const linkGroups = [
   },
 ];
 
-export function Footer() {
+export function Footer({ gold = false }: { gold?: boolean } = {}) {
   const { general, social } = usePlatformSettings();
   const [cms, setCms] = useState<FooterContent | null>(null);
   useEffect(() => {
@@ -152,8 +153,14 @@ export function Footer() {
   ].filter((link) => link.href && /^https?:\/\//i.test(link.href));
 
   return (
-    <footer className="wedding-footer relative overflow-hidden text-[#655b58] pt-10 sm:pt-14 pb-6">
-      <div
+    <footer data-gold={gold || undefined} className="wedding-footer relative overflow-hidden text-[#655b58] pt-10 sm:pt-14 pb-6">
+      {gold ? (
+        <div className="kalasa-crest">
+          <Link href="/" aria-label={`${general.siteName} home`}>
+            <Image src="/images/brand/nakathata-gold-horizontal.svg" alt={general.siteName} width={288} height={53} />
+          </Link>
+        </div>
+      ) : <div
         className="pointer-events-none absolute inset-0 overflow-hidden"
         aria-hidden="true"
       >
@@ -164,17 +171,17 @@ export function Footer() {
         </div>
         <WeddingSprig className="wedding-footer-sprig wedding-footer-sprig-left" />
         <WeddingSprig className="wedding-footer-sprig wedding-footer-sprig-right" />
-      </div>
+      </div>}
       <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-8 gap-y-9 lg:gap-12 pb-9 sm:pb-12">
           <div className="wedding-footer-brand col-span-2 md:col-span-3 lg:col-span-1">
-            <Link
+            {!gold && <Link
               href="/"
               aria-label={`${general.siteName} home`}
               className="inline-flex mb-5 rounded-xl focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4"
             >
               <BrandLogo className="w-32 sm:w-36" />
-            </Link>
+            </Link>}
             <p className="text-sm leading-7 max-w-sm mb-5">{description}</p>
             <div className="mb-5 space-y-2 text-sm">
               <a

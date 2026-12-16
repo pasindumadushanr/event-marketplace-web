@@ -7,7 +7,8 @@ import { MarketplaceVendorCard } from "@/components/discovery/VendorCard";
 import { Navbar } from "@/components/home/Navbar";
 import { Footer } from "@/components/home/Footer";
 import { Button } from "@/components/ui/button";
-import { SearchX, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { SearchX, SlidersHorizontal, LocateFixed, MapPin, Search, RefreshCw } from "lucide-react";
+import styles from "./search.module.css";
 import {
   Select,
   SelectContent,
@@ -144,29 +145,80 @@ function SearchContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
-      <div className="bg-slate-900">
-        <Navbar />
-      </div>
-      <div className="h-20 bg-slate-900" />
+    <div className={styles.page}>
+      <Navbar solid simple />
+      <main className={styles.directory}>
+        <header className={styles.hero}>
+          <div>
+            <p>Weddings &amp; events in Sri Lanka</p>
+            <h1>{query ? `Results for "${query}"` : <>Find <em>wedding vendors</em></>}</h1>
+            <span>Explore services, compare profiles and contact vendors directly.</span>
+          </div>
+        </header>
+        <form onSubmit={handleSearchSubmit} className={styles.filters} aria-label="Vendor filters">
+          <div className={styles.filterBar}>
+            <h2><SlidersHorizontal /> Filters</h2>
+            <button type="button" onClick={clearFilters}>Reset filters</button>
+          </div>
+          <div className={styles.fields}>
+              <CategorySelector
+                forDiscovery
+                value={categoryId}
+                slug={categorySlug}
+                onChange={(id) => {
+                  setCategoryId(id);
+                  setCategorySlug("");
+                }}
+              />
+              <div className={styles.field}>
+                <label htmlFor="keyword" className="text-sm font-medium text-slate-700">
+                  <Search /> Keyword
+                </label>
+                <Input
+                  placeholder="Wedding, DJ, Floral..."
+                  id="keyword" aria-label="Keyword"
+                  maxLength={120}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
-        {/* Left Filter Sidebar */}
-        <aside className="w-full lg:w-72 shrink-0 space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-28">
-            <div className="flex items-center gap-2 font-bold text-slate-900 mb-6 pb-4 border-b border-slate-100">
-              <SlidersHorizontal className="h-5 w-5" /> Filters
-            </div>
+              <div className={styles.field}>
+                <label htmlFor="city" className="text-sm font-medium text-slate-700">
+                  <MapPin /> City / Location
+                </label>
+                <Input
+                  placeholder="e.g. Colombo"
+                  id="city" aria-label="Town or city"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  disabled={!!nearby}
+                />
+                {nearby && (
+                  <p className="text-xs text-slate-500">
+                    Turn off nearby search to choose a city instead.
+                  </p>
+                )}
+              </div>
 
-            <form onSubmit={handleSearchSubmit} className="space-y-6">
-              <div className="space-y-3">
+              <div className={styles.apply}>
+                <Button
+                  type="submit"
+                  className={styles.action}
+                >
+                  <Search aria-hidden="true" /> Apply Filters
+                </Button>
+              </div>
+          </div>
+              <div className={styles.nearby}>
                 <Button
                   type="button"
                   onClick={findNearby}
                   disabled={locating || isLoading}
                   variant="outline"
-                  className="w-full"
+                  className={styles.locate}
                 >
+                  <LocateFixed aria-hidden="true" />
                   {locating
                     ? "Finding your location…"
                     : "Use my location · 50 km"}
@@ -203,75 +255,15 @@ function SearchContent() {
                   </div>
                 )}
               </div>
-              <CategorySelector
-                value={categoryId}
-                slug={categorySlug}
-                onChange={(id) => {
-                  setCategoryId(id);
-                  setCategorySlug("");
-                }}
-              />
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  Keyword
-                </label>
-                <Input
-                  placeholder="Wedding, DJ, Floral..."
-                  aria-label="Keyword"
-                  maxLength={120}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  City / Location
-                </label>
-                <Input
-                  placeholder="e.g. Colombo"
-                  aria-label="Town or city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  disabled={!!nearby}
-                />
-                {nearby && (
-                  <p className="text-xs text-slate-500">
-                    Turn off nearby search to choose a city instead.
-                  </p>
-                )}
-              </div>
-
-              <div className="pt-4">
-                <Button
-                  type="submit"
-                  className="w-full bg-slate-900 hover:bg-primary text-white"
-                >
-                  Apply Filters
-                </Button>
-              </div>
-            </form>
-          </div>
-        </aside>
-
-        {/* Search Results Area */}
-        <div className="flex-1">
-          {/* Top Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-slate-900">
-                {query ? `Results for "${query}"` : "Explore Marketplace"}
-              </h1>
-              <p className="text-slate-500 mt-1">
-                {isLoading
-                  ? "Searching..."
-                  : `Found ${meta?.total || 0} vendors`}
-              </p>
-            </div>
+        </form>
+        <section aria-label="Vendor results">
+          <div className={styles.toolbar}>
+            <h2 aria-live="polite">
+              {isLoading ? "Searching..." : searchError ? "Vendor directory" :
+                <>{meta?.total ?? businesses.length} <em>{meta?.total === 1 ? "vendor" : "vendors"}</em> found</>}
+            </h2>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-500 font-medium whitespace-nowrap">
-                Sort by:
-              </span>
+              <span className="hidden sm:inline text-sm">Sort by:</span>
               <Select
                 value={sortBy}
                 onValueChange={(val) => {
@@ -281,7 +273,7 @@ function SearchContent() {
                   }
                 }}
               >
-                <SelectTrigger className="w-[180px] bg-white">
+                <SelectTrigger aria-label="Sort vendors" className="w-[180px] bg-white">
                   <SelectValue placeholder="Sort order">
                     {
                       {
@@ -309,7 +301,8 @@ function SearchContent() {
 
           {/* Results Grid */}
           {searchError ? (
-            <div role="alert" className="rounded-2xl border bg-white p-8">
+            <div role="alert" className={styles.message}>
+              <RefreshCw aria-hidden="true" />
               <p>{searchError}</p>
               <Button
                 onClick={() =>
@@ -327,7 +320,7 @@ function SearchContent() {
               </Button>
             </div>
           ) : isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={styles.cards}>
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
@@ -336,14 +329,12 @@ function SearchContent() {
               ))}
             </div>
           ) : businesses.length === 0 ? (
-            <div className="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-16 text-center flex flex-col items-center">
-              <div className="h-20 w-20 bg-slate-50 rounded-full flex items-center justify-center mb-4">
-                <SearchX className="h-10 w-10 text-slate-400" />
-              </div>
+            <div className={styles.message}>
+              <SearchX aria-hidden="true" />
               <h3 className="text-2xl font-bold text-slate-900 mb-2">
                 No vendors found
               </h3>
-              <p className="text-slate-500 max-w-md mb-8">
+              <p className="max-w-md">
                 {nearby
                   ? "No matching vendors with saved coordinates were found within 50 km. Try normal city search; some vendors have not added their coordinates yet."
                   : "We couldn't find any vendors matching your current filters. Try adjusting your search terms or location."}
@@ -353,7 +344,7 @@ function SearchContent() {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={styles.cards}>
               {businesses.map((business) => (
                 <MarketplaceVendorCard key={business.id} business={business} />
               ))}
@@ -401,9 +392,9 @@ function SearchContent() {
               </Button>
             </nav>
           )}
-        </div>
+        </section>
       </main>
-      <Footer />
+      <Footer gold />
     </div>
   );
 }
