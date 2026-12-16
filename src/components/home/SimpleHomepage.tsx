@@ -21,8 +21,6 @@ import { MarketplaceVendorCard, type VendorCardProps } from "@/components/discov
 import { Perahera } from "./Perahera";
 import styles from "./SimpleHomepage.module.css";
 
-const heroFallback =
-  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop";
 const popular = [
   {
     name: "Venues & halls",
@@ -177,7 +175,6 @@ function ServicePicker({
 
 function SimpleHero({ torana }: { torana: boolean }) {
   const router = useRouter();
-  const { media } = useSiteMedia();
   const [service, setService] = useState<Service | null>(null);
   const [services, setServices] = useState<Service[]>(fallbackServices);
   const [searchText, setSearchText] = useState("");
@@ -275,11 +272,6 @@ function SimpleHero({ torana }: { torana: boolean }) {
           </button>
         </form>
         <Perahera torana={torana} />
-        {media.heroImage && (
-          <img src={media.heroImage} alt="A beautifully arranged wedding celebration"
-            loading="lazy" className="mt-10 h-44 w-full rounded-2xl object-cover sm:h-64"
-            onError={(event) => fallbackImage(event, heroFallback)} />
-        )}
       </div>
     </section>
   );

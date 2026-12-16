@@ -93,6 +93,11 @@
 .cards article > a { background: white; border-color: var(--line); box-shadow: 0 6px 20px #572a1310; }
 .cards article > a:hover { border-color: #c59657; box-shadow: 0 10px 28px #572a131c; }
 .cards h3 { font: 700 24px/1.16 var(--serif); color: #40291e; }
+@media (min-width: 1024px) {
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .cards article > a > div:last-child { gap: 8px; padding-inline: 8px; }
+  .cards h3 { font-size: 21px; }
+}
 .cards article a > div:last-child > span:last-child {
   color: var(--wine);
   background: #faf0f2;

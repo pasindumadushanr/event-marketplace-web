@@ -1,8 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { WelcomeVideo } from "@/components/brand/WelcomeVideo";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -200,13 +200,7 @@ export function PrelaunchCover({
               </filter>
             </svg>
           )}
-          <img
-            src="/images/launch-pink-couple.webp"
-            alt=""
-            width={1024}
-            height={1536}
-            className={styles.portrait}
-          />
+          <WelcomeVideo className={styles.portrait} />
           <div className={styles.details}>
             <p className="font-bold text-[#795328]">Launching January 1, 2027</p>
             <h1>

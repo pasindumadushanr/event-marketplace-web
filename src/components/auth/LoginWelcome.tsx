@@ -1,35 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { WelcomeVideo } from "@/components/brand/WelcomeVideo";
 import { GoogleAuthButton } from "./google-auth-button";
 import { LanguageSwitch, useLanguage } from "@/lib/language";
 import styles from "./LoginWelcome.module.css";
-
-function WelcomeVideo() {
-  const player = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const video = player.current;
-    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Keep the still portrait if autoplay is blocked.
-    void video.play().catch(() => {});
-  }, []);
-
-  return (
-    <video
-      ref={player}
-      className={styles.couple}
-      src="/images/ayubowan-540.mp4"
-      poster="/images/ayubowan-poster.webp"
-      width={540}
-      height={810}
-      preload="none"
-      muted
-      playsInline
-      disablePictureInPicture
-      aria-hidden="true"
-    />
-  );
-}
 
 type WelcomeProps = {
   vendor?: boolean;
@@ -46,7 +21,7 @@ function WelcomeFrame({ language, children }: { language?: string; children: Rea
         </Link>
         <div className={styles.arch}>
           <p lang="si" className={styles.hello}>ආයුබෝවන්!</p>
-          <WelcomeVideo />
+          <WelcomeVideo className={styles.couple} />
         </div>
       </div>
       <section className={styles.panel}>

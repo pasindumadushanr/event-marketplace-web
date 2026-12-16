@@ -8,13 +8,14 @@ describe("Homepage launch countdown", () => {
     if (theme !== "home") {
       cy.get("#home-welcome img").should("have.attr", "src", "/images/welcome-" + theme + "-perahera.webp");
       cy.get(cover).should("have.attr", "data-theme", theme);
-      cy.get(cover + " img").should("have.attr", "src", "/images/launch-pink-couple.webp");
     }
+    cy.get(cover + " video").should("have.attr", "src", "/images/ayubowan-540.mp4");
+    cy.get(cover + " video").should("have.prop", "currentTime").and("be.gt", 0);
     for (const [width, height] of [[360, 640], [393, 852], [768, 1024], [1440, 800]]) {
       cy.viewport(width, height);
-      cy.get(cover + " img").should("have.prop", "naturalWidth").and("be.gt", 0);
+      cy.get(cover + " video").should("have.prop", "videoWidth").and("be.gt", 0);
       cy.get(cover).should(($cover) => {
-        const couple = $cover.find("img")[0].getBoundingClientRect();
+        const couple = $cover.find("video")[0].getBoundingClientRect();
         expect(couple.left).to.be.at.least(0);
         expect(couple.right).to.be.at.most(width);
         expect(couple.top).to.be.at.least(0);

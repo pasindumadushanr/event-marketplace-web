@@ -258,7 +258,7 @@ describe("Simple customer-first homepage", () => {
     cy.contains('button[type="submit"]', "Find Vendors").click();
     cy.location("search").should("eq", "?categorySlug=photography-media");
   });
-  it("keeps uploaded hero images and category navigation working", () => {
+  it("omits the uploaded hero banner but keeps category images and navigation", () => {
     cy.intercept("GET", "**/admin/cms/public/settings/SITE_MEDIA", {
       body: {
         heroImage: "/images/brand/nakathata-logo.jpg",
@@ -268,11 +268,8 @@ describe("Simple customer-first homepage", () => {
       },
     });
     cy.visit("/");
-    cy.get('img[alt="A beautifully arranged wedding celebration"]').should(
-      "have.attr",
-      "src",
-      "/images/brand/nakathata-logo.jpg",
-    );
+    cy.get('section[aria-labelledby="simple-hero-title"] canvas').should("exist");
+    cy.get('img[alt="A beautifully arranged wedding celebration"]').should("not.exist");
     cy.get('#categories a[href*="hair-beauty-grooming"] img').should(
       "have.attr",
       "src",
