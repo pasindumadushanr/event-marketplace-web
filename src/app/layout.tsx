@@ -107,6 +107,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 import { AuthProvider } from "@/lib/auth-context";
+import { SignInGreetingProvider } from "@/components/auth/SignInGreeting";
 import { LanguageProvider } from "@/lib/language";
 import { ShortlistProvider } from "@/lib/shortlist-context";
 import { Toaster } from "@/components/ui/sonner";
@@ -133,7 +134,9 @@ export default async function RootLayout({
             />
             <LanguageProvider>
               <SiteMediaProvider>
-                <ShortlistProvider>{children}</ShortlistProvider>
+                <SignInGreetingProvider>
+                  <ShortlistProvider>{children}</ShortlistProvider>
+                </SignInGreetingProvider>
               </SiteMediaProvider>
             </LanguageProvider>
             <Toaster />

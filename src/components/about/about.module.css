@@ -1,0 +1,94 @@
+.page {
+  --wine: #803d52;
+  --gold: #89581e;
+  --line: #ead6bb;
+  color: #382318;
+  background: #fffdfa;
+  line-height: 1.7;
+}
+.page :is(h1,h2,h3) { font: 700 clamp(34px,3.3vw,48px)/1.08 var(--font-cormorant-garamond, Georgia),serif; text-wrap: balance; }
+.page h3 { font-size: 25px; }
+.page em { color: var(--gold); }
+.page p { color: #614b40; }
+.page .label { display: flex; align-items: center; gap: 9px; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: .14em; font-size: 12px; margin-bottom: 12px; }
+.wrap,.story,.pair,.steps,.values,.cta { width: min(1120px, 100% - 64px); margin-inline: auto; }
+.hero { display: grid; align-items: center; min-height: 27.73vw; position: relative; isolation: isolate; background: #fff3dc; }
+.hero picture { position: absolute; inset: 0; z-index: -1; }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 61% center; }
+.hero .wrap { padding-block: clamp(40px,4.5vw,78px); }
+.hero h1 { font-size: clamp(43px,4.6vw,70px); letter-spacing: -.03em; }
+.hero h1 + p { margin-top: 18px; max-width: min(465px,45%); }
+.actions,.steps nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+.actions a,.steps a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--wine); }
+.actions a { min-height: 48px; padding: 10px 20px; border-radius: 12px; border: 1px solid #cfaa80; background: #fffdfa; transition: background .2s; }
+.actions a:first-child { background: var(--wine); color: white; border-color: var(--wine); }
+.actions a:hover { background: #60263c; color: white; }
+.story,.trust .wrap { display: grid; grid-template-columns: 2fr 3fr; gap: 7%; align-items: center; padding-block: clamp(44px,5vw,80px); }
+.story h2 { max-width: 360px; }
+.story > p { border-left: 1px solid #dfbd86; padding-left: 8%; }
+.page :global(.home-section-decoration) { opacity: .35; }
+.page :global(.home-section-flourish) { color: #c98d33; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.pair > div { border: 1px solid var(--line); border-radius: 20px; padding: 30px 32px; background: #ffF6e4 url("/images/brand/lotus-lace.svg") right -78px top -78px / 175px no-repeat; }
+.pair > div + div { background-color: #fcf1ef; }
+.pair svg,.values svg { color: var(--wine); }
+.pair h2 { font-size: 30px; margin: 15px 0 8px; }
+.steps,.values { padding-block: clamp(45px,5vw,80px); text-align: center; }
+.steps .label,.steps nav,.cta .actions { justify-content: center; }
+.steps ol,.values ul { display: grid; grid-template-columns: repeat(4,1fr); gap: 28px; margin-top: 36px; }
+.steps li,.values li { position: relative; }
+.steps li:not(:last-child)::after { content:""; position: absolute; width: calc(100% - 48px); top: 29px; left: calc(50% + 38px); border-top: 1px dashed #d6b585; }
+.steps li svg { color: var(--gold); background: #fff6e6; border: 1px solid var(--line); border-radius: 50%; width: 58px; height: 58px; padding: 15px; }
+.page li svg { margin: auto; }
+.page li h3 { margin: 14px 0 8px; }
+.page li p { font-size: 14px; }
+.steps nav { gap: 12px 36px; }
+.steps a:hover,.trust a { text-decoration: underline; text-underline-offset: 4px; }
+.trust { background: #fff6e6; }
+.trust a { display: inline-block; margin-top: 18px; font-size: 14px; color: var(--wine); }
+.trust details { border-bottom: 1px solid #e7cda8; }
+.trust summary { display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; padding: 16px 0; }
+.trust summary::-webkit-details-marker { display: none; }
+.trust summary svg { flex: none; color: var(--wine); }
+.trust summary svg:last-child { margin-left: auto; }
+.trust details[open] summary svg:last-child { transform: rotate(45deg); }
+.trust details p { padding: 0 18px 16px 31px; font-size: 15px; }
+.page :global(.public-page-band) { background: #63293d; padding: 40px 0; border: none; }
+.page :global(.public-page-band) :is(div,p) { color: #ffeed7; }
+.page :global(.public-page-band) div > div > div > div:first-child { font: bold 42px/1 var(--font-cormorant-garamond, Georgia),serif; }
+.page :global(.public-page-band) div > div > div > div:last-child { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.cta { text-align: center; border-radius: 22px; border: 1px solid var(--line); padding: 48px 20px; margin-bottom: 56px; background: url("/images/brand/lotus-lace.svg") left -130px center / 260px no-repeat, url("/images/brand/lotus-lace.svg") right -130px center / 260px no-repeat, #fff6e6; }
+.cta p { max-width: 520px; margin: 16px auto 0; }
+@media(max-width: 980px) {
+  .hero img { object-position: 79% center; }
+  .hero picture { mask-image: linear-gradient(90deg, transparent 36%, black 55%); }
+  .hero h1 { max-width: 48%; }
+  .hero h1 + p { max-width: 46%; font-size: 15px; }
+  .actions a { padding-inline: 12px; font-size: 13px; }
+  .steps ol,.values ul { grid-template-columns: 1fr 1fr; }
+  .steps li::after { display: none; }
+  .cta { background-image: none; }
+}
+@media(max-width: 740px) {
+  .wrap,.story,.pair,.steps,.values,.cta { width: calc(100% - 36px); }
+  .hero { text-align: center; }
+  .hero picture { position: relative; mask-image: linear-gradient(black 80%,transparent); }
+  .hero img { height: auto; aspect-ratio: 960/724; }
+  .hero .wrap { padding: 4px 0 32px; }
+  .hero .label,.actions { justify-content: center; }
+  .hero .label { font-size: 10px; }
+  .hero h1 { font-size: clamp(31px,8.8vw,44px); max-width: none; }
+  .hero h1 + p { max-width: 450px; margin: 12px auto 0; font-size: 14px; }
+  .actions { margin-top: 18px; gap: 8px; }
+  .actions a { padding-inline: 10px; font-size: 12px; gap: 4px; min-height: 44px; }
+  .story,.pair,.trust .wrap { grid-template-columns: 1fr; gap: 18px; }
+  .story > p { border: none; padding: 0; }
+  .story h2 { max-width: none; }
+  .pair > div,.cta { padding: 24px 18px; }
+  .page h3 { font-size: 22px; }
+  .steps ol,.values ul { gap: 24px 16px; }
+  .page li p { font-size: 13px; }
+}
+@media(max-width: 380px) {
+  .steps ol,.values ul { grid-template-columns: 1fr; }
+}

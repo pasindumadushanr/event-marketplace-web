@@ -259,7 +259,7 @@ function SimpleHero({ torana }: { torana: boolean }) {
                 value={location}
                 maxLength={120}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Walasmulla"
+                placeholder="e.g. Colombo"
                 className="mt-1 h-8 w-full min-w-0 bg-transparent text-base text-[#29382d] outline-none placeholder:text-[#828980]"
               />
             </div>

@@ -1,0 +1,38 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.card {
+  width: min(420px, 92vw);
+  padding: 34px 16px;
+  text-align: center;
+  border-radius: 24px;
+  border: 1px solid #cda569;
+  outline: 1px solid #efdbb8;
+  outline-offset: -7px;
+  background:
+    url("/images/brand/lotus-lace.svg") left -78px center / 156px no-repeat,
+    url("/images/brand/lotus-lace.svg") right -78px center / 156px no-repeat,
+    radial-gradient(ellipse, white 35%, #fff3de);
+  box-shadow: 0 14px 55px #40231238, 0 0 0 100vmax #311e171f;
+  animation: greeting 2.6s ease both;
+}
+.card span { font-size: 18px; color: #813c52; font-weight: 600; }
+.card p {
+  font: italic 600 30px/1.2 var(--font-cormorant-garamond, Georgia), serif;
+  color: #452d21;
+  margin: 10px 0 6px;
+}
+.card img { width: 65%; margin: auto; }
+@keyframes greeting {
+  0% { opacity: 0; transform: translateY(16px) scale(.95); }
+  16%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}

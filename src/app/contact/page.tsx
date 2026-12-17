@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Letter } from "./Letter";
+import s from "./contact.module.css";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,10 +34,8 @@ import { BUSINESS_CONTACT } from "@/lib/platform-settings";
 const socialLinks = [
   {
     name: "Facebook",
-    href: "https://web.facebook.com/profile.php?id=61595001868271",
     caption: "Join our community",
     color: "bg-[#1877F2]",
-    hover: "hover:border-blue-200 hover:bg-blue-50/50",
     icon: (
       <path
         d="M14 21v-8h2.7l.4-3H14V8c0-.9.3-1.5 1.6-1.5H17V3.8c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1V10H8v3h2.6v8H14Z"
@@ -45,10 +45,8 @@ const socialLinks = [
   },
   {
     name: "Instagram",
-    href: "https://www.instagram.com/nakathata.lk/",
     caption: "@nakathata.lk",
     color: "bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600",
-    hover: "hover:border-pink-200 hover:bg-pink-50/50",
     icon: (
       <>
         <rect
@@ -75,10 +73,8 @@ const socialLinks = [
   },
   {
     name: "TikTok",
-    href: "https://www.tiktok.com/@nakathata.lk",
     caption: "@nakathata.lk",
     color: "bg-slate-950",
-    hover: "hover:border-slate-300 hover:bg-slate-50",
     icon: (
       <path
         d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.23-2.56V9.69a5.72 5.72 0 1 0 5.32 5.71V9.11a7.35 7.35 0 0 0 4.3 1.38V7.4a4.3 4.3 0 0 1-3.24-1.58Z"
@@ -88,10 +84,8 @@ const socialLinks = [
   },
   {
     name: "YouTube",
-    href: "https://www.youtube.com/channel/UCYSC4gU8KyQuhFn7p3RUjMw",
     caption: "Watch our latest",
     color: "bg-[#FF0000]",
-    hover: "hover:border-red-200 hover:bg-red-50/50",
     icon: (
       <>
         <rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor" />
@@ -149,183 +143,62 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="wedding-typography min-h-screen flex flex-col bg-[#faf8f4] font-sans text-slate-900">
-      <div className="bg-slate-900">
-        <Navbar />
-      </div>
-      <div className="h-20 bg-slate-900" />
-
-      {/* Contact Hero */}
-      <header className="relative overflow-hidden bg-slate-900 pb-24 pt-14 sm:pb-32 sm:pt-20">
-        {/* Background Image & Overlays */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.16),transparent_60%)]" />
-          <div className="absolute -right-24 -top-48 h-[600px] w-[600px] rounded-full border border-white/10" />
-          <div className="absolute -right-8 -top-32 h-[470px] w-[470px] rounded-full border border-white/10" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#e5c76b]">
-            <span className="h-px w-8 bg-[#e5c76b]" /> Contact us
-          </p>
-          <div className="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white tracking-tight leading-[1.12]">
-              Great celebrations.
-              <br />
-              <span className="font-serif italic font-normal text-[#e5c76b]">
-                Start with a hello.
-              </span>
-            </h1>
-            <div className="max-w-md">
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-                Planning something special? Looking to grow your business?
-                Whatever brings you here, we would love to hear from you.
-              </p>
-              <a
-                href="#contact-form"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-white underline decoration-white/30 underline-offset-8 hover:text-[#e5c76b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e5c76b]"
-              >
-                Let’s talk{" "}
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="relative z-10 -mt-12 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.3fr] gap-0 overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_20px_70px_-30px_rgba(15,23,42,0.25)]">
-          {/* Contact Information */}
-          <div className="space-y-8 bg-[#f2efe8] p-6 sm:p-10 lg:p-12">
+    <div className={s.page}>
+      <Navbar solid simple />
+      <main className="wedding-typography">
+        <header className={s.hero}>
+          <div className={s.wrap}>
+            <Letter />
             <div>
-              <span className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#8c6c19] shadow-sm">
-                <MessageCircle className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-900 mb-3">
-                A conversation away.
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                From finding the right vendor to getting your business listed,
-                let us help with your next step.
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center shrink-0">
-                  <MapPin className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900">
-                    Service area / address
-                  </h4>
-                  <p className="text-slate-500 mt-1 whitespace-pre-line">
-                    {general.contactAddress || "Sri Lanka"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center shrink-0">
-                  <Phone className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900">Phone</h4>
-                  {general.supportPhone ? (
-                    <a
-                      href={`tel:${general.supportPhone.replace(/[^+\d]/g, "")}`}
-                      className="inline-block text-slate-600 mt-1 hover:underline"
-                    >
-                      {general.supportPhone}
-                    </a>
-                  ) : (
-                    <Link
-                      href="#contact-form"
-                      className="inline-block text-slate-600 mt-1 hover:underline"
-                    >
-                      Use our contact form
-                    </Link>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center shrink-0">
-                  <Mail className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900">
-                    General enquiries
-                  </h4>
-                  <a
-                    href={`mailto:${general.contactEmail}`}
-                    className="inline-block break-all text-slate-600 mt-1 hover:underline"
-                  >
-                    {general.contactEmail}
-                  </a>
-                  <p className="mt-3 font-semibold text-slate-900">
-                    Customer support
-                  </p>
-                  <a
-                    href={`mailto:${BUSINESS_CONTACT.supportEmail}`}
-                    className="inline-block break-all text-slate-600 mt-1 hover:underline"
-                  >
-                    {BUSINESS_CONTACT.supportEmail}
-                  </a>
-                </div>
+              <p className={s.kicker}><Sparkles size={16} /> Contact Nakathata.lk</p>
+              <h1>Start with <em>a hello.</em></h1>
+              <p>Planning your wedding, creating an invitation or listing your business? Our team is here to help.</p>
+              <div className={s.actions}>
+                <a href={BUSINESS_CONTACT.whatsapp} target="_blank" rel="noopener noreferrer"
+                  aria-label="Chat with Nakathata on WhatsApp (opens in a new tab)">
+                  <MessageCircle size={18} /> Chat on WhatsApp
+                </a>
+                <a href="#contact-form"><Mail size={17} /> Write to us</a>
               </div>
             </div>
-
-            <a
-              href={BUSINESS_CONTACT.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#245c45] px-6 py-3 font-semibold text-white hover:bg-[#194331] focus-visible:outline-2 focus-visible:outline-offset-4"
-              aria-label="Chat with Nakathata on WhatsApp (opens in a new tab)"
-            >
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
-              Chat on WhatsApp
-            </a>
-
-            <Link
-              href="/faq"
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-300/60 p-5 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-            >
-              <span>
-                <span className="block text-sm font-semibold">
-                  Looking for a quick answer?
-                </span>
-                <span className="mt-1 block text-sm text-slate-500">
-                  Explore our frequently asked questions
-                </span>
-              </span>
-              <ArrowUpRight
-                className="h-5 w-5 shrink-0 text-[#8c6c19]"
-                aria-hidden="true"
-              />
-            </Link>
           </div>
-
-          {/* Contact Form */}
-          <div id="contact-form" className="scroll-mt-28">
-            <div className="p-6 sm:p-10 lg:p-12">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8c6c19]">
-                Your next step starts here
-              </p>
-              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 mb-3">
-                Tell us what’s on your mind.
-              </h2>
-              <p className="mb-8 text-sm leading-relaxed text-slate-500">
-                Share a few details and our team will get back to you by email.
-                Fields marked * are required.
-              </p>
-
+        </header>
+        <div className={s.wrap}>
+          <div className={s.panel}>
+            <aside className={s.direct} aria-label="Contact details">
+              <h2>Reach us directly</h2>
+              <p>Choose the contact that fits your question.</p>
+              <dl>
+                <div>
+                  <dt><Phone />Phone</dt>
+                  <dd>{general.supportPhone ?
+                    <a href={`tel:${general.supportPhone.replace(/[^+\d]/g, "")}`}>{general.supportPhone}</a> :
+                    <Link href="#contact-form">Use our contact form</Link>}</dd>
+                </div>
+                <div>
+                  <dt><Mail />General enquiries</dt>
+                  <dd><a href={`mailto:${general.contactEmail}`}>{general.contactEmail}</a></dd>
+                </div>
+                <div>
+                  <dt><MessageCircle />Customer support</dt>
+                  <dd><a href={`mailto:${BUSINESS_CONTACT.supportEmail}`}>{BUSINESS_CONTACT.supportEmail}</a></dd>
+                </div>
+                <div>
+                  <dt><MapPin />Service area</dt>
+                  <dd>{general.contactAddress || "Sri Lanka"}</dd>
+                </div>
+              </dl>
+              <Link href="/faq" className={s.faq}>Frequently asked questions <ArrowUpRight size={17} /></Link>
+            </aside>
+            <section id="contact-form" className={s.form}>
+              <h2>Send us <em>a message</em></h2>
+              <p>We’ll reply by email. Fields marked * are required.</p>
               <form
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
-                className="space-y-6 [&_input]:h-12 [&_input]:rounded-xl [&_input]:border-slate-200 [&_input]:bg-slate-50/70 [&_input]:px-4 [&_input]:shadow-none [&_label]:text-slate-700"
+                className="space-y-4"
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="name">
                       Full Name <span className="text-red-500">*</span>
@@ -368,7 +241,7 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number (Optional)</Label>
                     <Input
@@ -408,7 +281,7 @@ export default function ContactPage() {
                   <Textarea
                     id="message"
                     placeholder="Tell us about your plans, your business, or how we can help…"
-                    className="min-h-[140px] resize-y rounded-xl border-slate-200 bg-slate-50/70 p-4 shadow-none"
+                    className="min-h-28 resize-y"
                     aria-invalid={!!errors.message}
                     aria-describedby={
                       errors.message ? "message-error" : undefined
@@ -425,7 +298,7 @@ export default function ContactPage() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-13 w-full px-8 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-3"
+                  className={s.send}
                 >
                   {isSubmitting ? "Sending..." : "Send Message"}
                   {isSubmitting ? (
@@ -450,75 +323,29 @@ export default function ContactPage() {
                   </p>
                 )}
               </form>
-            </div>
+            </section>
           </div>
+          {visibleSocialLinks.length > 0 && (
+            <section className={s.social} aria-labelledby="social-media-heading">
+              <p className={s.kicker}>Follow Nakathata.lk</p>
+              <h2 id="social-media-heading">Wedding ideas <em>&amp; stories</em></h2>
+              <ul>
+                {visibleSocialLinks.map(({ name, href, caption, icon, color }) => (
+                  <li key={name}>
+                    <a href={href} target="_blank" rel="noopener noreferrer"
+                      aria-label={`Nakathata.lk on ${name} (opens in a new tab)`}>
+                      <span className={color}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">{icon}</svg></span>
+                      <span>{name}<small>{caption}</small></span>
+                      <ExternalLink size={15} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
-        <section
-          aria-labelledby="social-media-heading"
-          className="mt-16 sm:mt-20"
-        >
-          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8c6c19]">
-                <Sparkles className="h-4 w-4" aria-hidden="true" /> A little
-                inspiration, every day
-              </p>
-              <h2
-                id="social-media-heading"
-                className="text-3xl font-semibold tracking-tight"
-              >
-                Stay close to the celebration.
-              </h2>
-            </div>
-            <p className="max-w-xs text-sm leading-relaxed text-slate-500">
-              Follow Nakathata.lk for fresh ideas, event stories, and a look
-              behind the scenes.
-            </p>
-          </div>
-          <ul className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-4">
-            {visibleSocialLinks.map(
-              ({ name, href, caption, color, hover, icon }) => (
-                <li key={name}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Nakathata.lk on ${name} (opens in a new tab)`}
-                    className={`group relative flex h-full flex-col items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors ${hover} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary`}
-                  >
-                    <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${color}`}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-6 w-6"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        {icon}
-                      </svg>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">
-                        {name}
-                      </span>
-                      <span className="mt-1 block text-xs text-slate-500">
-                        {caption}
-                      </span>
-                    </span>
-                    <ExternalLink
-                      className="absolute right-5 top-5 h-3.5 w-3.5 text-slate-400 group-hover:text-slate-700"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </li>
-              ),
-            )}
-          </ul>
-        </section>
       </main>
-
-      <Footer />
+      <Footer gold />
     </div>
   );
 }

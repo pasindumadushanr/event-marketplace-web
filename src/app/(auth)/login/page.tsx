@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { LoginWelcome } from "@/components/auth/LoginWelcome";
+import { useSignInGreeting } from "@/components/auth/SignInGreeting";
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -23,6 +24,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const greet = useSignInGreeting();
   const [isLoading, setIsLoading] = useState(false);
 
   const {
@@ -40,7 +42,7 @@ export default function LoginPage() {
       
       // The backend now returns the full user object including their role!
       login(response.data.accessToken, response.data.refreshToken, response.data.user);
-      toast.success('Logged in successfully!');
+      greet();
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Failed to login');
     } finally {

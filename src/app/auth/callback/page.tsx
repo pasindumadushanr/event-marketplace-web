@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useSignInGreeting } from "@/components/auth/SignInGreeting";
 import { toast } from "sonner";
 
 import { Suspense } from "react";
@@ -11,6 +12,7 @@ function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
+  const greet = useSignInGreeting();
   const handled = useRef(false);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ function AuthCallbackContent() {
         };
 
         login(accessToken, refreshToken, user);
-        toast.success("Successfully logged in with Google!");
+        greet();
       } catch (e) {
         console.error("Failed to parse token payload", e);
         toast.error("Authentication failed");
@@ -52,7 +54,7 @@ function AuthCallbackContent() {
       toast.error("Authentication failed");
       router.push("/login");
     }
-  }, [router, searchParams, login]);
+  }, [router, searchParams, login, greet]);
 
   return null;
 }

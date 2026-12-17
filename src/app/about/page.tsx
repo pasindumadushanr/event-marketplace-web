@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Navbar } from '@/components/home/Navbar';
 import { Footer } from '@/components/home/Footer';
 import { AboutContent } from '@/components/about/AboutContent';
@@ -19,13 +18,8 @@ const aboutPage = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
-      <div className="bg-slate-900">
-        <Navbar />
-      </div>
-      
-      {/* Spacer for fixed navbar */}
-      <div className="h-20 bg-slate-900" />
+    <div className="min-h-screen bg-[#fffdf9] font-sans">
+      <Navbar solid simple />
       
       <script
         type="application/ld+json"
@@ -35,13 +29,7 @@ export default function AboutPage() {
         ]) }}
       />
       <AboutContent />
-      <nav aria-label="Planning resources" className="flex flex-wrap justify-center gap-x-6 gap-y-3 px-5 py-6 text-sm font-semibold text-emerald-950 underline underline-offset-4">
-        <Link href="/categories">Browse wedding services</Link>
-        <Link href="/invitation-templates">Explore digital invitations</Link>
-        <Link href="/contact">Contact Nakathata.lk support</Link>
-      </nav>
-
-      <Footer />
+      <Footer gold />
     </div>
   );
 }

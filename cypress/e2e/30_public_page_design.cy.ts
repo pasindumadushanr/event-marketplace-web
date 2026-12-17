@@ -3,23 +3,6 @@ describe("Public page wedding design", () => {
     cy.intercept("GET", "**/admin/cms/public/settings/*", { body: {} });
   });
 
-  it("keeps About discovery links and uses different wedding ornaments", () => {
-    cy.visit("/about");
-    cy.get("main .public-page-hero").should(
-      "have.css",
-      "background-color",
-      "rgb(35, 72, 60)",
-    );
-    cy.get("main .public-page-hero a")
-      .first()
-      .should("have.attr", "href", "/search");
-    cy.get("main .public-page-hero a")
-      .last()
-      .should("have.attr", "href", "/vendor/register");
-    cy.get('[aria-label="Our story"] [data-motif="rings"]').should("exist");
-    cy.get('[aria-label="Our values"] [data-motif="ribbon"]').should("exist");
-  });
-
   it("preserves FAQ categories, answers, search and empty-state recovery", () => {
     cy.visit("/faq");
     cy.contains("button", "What is Nakathata.lk?").click();

@@ -166,7 +166,7 @@ export function Navbar({
     "/terms": "Terms of Service",
     "/privacy": "Privacy Policy",
   };
-  const currentPageName = simple ? null :
+  const currentPageName = simple && pathname !== "/about" && pathname !== "/contact" ? null :
     pageNames[pathname] ||
     (pathname.startsWith("/blog/") ? "Blog Article" : null) ||
     (pathname.startsWith("/business/") ? "Vendor Profile" : null) ||

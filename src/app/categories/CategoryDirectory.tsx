@@ -1,11 +1,62 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Layers3 } from "lucide-react";
+import { ArrowUpRight, Layers3, Landmark, Camera, Sparkles, Scissors, Shirt, ShoppingBag, Gem, Flower2, Utensils, CakeSlice, MailOpen, Music, Car, CalendarHeart, ScrollText, Tent, HeartHandshake, ChevronDown, ChevronRight, Search, ArrowRight, MapPin, BookOpen } from "lucide-react";
 import api from "@/lib/api";
-import { BusinessCategory } from "@/lib/categories";
+import { discoveryCategoryRoots, type BusinessCategory } from "@/lib/categories";
 import { Navbar } from "@/components/home/Navbar";
 import { Footer } from "@/components/home/Footer";
+
+import styles from "./directory.module.css";
+
+const icons = [
+  Landmark, Camera, Sparkles, Scissors, Shirt, ShoppingBag, Gem, Flower2,
+  Utensils, CakeSlice, MailOpen, Music, Car, CalendarHeart, ScrollText, Tent, HeartHandshake,
+];
+
+function serviceIcon(slug: string) {
+  const code = /^mc(\d{3})-/.exec(slug);
+  return code ? icons[Number(code[1]) - 1] ?? Layers3 : Layers3;
+}
+
+type Branch = { root: BusinessCategory; children: { item: BusinessCategory; leaves: BusinessCategory[] }[] };
+
+function ServiceCard({ branch: { root, children }, searching }: { branch: Branch; searching: boolean }) {
+  const Icon = serviceIcon(root.slug);
+  const [expanded, setExpanded] = useState(false);
+  const showAll = expanded || searching;
+  return (
+    <section className={styles.card}>
+      <Link prefetch={false} href={`/c/${root.slug}`} className={styles.title}>
+        <span><Icon size={24} strokeWidth={1.6} aria-hidden /></span>
+        <h2>{root.name}</h2>
+        <ArrowUpRight size={18} aria-hidden />
+      </Link>
+      <div className={styles.list}>
+        {children.map(({ item, leaves }, index) => (
+          <div key={item.id} hidden={!showAll && index >= 3}>
+            {leaves.length ? (
+              <details open={searching || undefined}>
+                <summary>{item.name}<ChevronDown size={16} aria-hidden /></summary>
+                <Link prefetch={false} href={`/c/${item.slug}`}>View all {item.name}</Link>
+                {leaves.map(leaf => (
+                  <Link key={leaf.id} prefetch={false} href={`/c/${leaf.slug}`}>{leaf.name}</Link>
+                ))}
+              </details>
+            ) : (
+              <Link prefetch={false} href={`/c/${item.slug}`}>{item.name}<ChevronRight size={15} aria-hidden /></Link>
+            )}
+          </div>
+        ))}
+      </div>
+      {children.length > 3 && !searching && (
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? "Show fewer" : `Show all ${children.length} services`} <ChevronDown size={15} aria-hidden />
+        </button>
+      )}
+    </section>
+  );
+}
 
 export default function CategoryDirectory({ initial }: { initial: BusinessCategory[] | null }) {
   const [categories, setCategories] = useState<BusinessCategory[]>(initial ?? []);
@@ -23,90 +74,70 @@ export default function CategoryDirectory({ initial }: { initial: BusinessCatego
       .finally(() => setLoading(false));
   }, []);
   useEffect(() => { if (!initial) void loadCategories(); }, [initial, loadCategories]);
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const { main } = discoveryCategoryRoots(categories, true);
+  const matches = (item: BusinessCategory) => item.name.toLowerCase().includes(term);
+  const groups = new Map<string, BusinessCategory[]>();
+  for (const item of categories) {
+    if (!item.parentId || (item.status && item.status !== "ACTIVE")) continue;
+    const siblings = groups.get(item.parentId) ?? [];
+    siblings.push(item);
+    groups.set(item.parentId, siblings);
+  }
+  const branches = main.map(root => ({
+    root,
+    children: (groups.get(root.id) ?? []).map(item => ({
+      item,
+      leaves: groups.get(item.id) ?? [],
+    })).filter(({item, leaves}) => matches(root) || matches(item) || leaves.some(matches)),
+  })).filter(({root, children}) => matches(root) || children.length);
+  const searchHref = term ? `/search?q=${encodeURIComponent(query.trim())}` : "/search";
   return (
-    <div className="min-h-screen bg-[#f7f8f4]">
-      <Navbar solid />
-      <main className="wedding-typography mx-auto max-w-7xl px-4 pb-20 pt-36 sm:px-6">
-        <div className="mb-10 max-w-2xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-            Every detail, together
-          </p>
-          <h1 className="text-4xl font-semibold text-[#183e38]">
-            Find your wedding team
-          </h1>
-          <p className="mt-4 text-slate-600">
-            Find wedding vendors in Sri Lanka by service, from venues and photography to bridal wear and catering. Or <Link className="underline" href="/locations">browse by district</Link> and <Link className="underline" href="/blog/choosing-wedding-vendors-sri-lanka">compare vendor quotes</Link>.
-          </p>
-        </div>
-        {loading && <p role="status">Loading categories…</p>}
-        {error && (
-          <div role="alert" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
-            <p>We couldn’t load categories. Please try again.</p>
-            <button disabled={loading} onClick={() => { setLoading(true); setError(false); void loadCategories(); }} className="mt-3 rounded-lg bg-[#183e38] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Try again</button>
+    <div className={styles.page}>
+      <Navbar solid simple />
+      <main className="wedding-typography">
+        <header className={styles.hero}>
+          <p>Wedding services in Sri Lanka</p>
+          <h1>Find your <em>wedding team</em></h1>
+          <span>Explore services from venues and photography to bridal wear and catering.</span>
+          <form action="/search" role="search">
+            <Search aria-hidden size={19} />
+            <input type="search" name="q" aria-label="Search wedding services" placeholder="Try photography, cakes or flowers"
+              maxLength={120} value={query} onChange={e => setQuery(e.target.value)} />
+            <button type="submit">Find vendors <ArrowRight size={17} aria-hidden /></button>
+          </form>
+        </header>
+        <div className={styles.directory}>
+          <div className={styles.bar}>
+            <strong aria-live="polite">{term ? "Matching services" : "Browse by service"} {!loading && !error && <span>{branches.length}</span>}</strong>
+            <Link href="/locations"><MapPin size={16} aria-hidden /> Browse by district</Link>
           </div>
-        )}
-        {!loading && !error && !categories.length && <p>No categories are available yet. Please check back soon.</p>}
-        <div className="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {categories
-            .filter((item) => !item.parentId)
-            .map((root, index) => (
-              <section
-                key={root.id}
-                className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
-              >
-                <Link
-                  prefetch={false} href={`/c/${root.slug}`}
-                  className="flex items-start gap-3 bg-[#edf2ea] p-6 hover:bg-[#e4ecdf]"
-                >
-                  <span className="rounded-xl bg-white p-2 text-amber-700">
-                    <Layers3 size={20} />
-                  </span>
-                  <div className="flex-1">
-                    <p className="mb-1 text-xs text-slate-500">
-                      {String(index + 1).padStart(2, "0")} ·{" "}
-                      {root.businessCount ?? 0} vendors
-                    </p>
-                    <h2 className="text-lg font-semibold text-[#183e38]">
-                      {root.name}
-                    </h2>
-                  </div>
-                  <ArrowUpRight size={18} />
-                </Link>
-                <div className="divide-y divide-slate-100 px-6">
-                  {categories
-                    .filter((item) => item.parentId === root.id)
-                    .map((child) => (
-                      <details key={child.id} className="py-4">
-                        <summary className="cursor-pointer text-sm font-semibold text-slate-800">
-                          {child.name}
-                        </summary>
-                        <div className="mt-3 flex flex-col gap-2 border-l-2 border-amber-200 pl-4">
-                          <Link
-                            prefetch={false} href={`/c/${child.slug}`}
-                            className="text-sm font-medium text-amber-800 hover:underline"
-                          >
-                            View all {child.name}
-                          </Link>
-                          {categories
-                            .filter((item) => item.parentId === child.id)
-                            .map((leaf) => (
-                              <Link
-                                key={leaf.id}
-                                prefetch={false} href={`/c/${leaf.slug}`}
-                                className="text-sm leading-relaxed text-slate-600 hover:text-[#183e38] hover:underline"
-                              >
-                                {leaf.name}
-                              </Link>
-                            ))}
-                        </div>
-                      </details>
-                    ))}
-                </div>
-              </section>
-            ))}
+          {loading && <p role="status">Loading categories…</p>}
+          {error && (
+            <div role="alert" className={styles.notice}>
+              <p>We couldn’t load categories. Please try again.</p>
+              <button disabled={loading} onClick={() => { setLoading(true); setError(false); void loadCategories(); }}>Try again</button>
+            </div>
+          )}
+          {!loading && !error && !branches.length && (
+            <div className={styles.notice}>
+              {term ? <>
+                <p>No service names match “{query.trim()}”.</p>
+                <Link href={searchHref}>Search vendor profiles</Link>
+                <button onClick={() => setQuery("")}>Clear search</button>
+              </> : "No categories are available yet. Please check back soon."}
+            </div>
+          )}
+          <div className={styles.grid}>
+            {branches.map(branch => <ServiceCard key={branch.root.id} branch={branch} searching={!!term} />)}
+          </div>
+          <Link className={styles.guide} href="/blog/choosing-wedding-vendors-sri-lanka">
+            <BookOpen size={20} aria-hidden /> How to compare vendor quotes <ArrowRight size={16} aria-hidden />
+          </Link>
         </div>
       </main>
-      <Footer />
+      <Footer gold />
     </div>
   );
 }

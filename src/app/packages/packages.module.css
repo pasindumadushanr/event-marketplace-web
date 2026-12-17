@@ -1,0 +1,79 @@
+.page {
+  --wine: #803d52;
+  --gold: #885619;
+  --line: #ead7ba;
+  background: linear-gradient(#fff7e9, #fffdfa 760px);
+  color: #40291e;
+}
+.wrap { width: min(1120px, 100% - 64px); margin: auto; }
+.hero { background: radial-gradient(ellipse at 74% 45%, #fffef9, transparent 46%), linear-gradient(120deg,#fff1d3,#fffcf6 46%,#f9e3bf); }
+.hero .wrap {
+  padding: 60px 0 96px;
+  background: url("/images/hero/wedding-gift.svg") right 38% / 42% auto no-repeat;
+}
+.page h1,.page h2,.page h3 { font: 700 32px/1.05 var(--font-cormorant-garamond, Georgia),serif; }
+.page h1 { font-size: clamp(44px,5vw,68px); margin: 14px 0; }
+.page em,.label { color: var(--gold); }
+.page h1 em { display: block; }
+.hero p:last-child { width: min(440px,50%); line-height: 1.6; color: #654637; }
+.label,.tools,.search,.heading,.heading a,.grid span,.body p,.status a,.status button {
+  display: flex; align-items: center; gap: 8px;
+}
+.label { font-weight: 700; letter-spacing: .13em; text-transform: uppercase; font-size: 12px; }
+.tools,.grid article,.empty {
+  background: white; border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 8px 24px #763c1610;
+}
+.tools { margin-top: -42px; padding: 14px; gap: 14px; border-color: #dfbd8a; }
+.search,.tools select { border-radius: 11px; min-height: 54px; padding: 0 16px; }
+.search { background: #faf1f1; flex: 1; min-width: 0; color: var(--wine); }
+.search input { flex: 1; min-width: 0; color: #442820; outline: none; }
+.search:focus-within { outline: 2px solid var(--wine); }
+.tools select { border: 1px solid var(--line); font-size: 14px; }
+.heading { margin: 36px 0 18px; justify-content: space-between; flex-wrap: wrap; }
+.heading a,.grid span { font-size: 14px; font-weight: 600; color: var(--wine); }
+.heading a:hover { text-decoration: underline; }
+.grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+.grid article { padding: 8px; transition: border-color .2s; }
+.grid article:hover { border-color: #c78c41; }
+.grid a { display: flex; flex-direction: column; height: 100%; }
+.cover { aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; position: relative; background: #fff5e5; }
+.cover img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.cover strong { position: absolute; bottom: 10px; left: 10px; background: #fffdf8f5; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+.body { padding: 16px 8px; font-size: 14px; overflow-wrap: anywhere; color: #674e41; }
+.body .label { font-size: 10px; letter-spacing: .08em; }
+.body h3 { font-size: 24px; color: #40291e; margin: 8px 0; }
+.body p + p { margin-top: 5px; }
+.body svg { color: var(--gold); flex-shrink: 0; }
+.grid span { justify-content: space-between; margin-top: auto; padding: 12px; background: #faf0f2; border-radius: 10px; }
+.grid a:hover span,.grid a:focus-visible span,.status button,.status a { background: var(--wine); color: white; }
+.status { text-align: center; padding: 0 0 60px; }
+.status button,.status a { width: fit-content; padding: 12px 20px; border-radius: 10px; margin: 18px auto 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+.empty { padding: 32px 18px; background: #fffcf7 url("/images/brand/lotus-lace.svg") left -125px center / 250px no-repeat; }
+.empty > svg { margin: auto; color: var(--gold); }
+.empty h3 { margin: 12px 0; }
+@media(max-width: 980px) {
+  .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media(max-width: 780px) {
+  .wrap { width: calc(100% - 32px); }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 640px) {
+  .hero .wrap { padding: 160px 0 74px; text-align: center; background-position: center 5px; background-size: 225px auto; }
+  .hero .label { justify-content: center; font-size: 11px; }
+  .page h1 { font-size: 38px; margin: 10px 0; }
+  .hero p:last-child { width: 100%; font-size: 14px; }
+  .tools { flex-direction: column; align-items: stretch; padding: 10px; gap: 8px; }
+  .search,.tools select { min-height: 46px; padding: 0 10px; }
+  .search input { font-size: 16px; }
+  .search input::placeholder { font-size: 13px; }
+  .heading { margin: 24px 0 14px; }
+  .heading h2 { font-size: 24px; }
+  .heading a { font-size: 12px; gap: 3px; }
+  .empty { background-image: none; }
+}
+@media(max-width: 500px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+  .cover { aspect-ratio: 16/9; }
+}

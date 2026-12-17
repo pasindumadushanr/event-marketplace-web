@@ -178,7 +178,7 @@ export function Hero() {
                     id="home-custom-town"
                     value={customTown}
                     onChange={(e) => setCustomTown(e.target.value)}
-                    placeholder="e.g. Walasmulla"
+                    placeholder="e.g. Colombo"
                     required
                     pattern={".*\\S.*"}
                     maxLength={120}
