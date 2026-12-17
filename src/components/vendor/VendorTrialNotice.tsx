@@ -68,10 +68,10 @@ export function VendorTrialNotice() {
   return (
     <section
       aria-label="Your free vendor period"
-      className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5 ${trial.status === "ACTIVE" ? "border-emerald-100 bg-emerald-50/60" : "border-amber-200 bg-amber-50/60"}`}
+      className={`vendor-trial mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 ${trial.status === "ACTIVE" ? "border-[#ead5b4] bg-[#fffaf0]" : "border-amber-200 bg-amber-50/60"}`}
     >
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-[#183e38]">
+        <p className="text-sm font-semibold text-[#744414]">
           {trial.status === "ACTIVE"
             ? `Free access until ${format(trial.endsAt)}`
             : "Your free period has ended"}
@@ -88,7 +88,7 @@ export function VendorTrialNotice() {
       </div>
       <Link
         href="/vendor/support"
-        className="inline-flex min-h-11 items-center rounded-xl border border-[#cbd9ce] bg-white px-4 py-2 text-sm font-semibold text-[#183e38]"
+        className="inline-flex min-h-11 items-center text-sm font-semibold text-[#803d52] underline underline-offset-4"
       >
         Contact our team
       </Link>

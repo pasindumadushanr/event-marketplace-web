@@ -67,8 +67,7 @@ export function VendorDashboardV3() {
     ? progress.steps[0].done && progress.steps[3].done
     : false;
   const photosDone = progress?.steps[1].done;
-  const linkStyle =
-    "inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#183e38] px-5 py-3 text-sm font-semibold text-white hover:bg-[#28564d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#183e38]";
+  const linkStyle = "vendor-primary";
 
   async function changeVisibility() {
     if (busy || (!live && !progress?.canPublish)) return;
@@ -107,11 +106,11 @@ export function VendorDashboardV3() {
   return (
     <div
       data-testid="vendor-dashboard-v3"
-      className="mx-auto max-w-4xl space-y-6"
+      className="vendor-easy space-y-5"
     >
-      <header className="rounded-3xl border border-[#dce5db] bg-[#f3f6f1] p-6 sm:p-8">
+      <header className="vendor-hero">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-medium text-[#456457]">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#ffe2aa]">
             Your business page
           </p>
           <span
@@ -120,10 +119,10 @@ export function VendorDashboardV3() {
             {live ? "Visible to customers" : "Not visible to customers"}
           </span>
         </div>
-        <h1 className="mt-3 break-words text-2xl font-semibold text-[#183e38] sm:text-3xl">
+        <h1 className="mt-3 break-words">
           {business.name || "Welcome! Let’s set up your page"}
         </h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+        <p className="mt-2 text-sm leading-6 text-[#fff3e6]">
           {live
             ? "Keep your details and photos up to date so customers can contact you."
             : "Add your details and photos. Then check your page and share it with customers."}
@@ -134,10 +133,19 @@ export function VendorDashboardV3() {
               ? `/business/${business.profileSettings?.seo?.slug || business.id}`
               : "/vendor/preview"
           }
-          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#183e38] underline underline-offset-4"
+          className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#ffe2aa] underline underline-offset-4"
         >
           <Eye size={18} /> {live ? "See my page" : "See how my page looks"}
         </Link>
+        {progress && (
+          <Link href="/vendor/business#business-setup" className="vendor-progress">
+            <span>Setup checklist</span>
+            <span>{progress.steps.filter(step => step.done).length} of {progress.steps.length} complete</span>
+            <span aria-hidden="true">{progress.steps.map(step => (
+              <i key={step.title} data-done={step.done} />
+            ))}</span>
+          </Link>
+        )}
       </header>
 
       {loadError ? (

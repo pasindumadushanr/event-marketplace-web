@@ -6,6 +6,9 @@ import {
   FileText,
   Sparkles,
   LayoutDashboard,
+  CalendarDays,
+  CalendarRange,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
@@ -87,25 +90,19 @@ export function VendorWorkspaceHome({
   // --- NOT STARTED STATE ---
   if (status === "NOT_STARTED") {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <div className="w-24 h-24 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-6">
+      <div className="vendor-welcome flex flex-col items-center justify-center px-4 py-16 text-center">
+        <div className="w-16 h-16 bg-white text-[#803d52] rounded-full flex items-center justify-center mb-6">
           <FileText className="h-12 w-12" />
         </div>
-        <h2 className="text-3xl font-bold text-slate-900 mb-4">
+        <h2 className="text-3xl font-bold mb-4">
           Welcome to Nakathata.lk!
         </h2>
         <p className="text-slate-500 mb-8 max-w-lg">
-          You are just a few steps away from joining our exclusive vendor
-          network. Submit your application today to start connecting with
-          premium clients.
+          Tell us about your business and the services you offer. You can
+          review your page before sharing it with customers.
         </p>
-        <Link href="/vendor/onboarding">
-          <Button
-            size="lg"
-            className="bg-primary hover:bg-primary/90 text-white rounded-xl h-14 px-8 text-lg shadow-lg"
-          >
-            Submit Application
-          </Button>
+        <Link href="/vendor/onboarding" className="vendor-primary">
+          Submit Application
         </Link>
       </div>
     );
@@ -146,39 +143,29 @@ export function VendorWorkspaceHome({
   if (!showDashboard) return <VisualBusinessEditor />;
 
   return (
-    <div className="space-y-6">
+    <div className="vendor-desk space-y-5">
       {/* Both views edit the same business. V2 is retained in source only. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 px-4 py-3 shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Your workspace
-          </span>
-          <span className="text-xs text-slate-400 hidden sm:inline">
-            Choose the view that suits you. Your saved details stay the same.
-          </span>
-        </div>
-
-        <div className="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200">
+      <div className="vendor-controls">
+        <nav aria-label="Quick actions">
+          <Link href="/vendor/bookings"><CalendarDays />Bookings</Link>
+          <Link href="/vendor/messages"><MessageCircle />Messages</Link>
+          <Link href="/vendor/calendar"><CalendarRange />Availability</Link>
+        </nav>
+        <div className="vendor-modes" role="group" aria-label="Dashboard view">
           <button
             type="button"
             aria-pressed={viewMode === "v3"}
             onClick={() => handleModeChange("v3")}
-            className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${viewMode === "v3" ? "bg-white text-emerald-800 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
           >
-            <Sparkles className="size-3.5 text-emerald-600" />
+            <Sparkles />
             Easy setup
           </button>
           <button
             type="button"
             onClick={() => handleModeChange("v1")}
             aria-pressed={viewMode === "v1"}
-            className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
-              viewMode === "v1"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
           >
-            <LayoutDashboard className="size-3.5 text-slate-500" />
+            <LayoutDashboard />
             Full dashboard
           </button>
         </div>

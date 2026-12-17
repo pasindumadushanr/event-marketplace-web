@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import api from "@/lib/api";
 import {
@@ -14,7 +15,8 @@ import {
   LogOut,
   Menu,
   X,
-  Eye,
+  ListChecks,
+  Headphones,
   MessageCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
@@ -27,7 +29,7 @@ const navConfig = [
   { href: "/vendor", label: "My Business Page", icon: Building2 },
   { href: "/vendor/bookings", label: "Bookings", icon: CalendarDays },
   { href: "/vendor/messages", label: "Messages", icon: MessageCircle },
-  { href: "/vendor/business", label: "Setup checklist", icon: Building2 },
+  { href: "/vendor/business", label: "Setup checklist", icon: ListChecks },
   {
     href: "/vendor/dashboard",
     label: "Dashboard & tools",
@@ -35,6 +37,16 @@ const navConfig = [
   },
   { href: "/vendor/calendar", label: "Availability", icon: CalendarRange },
   { href: "/vendor/account", label: "Account & Help", icon: Settings },
+];
+
+const allowedRoutes = [
+  "/vendor",
+  "/vendor/onboarding",
+  "/vendor/documents",
+  "/vendor/settings",
+  "/vendor/notifications",
+  "/vendor/support",
+  "/vendor/account",
 ];
 
 export default function VendorLayout({
@@ -60,21 +72,9 @@ export default function VendorLayout({
   const hasWorkspace = (status: string | null) =>
     !!status && ["PENDING", "UNDER_REVIEW", "NEEDS_INFO", "REJECTED", "APPROVED"].includes(status);
 
-  const allowedRoutes = [
-    "/vendor",
-    "/vendor/onboarding",
-    "/vendor/documents",
-    "/vendor/settings",
-    "/vendor/notifications",
-    "/vendor/support",
-    "/vendor/account",
-  ];
-
   useEffect(() => {
-    // We still want to skip verification on the register and login page
+    // These public pages render without waiting for workspace authorization.
     if (pathname === "/vendor/register" || pathname === "/vendor/login") {
-      setIsAuthorized(true);
-      setIsLoading(false);
       return;
     }
 
@@ -132,7 +132,7 @@ export default function VendorLayout({
       }
     };
     verifyVendorApproval();
-  }, [pathname, hideSidebar, router, isAuthenticated, authLoading]);
+  }, [pathname, router, isAuthenticated, authLoading]);
 
   if (isLoading || !isAuthorized) {
     if (hideSidebar) return <>{children}</>;
@@ -160,7 +160,7 @@ export default function VendorLayout({
         aria-label="Vendor navigation"
         className="flex-1 space-y-2 px-4 py-4"
       >
-        <p className="vendor-nav-caption">WORKSPACE</p>
+        <p className="vendor-nav-caption">MANAGE</p>
         {filteredNavConfig.map((item) => {
           const isActive =
             pathname === item.href ||
@@ -221,54 +221,37 @@ export default function VendorLayout({
       >
         <div className="flex h-full flex-col">
           {/* Logo / Header */}
-          <div className="flex h-24 items-center gap-3 px-6 shrink-0">
-            <span aria-hidden="true" className="vendor-brand-mark">
-              N<span>✦</span>
-            </span>
-            <span className="text-xl font-serif font-bold text-slate-900 tracking-tight">
-              Nakathata.lk{" "}
-              <span className="mt-1 block text-[10px] font-sans font-medium uppercase tracking-[0.16em] text-slate-500">
-                Vendor workspace
-              </span>
-            </span>
+          <div className="vendor-logo">
+            <Link href="/" aria-label="Nakathata.lk home" onClick={() => setIsMobileMenuOpen(false)}>
+              <Image src="/images/brand/nakathata-gold-horizontal.svg" alt="Nakathata.lk" width={195} height={36} />
+            </Link>
           </div>
-
-          {hasWorkspace(vendorStatus) && (
-            <div className="p-4 shrink-0">
-              <Link href="/vendor" className="vendor-preview-link">
-                <Eye className="h-4 w-4" />
-                Edit My Business Page
-              </Link>
-            </div>
-          )}
 
           {/* Navigation */}
           <div className="flex-1 overflow-y-auto py-2 custom-scrollbar">
             {renderNavLinks()}
           </div>
-          <div className="vendor-sidebar-help mx-5 mb-5 rounded-2xl bg-[#f4f6f3] p-4">
-            <p className="text-sm font-semibold text-[#183e38]">
-              A little help goes a long way.
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
-              Our team is here to help you make the most of your business page.
+          <div className="vendor-sidebar-help mx-4 mb-4 rounded-2xl p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Headphones size={17} /> Need a hand?
             </p>
             <Link
               href="/vendor/support"
-              className="mt-3 inline-block text-xs font-semibold text-[#183e38] underline underline-offset-4"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="mt-2 inline-block text-xs font-semibold underline underline-offset-4"
             >
               Talk to our team ↗
             </Link>
           </div>
 
           {/* User Footer */}
-          <div className="border-t border-slate-100 p-4">
+          <div className="vendor-identity border-t p-4">
             <div className="flex items-center gap-3 mb-4 px-2">
-              <div className="h-10 w-10 rounded-full bg-[#e9efe9] flex items-center justify-center text-[#183e38] font-bold">
+              <div className="vendor-avatar h-10 w-10 shrink-0 rounded-full flex items-center justify-center font-bold">
                 {user?.firstName?.charAt(0) || "V"}
               </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-slate-800">
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-semibold">
                   {user?.firstName} {user?.lastName}
                 </span>
                 <span className="text-xs text-slate-500">Vendor Account</span>
@@ -291,7 +274,7 @@ export default function VendorLayout({
         <header className="vendor-topbar flex min-h-20 items-center justify-between gap-2 px-3 pl-16 sm:gap-4 sm:px-5 sm:pl-20 lg:px-9">
           <div className="min-w-0 py-3">
             <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">
-              Your workspace
+              Vendor workspace
             </p>
             <p className="mt-1 text-xs sm:text-sm font-semibold leading-5 text-slate-800 break-words">
               {(pathname === "/vendor/preview"
@@ -311,7 +294,7 @@ export default function VendorLayout({
             <Link
               href="/vendor/settings"
               aria-label="Account settings"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#183e38] text-sm font-semibold text-white"
+              className="vendor-avatar flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold"
             >
               {user?.firstName?.charAt(0) || "V"}
             </Link>

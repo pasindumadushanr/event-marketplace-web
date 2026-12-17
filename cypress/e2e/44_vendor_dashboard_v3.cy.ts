@@ -47,6 +47,23 @@ function openDashboard(mode = "v3") {
 }
 
 describe("Easy vendor dashboard V3", () => {
+  it("fits the workspace and setup checklist on desktop and mobile", () => {
+    cy.viewport(1200,820);
+    openDashboard();
+    cy.get(".vendor-progress").should("contain","of 6 complete").and("have.attr","href","/vendor/business#business-setup");
+    cy.get(".vendor-controls nav a").should("have.length",3);
+    cy.screenshot("workspace",{capture:"viewport",overwrite:true});
+    for(const width of [1024,768,390,320]) {
+      cy.viewport(width,844);
+      cy.get(".vendor-page-content").should(([el]) => expect(el.scrollWidth).to.be.at.most(el.clientWidth + 1));
+      if(width === 390) cy.screenshot("desk-mobile",{capture:"viewport",overwrite:true});
+    }
+    cy.get('button[aria-label="Open navigation"]').click();
+    cy.get('.vendor-nav-active').should('be.visible').and('contain','Dashboard & tools');
+    cy.get('button[aria-label="Close navigation"]').click();
+    cy.contains("button","Full dashboard").click();
+    cy.get(".vendor-hero").should("contain","Sunrise Photography");
+  });
   it("shows original signup dates and no automatic charges during the free period", () => {
     openDashboard();
     cy.get('[aria-label="Your free vendor period"]').within(() => {

@@ -1,9 +1,13 @@
 .vendor-workspace {
-  --primary: #986c22;
+  --vendor-wine: #803d52;
+  --vendor-line: #ebdcc8;
+  --vendor-gold: #89581e;
+  --vendor-serif: var(--font-cormorant-garamond, Georgia), serif;
+  --primary: #89581e;
   --primary-foreground: #fff;
   --secondary: #183e38;
-  background: #f6f7f4;
-  color: #233b36;
+  background: linear-gradient(120deg,#fff5e2,#fffcf8 50%,#faf3ef);
+  color: #40291e;
 }
 .visual-editor {
   position: relative;
@@ -158,22 +162,27 @@
   }
 }
 .vendor-sidebar {
-  background: #fff;
-  border-right: 1px solid #e4e9e3;
+  background: #fffdfa;
+  border-right: 1px solid var(--vendor-line);
 }
 .vendor-nav-caption {
   padding: 0 16px 12px;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.19em;
-  color: #89938d;
+  color: var(--vendor-gold);
 }
 .vendor-nav-link {
+  min-height: 44px;
+  color: #624b40;
   font-size: 13px;
   font-weight: 500;
 }
 .vendor-sidebar-help {
   flex-shrink: 0;
+  background: #fff4df url("/images/brand/lotus-lace.svg") right -56px center / 120px no-repeat;
+  color: #70461d;
+  border: 1px solid var(--vendor-line);
 }
 .business-overview-hero {
   display: flex;
@@ -473,52 +482,44 @@
     padding-bottom: 10px;
   }
 }
+.vendor-nav-link:not(.vendor-nav-active):hover {
+  background: #faf0ef;
+  color: var(--vendor-wine);
+}
 .vendor-nav-active {
-  background: #183e38;
+  background: var(--vendor-wine);
   color: #fff;
   box-shadow: 0 5px 12px #183e3815;
 }
 .vendor-nav-active svg {
   color: #e4c17e;
 }
-.vendor-brand-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 42px;
-  border: 1px solid #d8c293;
-  border-radius: 14px 14px 5px 5px;
-  font:
-    26px Georgia,
-    serif;
-  color: #8d682d;
-}
-.vendor-brand-mark span {
-  position: absolute;
-  right: -5px;
-  top: -7px;
-  background: white;
-  font-size: 15px;
-}
-.vendor-preview-link {
+.vendor-logo {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 8px;
-  border: 1px solid #e4e9e3;
-  border-radius: 12px;
-  color: #36564c;
-  font-size: 11px;
-  font-weight: 600;
+  padding: 0 24px;
+  height: 80px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--vendor-line);
 }
-.vendor-preview-link:hover {
-  background: #f6f7f4;
+.vendor-avatar {
+  background: var(--vendor-wine);
+  color: white;
+  box-shadow: 0 0 0 3px #f6e6cb;
+}
+.vendor-identity { border-color: var(--vendor-line); }
+.vendor-topbar > div:first-child p:first-child { color: var(--vendor-gold); font-weight: 600; }
+.vendor-topbar > div:first-child p:last-child { color: #412c23; font-size: 16px; }
+.vendor-topbar a:first-child { color: var(--vendor-gold); border-color: var(--vendor-line); }
+@media (max-width: 1023px) {
+  .vendor-sidebar .vendor-logo { padding-left: 74px; padding-right: 12px; }
+}
+@media (max-width: 440px) {
+  .vendor-topbar > div:first-child p:last-child { font-size: 13px; }
 }
 .vendor-topbar {
-  border-bottom: 1px solid #e4e9e3;
-  background: #f6f7f4ed;
+  border-bottom: 1px solid var(--vendor-line);
+  background: #fffdfa;
 }
 .vendor-workspace :is(a, button, summary):focus-visible {
   outline: 2px solid #986c22;
@@ -604,12 +605,6 @@
     padding: 24px;
     border-radius: 20px;
   }
-  .vendor-sidebar > div > div:first-child {
-    padding-left: 72px;
-  }
-  .vendor-brand-mark {
-    display: none;
-  }
   .vendor-setup {
     padding: 20px;
   }
@@ -621,4 +616,93 @@
   .vendor-metric:hover {
     transform: none;
   }
+}
+
+.vendor-welcome,.business-overview-hero {
+  background: #fff5e1 url("/images/brand/lotus-lace.svg") right -135px center / 270px no-repeat;
+  border: 1px solid var(--vendor-line);
+  border-radius: 22px;
+}
+.vendor-desk { max-width: 1120px; margin-inline: auto; }
+.vendor-trial { max-width: 1120px; margin-inline: auto; }
+.vendor-sidebar .custom-scrollbar { scrollbar-width: thin; scrollbar-color: #dfcbb3 transparent; }
+.vendor-controls,.vendor-controls nav,.vendor-modes,.vendor-controls a,.vendor-modes button,.vendor-primary {
+  display: flex; align-items: center; gap: 8px;
+}
+.vendor-controls { justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.vendor-controls a,.vendor-modes button,.vendor-primary {
+  min-height: 44px; padding: 10px 14px; border-radius: 11px;
+  font-weight: 600; font-size: 13px; justify-content: center;
+  transition: background .2s; cursor: pointer;
+}
+.vendor-controls a { background: white; border: 1px solid var(--vendor-line); color: var(--vendor-wine); }
+.vendor-controls a:hover { background: #fcf1f2; }
+.vendor-controls svg { width: 17px; height: 17px; flex-shrink: 0; }
+.vendor-modes { padding: 4px; gap: 2px; background: #f4e9df; border-radius: 14px; }
+.vendor-modes button { color: #694b39; }
+.vendor-modes button[aria-pressed=true],.vendor-primary,.visual-section-bar button {
+  color: white; background: var(--vendor-wine);
+}
+.vendor-primary { display: inline-flex; padding-inline: 20px; font-size: 14px; }
+.vendor-primary:hover,.visual-section-bar button:hover { background: #602439; }
+.vendor-desk .vendor-hero {
+  border-radius: 20px;
+  background: linear-gradient(112deg,#572034,#873b50 70%,#722c43);
+  box-shadow: 0 10px 26px #68203d15;
+}
+.vendor-desk .vendor-hero::after {
+  background: url("/images/brand/lotus-lace.svg") center / contain no-repeat;
+  opacity: .34; border: none; box-shadow: none; top: -40px; right: -100px;
+}
+.vendor-desk .vendor-hero :is(h1,h2),.vendor-welcome h2 {
+  font: 700 clamp(32px,3vw,44px)/1.08 var(--vendor-serif);
+  overflow-wrap: anywhere;
+}
+.vendor-progress {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px;
+  padding-top: 14px; margin-top: 10px; border-top: 1px solid #ffffff35;
+  font-size: 13px; font-weight: 600;
+}
+.vendor-progress > span:nth-child(2) { color: #ffdda0; }
+.vendor-progress span:last-child { display: flex; grid-column: 1/-1; gap: 5px; }
+.vendor-progress i { height: 6px; border-radius: 5px; flex: 1; background: #ffffff38; }
+.vendor-progress i[data-done=true] { background: #ffdb94; }
+.vendor-easy > .grid section,.vendor-easy details,.vendor-panel,.business-section-card,.visual-editor-topbar {
+  border-color: var(--vendor-line); box-shadow: 0 5px 18px #64371208;
+}
+.vendor-easy > .grid section { border-radius: 18px; }
+.vendor-easy > .grid section > div:first-child > svg,.business-section-icon {
+  color: var(--vendor-gold); background: #fff3dd; padding: 10px; width: 46px; height: 46px; border-radius: 14px;
+}
+.vendor-easy :is(h2,summary),.visual-editor-intro h1 { color: #412a20; }
+.vendor-easy a.underline:not(header a),.visual-editor-topbar > a,.visual-section-bar { color: var(--vendor-wine); }
+.vendor-desk .vendor-status,.vendor-workspace #profile-publication {
+  background: linear-gradient(110deg,#fff5de,#fffcf7);
+  border-color: #e5c697;
+}
+#profile-publication li[aria-current=step] { background: #f9eaed; border-color: #c7899e; color: var(--vendor-wine); }
+#profile-publication :is(h2,div:first-child) { color: #6e4220; }
+#profile-publication .text-white,.visual-editor-topbar .business-subtle-button:first-child {
+  background: var(--vendor-wine); color: white; border-color: var(--vendor-wine);
+}
+.visual-editor-topbar .business-subtle-button { border-color: var(--vendor-line); color: #694026; }
+.visual-section-editable { border-color: #d4ad78; }
+.visual-section-selected { border-color: var(--vendor-wine); background: #fff5f4; }
+.visual-editor-intro {
+  border-radius: 16px; padding: 20px; border: 1px solid var(--vendor-line);
+  background: #fffdfa url("/images/brand/lotus-lace.svg") right -110px center / 220px no-repeat;
+}
+.visual-editor-intro .visual-editor-status { color: #80531e; }
+@media (min-width: 768px) {
+  .visual-editor-intro { padding-right: 115px; }
+  .visual-editor-intro h1 { font: bold 32px/1.1 var(--vendor-serif); }
+}
+@media (max-width: 767px) {
+  .visual-editor-intro { background-image: none; padding: 14px; }
+  .vendor-controls nav,.vendor-modes { width: 100%; }
+  .vendor-controls a,.vendor-modes button { flex: 1; padding: 9px 3px; font-size: 12px; gap: 5px; }
+  .vendor-controls a { flex-direction: column; }
+  .vendor-desk .vendor-hero { padding: 18px; }
+  .vendor-progress { font-size: 12px; }
+  .vendor-desk .vendor-hero::after { opacity: .14; }
 }
