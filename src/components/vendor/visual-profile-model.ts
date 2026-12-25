@@ -1,4 +1,5 @@
 import { normalizeVendorCoverFrame, profileBannerFrame } from "@/lib/vendor-cover-frame";
+import { normalizeYearsInBusiness } from "@/lib/years-in-business";
 
 export type GalleryItem = {
   id: string;
@@ -25,6 +26,7 @@ export type Settings = {
   profileBannerImage?: string;
   servesIslandWide?: boolean;
   openAroundTheClock?: boolean;
+  yearsOfExperience?: number | null;
   policies?: Record<string, string>;
   faqs?: { question: string; answer: string }[];
   faq?: { question: string; answer: string }[];
@@ -101,6 +103,7 @@ export function sectionPayload(
       return {
         description: data.description,
         profileSettings: {
+          yearsOfExperience: normalizeYearsInBusiness(data.profileSettings.yearsOfExperience),
           highlights: data.profileSettings.highlights || [],
           languages: data.profileSettings.languages || [],
         },

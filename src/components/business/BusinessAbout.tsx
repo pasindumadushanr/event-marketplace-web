@@ -8,6 +8,7 @@ interface BusinessAboutProps {
 }
 
 export function BusinessAbout({ business }: BusinessAboutProps) {
+  const years = business.yearsOfExperience;
   return (
     <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 mb-8">
       <h3 className="text-xl font-bold text-slate-900 mb-4">About {business.name}</h3>
@@ -33,10 +34,10 @@ export function BusinessAbout({ business }: BusinessAboutProps) {
         )}
         
         <div>
-          <div className="mb-6">
+          {years != null && <div className="mb-6">
             <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">Experience</h4>
-            <p className="text-slate-700 font-medium">{business.yearsOfExperience || 1} Years in Business</p>
-          </div>
+            <p className="text-slate-700 font-medium">{years} {years === 1 ? 'year' : 'years'} in business</p>
+          </div>}
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">Languages Spoken</h4>
             <div className="flex flex-wrap gap-2">

@@ -1,4 +1,5 @@
 import { publicContactUrl, vendorWhatsappValue } from "./vendor-contact";
+import { normalizeYearsInBusiness } from "./years-in-business";
 // Helper to map backend data to frontend component expected props
 export function mapBusinessData(data: any) {
   if (!data) return null;
@@ -74,7 +75,7 @@ export function mapBusinessData(data: any) {
     rating: Number(data.rating) || 0,
     reviewCount: Number(data.reviewCount) || 0,
     startingPrice: startingPrice === Infinity ? 0 : startingPrice,
-    yearsOfExperience: Number(data.profileSettings?.yearsOfExperience) || 1,
+    yearsOfExperience: normalizeYearsInBusiness(data.profileSettings?.yearsOfExperience),
     responseTime: data.profileSettings?.responseTime || "Within 24 hours",
     memberSince: data.createdAt
       ? new Date(data.createdAt).getFullYear().toString()

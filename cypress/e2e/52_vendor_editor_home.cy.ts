@@ -41,6 +41,35 @@ function visitHome(status = "APPROVED", mode = "v1", packages: unknown[] = []) {
   });
 }
 describe("Visual business editor as vendor home", () => {
+  it("saves years in business and hides it again when cleared", () => {
+    const field = () => cy.contains("label", "Years in business (optional)").find("input");
+    let settings = { ...savedBusiness.profileSettings, yearsOfExperience: null as number | null };
+    visitHome();
+    cy.intercept("GET", "**/vendor/business", (request) => request.reply({ body: { ...savedBusiness, profileSettings: settings } }));
+    cy.intercept("PATCH", "**/vendor/business", (request) => {
+      settings = { ...settings, ...request.body.profileSettings };
+      request.reply({ body: { ...savedBusiness, profileSettings: settings } });
+    }).as("saveExperience");
+    cy.reload();
+    cy.get('[data-profile-section="about"]').contains("Experience").should("not.exist");
+    cy.get('[aria-label="Edit About your business"]').click();
+    field().should("have.value", "").type("1");
+    cy.get('[data-profile-section="about"]').contains("1 year in business").should("exist");
+    field().clear().type("2");
+    cy.contains("button", "Save changes").click();
+    cy.wait("@saveExperience").its("request.body.profileSettings.yearsOfExperience").should("equal", 2);
+    cy.get('[data-profile-section="about"]').contains("2 years in business").should("be.visible");
+    cy.reload();
+    cy.get('[aria-label="Edit About your business"]').click();
+    field().should("have.value", "2").clear();
+    cy.contains("button", "Save changes").click();
+    cy.wait("@saveExperience").then(({ request }) => {
+      expect(request.body.profileSettings.yearsOfExperience).to.equal(null);
+    });
+    cy.reload();
+    cy.get('[data-profile-section="about"]').should("not.contain", "Experience");
+  });
+
   it("edits dates in the mobile Availability panel without leaving the profile editor", () => {
     const availability = '[data-profile-section="availability"]';
     const editor = '[aria-label="Editing Availability"]';

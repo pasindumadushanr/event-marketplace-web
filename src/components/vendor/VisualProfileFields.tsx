@@ -97,6 +97,26 @@ export function VisualProfileFields({
     return (
       <>
         {field("description", "Tell customers about your business", true)}
+        <label className="visual-field">
+          Years in business (optional)
+          <input
+            name="yearsOfExperience"
+            placeholder="e.g. 5"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={Number.MAX_SAFE_INTEGER}
+            step={1}
+            value={data.profileSettings.yearsOfExperience ?? ""}
+            onChange={(event) => {
+              const input = event.currentTarget;
+              setting("yearsOfExperience", input.value === "" ? null : input.valueAsNumber);
+            }}
+          />
+          <span className="text-xs font-normal text-slate-500">
+            Enter full years, for example 2. Leave it blank to hide this from your profile.
+          </span>
+        </label>
         {(["highlights", "languages"] as const).map((key) => (
           <label key={key} className="visual-field">
             {key === "highlights"

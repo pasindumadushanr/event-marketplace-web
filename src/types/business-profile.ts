@@ -82,7 +82,7 @@ export interface FullBusinessProfile {
   rating: number;
   reviewCount: number;
   startingPrice: number;
-  yearsOfExperience: number;
+  yearsOfExperience: number | null;
   responseTime: string;
   memberSince: string; // YYYY
 
