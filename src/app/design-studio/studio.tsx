@@ -1,8 +1,18 @@
 "use client";
+import { CrosswordEditor, CrosswordGallery } from "./crossword-editor";
 import Link from "next/link";
+import Image from "next/image";
+import navbar from "@/components/home/Navbar.module.css";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
+  LayoutDashboard,
+  Layers,
+  FolderOpen,
+  Settings2,
+  CircleCheck,
+  PanelsTopLeft,
+  Clock3,
   Plus,
   ArrowLeft,
   ArrowRight,
@@ -20,16 +30,21 @@ import {
   FileUp,
   Minus,
   Download,
-  Flower2,
   ChevronRight,
 } from "lucide-react";
 import { studioRequest } from "./session";
-
-import { Board, overflow } from "./board";
+import { GuestbookEditor, GuestbookGallery } from "./guestbook";
+import { services, ServiceArt } from "./service-art";
+import { Board, TableArt, overflow } from "./board";
 import {
   type Draft,
   type Table,
   fresh,
+  artworks,
+  defaultHeader,
+  templates,
+  geometry,
+  type Template,
   layout,
   review,
   parseList,
@@ -38,9 +53,13 @@ import {
   themes,
   stages,
 } from "./engine";
-type Summary = Pick<Draft, "couple" | "venue" | "theme" | "status" | "date"> & {
+type Summary = Pick<
+  Draft,
+  "artwork" | "couple" | "venue" | "theme" | "status" | "date"
+> & {
   id: string;
   count: number;
+  isCrossword?: boolean;
 };
 type Project = { draft: Draft; revision: number; id: string };
 const root = "/design-studio",
@@ -48,11 +67,140 @@ const root = "/design-studio",
 const blank = (draft: Draft): Project => ({ draft, revision: 0, id: "" });
 const reason = (e: unknown) =>
   e instanceof Error ? e.message : "Please try again.";
+const styles = Object.keys(templates) as Template[];
+const sections = [
+  "Dashboard",
+  "Create design",
+  "All projects",
+  "Template library",
+  "Print queue",
+  "Completed orders",
+  "Settings",
+] as const;
+type Section = (typeof sections)[number];
+const icons = [
+  LayoutDashboard,
+  Plus,
+  FolderOpen,
+  Layers,
+  Printer,
+  CircleCheck,
+  Settings2,
+];
+function NewChart({ create }: { create: (project: Project) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [example, setExample] = useState(false);
+  function open(withGuests: boolean) {
+    setExample(withGuests);
+    dialog.current?.showModal();
+  }
+  const preview = fresh(15, 10, true);
+  const table = preview.tables[0];
+  return (
+    <>
+      <article className="design-preview">
+        <div className="preview-sheet" aria-hidden="true">
+          <Board draft={preview} plan={layout(preview)} />
+        </div>
+        <div>
+          <small>SC01 · Seating chart</small>
+          <h3>
+            Find Your Seat, <i>Draw Yourself</i>
+          </h3>
+          <p>
+            Each guest finds their table and draws a portrait beside their name.
+          </p>
+          <button className="primary" onClick={() => open(false)}>
+            Select design <ArrowRight />
+          </button>
+          <button onClick={() => open(true)}>
+            <BookOpen /> Try 150 guests
+          </button>
+        </div>
+      </article>
+      <dialog
+        ref={dialog}
+        className="collection"
+        aria-labelledby="choose-layout"
+      >
+        <div className="row">
+          <small className="grow">
+            SC01 · Find Your Seat, Draw Yourself {example && " · Sample"}
+          </small>
+          <button onClick={() => dialog.current?.close()}>Cancel</button>
+        </div>
+        <h2 id="choose-layout">Choose your table shape</h2>
+        <div className="layouts">
+          {styles.map((shape) => {
+            const { width, height } = geometry(shape, 10, 10, 5);
+            return (
+              <button
+                key={shape}
+                onClick={() => {
+                  dialog.current?.close();
+                  create(blank({ ...fresh(15, 10, example), template: shape }));
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox={`${-width / 2} ${-height / 2} ${width} ${height}`}
+                >
+                  <TableArt
+                    table={table}
+                    shape={shape}
+                    theme="Ivory"
+                    across={5}
+                  />
+                </svg>
+
+                <b>{shape}</b>
+                <em>{templates[shape]}</em>
+              </button>
+            );
+          })}
+        </div>
+        <p>Mix different shapes later in Tables &amp; guests.</p>
+      </dialog>
+    </>
+  );
+}
 export default function Studio({ sample = false }: { sample?: boolean }) {
   const router = useRouter();
   const [user, setUser] = useState(sample ? "Sample studio" : "");
   const [cards, setCards] = useState<Summary[]>([]);
   const [project, setProject] = useState<Project | null>(null);
+  const [section, setSection] = useState<Section>("Dashboard");
+  const [gallery, setGallery] = useState("");
+  useEffect(() => {
+    const sync = () => {
+      const hash = window.location.hash;
+      setGallery(
+        ["#draw-your-seat", "#fingerprints", "#crossword"].includes(hash)
+          ? hash
+          : "",
+      );
+      window.scrollTo(0, 0);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const [stage, setStage] = useState("");
+  const [compact, setCompact] = useState(false);
+  function go(next: Section, status = "") {
+    if (gallery) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+      setGallery("");
+    }
+    setSection(next);
+    setStage(status);
+    setFilter("");
+    window.scrollTo(0, 0);
+  }
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
@@ -113,11 +261,13 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
     setCards((current) => [
       {
         id: saved.id,
+        artwork: draft.artwork,
         couple: draft.couple,
         theme: draft.theme,
         status: draft.status,
         date: draft.date,
         venue: draft.venue,
+        isCrossword: !!draft.crossword,
         count: draft.tables.length,
       },
       ...current.filter((c) => c.id !== saved.id),
@@ -132,15 +282,44 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
       setError(reason(e));
     }
   }
-  const visible = cards.filter((c) =>
-    [c.couple, c.date, c.venue, c.status]
-      .join(" ")
-      .toLowerCase()
-      .includes(filter.toLowerCase()),
+  const visible = cards.filter(
+    (c) =>
+      (!stage || c.status === stage) &&
+      [c.couple, c.date, c.venue, c.status]
+        .join(" ")
+        .toLowerCase()
+        .includes(filter.toLowerCase()),
   );
+  const home = !gallery && section === "Dashboard";
+  const metrics = [
+    { label: "Total projects", state: "", icon: PanelsTopLeft },
+    { label: "Pending approval", state: "Proof sent", icon: Clock3 },
+    { label: "Ready to print", state: "Approved", icon: Printer },
+    { label: "Completed", state: "Delivered", icon: CircleCheck },
+  ];
+  const workList =
+    !gallery &&
+    (home ||
+      section === "All projects" ||
+      section === "Print queue" ||
+      section === "Completed orders");
   return (
-    <main className="ds">
-      {project ? (
+    <main className={project ? "ds" : "ds studio-home wedding-typography"}>
+      {project?.draft.crossword ? (
+        <CrosswordEditor
+          initial={project.draft}
+          save={(draft) => save({ ...project, draft })}
+          close={() => setProject(null)}
+          sample={sample}
+        />
+      ) : project?.draft.artwork ? (
+        <GuestbookEditor
+          initial={project.draft}
+          save={(draft) => save({ ...project, draft })}
+          close={() => setProject(null)}
+          sample={sample}
+        />
+      ) : project ? (
         <Editor
           initial={project}
           save={save}
@@ -152,12 +331,25 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
           <header>
             <div className="bar">
               <div className="brand">
-                <Flower2 /> Nakathata.lk <small>Design Studio</small>
+                <Link
+                  href="/"
+                  aria-label="Nakathata.lk home"
+                  className={navbar.goldLogo}
+                >
+                  <Image
+                    priority
+                    src="/images/brand/nakathata-gold-horizontal.svg"
+                    width={244}
+                    height={45}
+                    alt="Nakathata.lk"
+                  />
+                </Link>
+                <small>Design Studio</small>
               </div>
               <span className="grow" />
               {user && (
                 <>
-                  <span>{user}</span>
+                  <span className="studio-user">{user}</span>
                   <button onClick={logout} aria-label="Sign out">
                     <LogOut />
                   </button>
@@ -165,103 +357,255 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
               )}
             </div>
           </header>
-          <div className="wrap">
-            {sample && (
-              <p className="notice">
-                Local sample · Changes stay in this tab until refresh. Use
-                fictional names only.
-              </p>
-            )}
-            {error && (
-              <p role="alert">
-                {error} <Link href="/design-studio/login">Staff login →</Link>
-              </p>
-            )}
-            {!user ? (
-              !error && "Checking staff access…"
-            ) : (
-              <>
-                <section className="feature">
-                  <small>THE SEATING COLLECTION　 /　 SC01</small>
-                  <h1>
-                    Draw your <i>memory.</i>
-                  </h1>
-                  <p>Turn the guest list into a wedding keepsake.</p>
-                  <div className="row">
+          <div className="hub">
+            {user && (
+              <nav aria-label="Design studio">
+                {sections.map((item, i) => {
+                  const Icon = icons[i];
+                  return (
                     <button
-                      className="primary"
-                      onClick={() => setProject(blank(fresh()))}
+                      key={item}
+                      aria-current={
+                        item === (gallery ? "Template library" : section)
+                          ? "page"
+                          : undefined
+                      }
+                      onClick={() =>
+                        go(
+                          item,
+                          item === "Print queue"
+                            ? "Approved"
+                            : item === "Completed orders"
+                              ? "Delivered"
+                              : "",
+                        )
+                      }
                     >
-                      <Plus /> New seating chart
+                      <Icon />
+                      {item}
                     </button>
-                    <button
-                      onClick={() => setProject(blank(fresh(15, 10, true)))}
-                    >
-                      <BookOpen /> Try 150 guests
-                    </button>
-                  </div>
-                </section>
-                <div className="stats">
-                  {["All projects", "Draft", "Proof sent", "Approved"].map(
-                    (s, i) => (
-                      <button key={s} onClick={() => setFilter(i ? s : "")}>
-                        <small>{s}</small>
-                        <b>
-                          {i
-                            ? cards.filter((c) => c.status === s).length
-                            : cards.length}
-                        </b>
-                      </button>
-                    ),
-                  )}
-                </div>
-                <div className="row">
-                  <h2 className="grow">Wedding projects</h2>
-                  <label className="search">
-                    <Search />
-                    <input
-                      placeholder="Search projects"
-                      value={filter}
-                      onChange={(e) => setFilter(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <div className="cards">
-                  {visible.map((c) => (
-                    <article
-                      key={c.id}
-                      style={{ background: themes[c.theme][0] }}
-                    >
-                      <small>
-                        {c.status}　·　{c.count} tables
-                      </small>
-                      <h2>{c.couple || "Untitled wedding"}</h2>
-                      <p>
-                        {c.date} {c.venue}
-                      </p>
-                      <div className="row">
-                        <button disabled={working} onClick={() => open(c.id)}>
-                          Open <ArrowRight />
-                        </button>
+                  );
+                })}
+              </nav>
+            )}
+            <div className="hub-content">
+              {sample && (
+                <p className="notice">
+                  Local sample · Changes stay in this tab until refresh. Use
+                  fictional names only.
+                </p>
+              )}
+              {error && (
+                <p role="alert">
+                  {error} <Link href="/design-studio/login">Staff login →</Link>
+                </p>
+              )}
+              {!user ? (
+                !error && "Checking staff access…"
+              ) : (
+                <>
+                  {home && (
+                    <>
+                      <section className="feature">
+                        <small>Weddings &amp; events in Sri Lanka</small>
+                        <h1>
+                          Wedding <i>keepsakes.</i>
+                        </h1>
                         <button
-                          disabled={working}
-                          onClick={() => open(c.id, true)}
+                          className="primary"
+                          onClick={() => go("Create design")}
                         >
-                          <Copy /> Duplicate
+                          <Plus /> Create new design
                         </button>
+                      </section>
+                      <div className="stats">
+                        {metrics.map(({ label, state, icon: Icon }) => (
+                          <button
+                            key={label}
+                            onClick={() =>
+                              go(
+                                state === "Approved"
+                                  ? "Print queue"
+                                  : state === "Delivered"
+                                    ? "Completed orders"
+                                    : "All projects",
+                                state,
+                              )
+                            }
+                          >
+                            <Icon />
+                            <small>{label}</small>
+                            <b>
+                              {
+                                cards.filter(
+                                  (c) => !state || c.status === state,
+                                ).length
+                              }
+                            </b>
+                          </button>
+                        ))}
                       </div>
-                    </article>
-                  ))}
-                </div>
-                {!visible.length && (
-                  <p className="empty">
-                    {cards.length
-                      ? "No matching weddings."
-                      : "No saved weddings yet. Create a seating chart or try the sample above."}
-                  </p>
-                )}
-              </>
-            )}
+                    </>
+                  )}
+                  {(home || (!gallery && section === "Create design")) && (
+                    <>
+                      <h2>{home ? "Design collection" : "Choose a service"}</h2>
+                      <div className="services">
+                        {services.map((item) => (
+                          <article key={item.title}>
+                            <ServiceArt service={item} />
+                            <h3>{item.title}</h3>
+                            {item.href ? (
+                              <a
+                                className="browse-designs"
+                                href={item.href}
+                                aria-label={"View " + item.title + " designs"}
+                              >
+                                View designs <ArrowRight />
+                              </a>
+                            ) : (
+                              <small>Coming soon</small>
+                            )}
+                          </article>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {(gallery || section === "Template library") && (
+                    <>
+                      <button
+                        onClick={() => go(gallery ? section : "Dashboard")}
+                      >
+                        <ArrowLeft /> Back to {gallery ? section : "Dashboard"}
+                      </button>
+                      {(!gallery || gallery === "#crossword") && (
+                        <CrosswordGallery
+                          create={(draft) => setProject(blank(draft))}
+                        />
+                      )}
+                      {(!gallery || gallery === "#draw-your-seat") && (
+                        <>
+                          <h2>Draw Your Seat</h2>
+                          <p className="gallery-intro">
+                            Select a design first. Choose your table shape next.
+                          </p>
+                          <NewChart create={setProject} />
+                        </>
+                      )}
+                      {(!gallery || gallery === "#fingerprints") && (
+                        <GuestbookGallery
+                          choose={(artwork) =>
+                            setProject(blank({ ...fresh(0), artwork }))
+                          }
+                        />
+                      )}
+                    </>
+                  )}
+                  {!gallery && section === "Settings" && (
+                    <>
+                      <h2>Studio settings</h2>
+                      <label className="compact-setting">
+                        <input
+                          type="checkbox"
+                          checked={compact}
+                          onChange={(e) => setCompact(e.target.checked)}
+                        />{" "}
+                        Compact project list for this session
+                      </label>
+                    </>
+                  )}
+                  {workList && (
+                    <>
+                      <div className="row">
+                        <h2 className="grow">
+                          {home ? "Recent projects" : section}
+                        </h2>
+                        {home ? (
+                          <button onClick={() => go("All projects")}>
+                            View all <ArrowRight />
+                          </button>
+                        ) : (
+                          <>
+                            {section === "All projects" && (
+                              <select
+                                aria-label="Order stage"
+                                value={stage}
+                                onChange={(e) => setStage(e.target.value)}
+                              >
+                                <option value="">All stages</option>
+                                {stages.map((s) => (
+                                  <option key={s}>{s}</option>
+                                ))}
+                              </select>
+                            )}
+                            <label className="search">
+                              <Search />
+                              <input
+                                aria-label="Search projects"
+                                placeholder="Search projects"
+                                value={filter}
+                                onChange={(e) => setFilter(e.target.value)}
+                              />
+                            </label>
+                          </>
+                        )}
+                      </div>
+                      <div className={compact ? "cards condensed" : "cards"}>
+                        {(home ? visible.slice(0, 4) : visible).map((c) => (
+                          <article
+                            key={c.id}
+                            style={{ background: themes[c.theme][0] }}
+                          >
+                            {!compact && (
+                              <p style={{ color: themes[c.theme][1] }}>
+                                {c.isCrossword
+                                  ? "Wedding Crossword"
+                                  : c.artwork
+                                    ? artworks[c.artwork]
+                                    : "Draw Your Seat · " + c.theme}
+                              </p>
+                            )}
+                            <small>
+                              {c.status}　·　
+                              {c.isCrossword
+                                ? "Wedding Crossword"
+                                : c.artwork
+                                  ? "Fingerprint guestbook"
+                                  : c.count + " tables"}
+                            </small>
+                            <h2>{c.couple || "Untitled wedding"}</h2>
+                            <p>
+                              {c.date} {c.venue}
+                            </p>
+                            <div className="row">
+                              <button
+                                disabled={working}
+                                onClick={() => open(c.id)}
+                              >
+                                Open <ArrowRight />
+                              </button>
+                              <button
+                                disabled={working}
+                                onClick={() => open(c.id, true)}
+                              >
+                                <Copy /> Duplicate
+                              </button>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                      {!visible.length && (
+                        <p className="empty">
+                          {cards.length
+                            ? "No matching weddings."
+                            : "No saved weddings yet. Start with Draw Your Seat."}
+                        </p>
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </>
       )}
@@ -291,6 +635,7 @@ function Editor({
     [err, notify] = useState("");
   const [count, changeCount] = useState(15);
   const output = useRef<HTMLDivElement>(null);
+  const header = d.header ?? defaultHeader;
   const dirty = d !== initial.draft || !initial.id;
   useEffect(() => {
     if (!dirty) return;
@@ -456,6 +801,48 @@ function Editor({
                   />
                 </label>
               ))}
+              <details className="header-settings" open>
+                <summary>Text size &amp; spacing</summary>
+                {(["heading", "names", "details", "spacing"] as const).map(
+                  (key, i) => (
+                    <label key={key}>
+                      <span>
+                        {
+                          [
+                            "Heading",
+                            "Couple’s names",
+                            "Date & venue",
+                            "Line spacing",
+                          ][i]
+                        }
+                      </span>
+                      <output>{header[key]}%</output>
+                      <input
+                        type="range"
+                        min={50}
+                        max={key === "spacing" ? 200 : 150}
+                        step={5}
+                        value={header[key]}
+                        onChange={(e) =>
+                          edit({
+                            header: {
+                              ...header,
+                              [key]: e.target.valueAsNumber,
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                  ),
+                )}
+                <p>Sizes adjust to fit the space above the tables.</p>
+                <button
+                  type="button"
+                  onClick={() => edit({ header: defaultHeader })}
+                >
+                  Reset text settings
+                </button>
+              </details>
               <label>
                 Order stage
                 <select
@@ -464,6 +851,19 @@ function Editor({
                 >
                   {stages.map((s) => (
                     <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Default table layout
+                <select
+                  value={d.template ?? "Classic"}
+                  onChange={(e) =>
+                    edit({ template: e.target.value as Template })
+                  }
+                >
+                  {styles.map((shape) => (
+                    <option key={shape}>{shape}</option>
                   ))}
                 </select>
               </label>
@@ -575,6 +975,23 @@ function Editor({
                   </select>
                 </label>
               </div>
+              <label>
+                Table shape
+                <select
+                  value={table.shape ?? ""}
+                  onChange={(e) =>
+                    update({
+                      shape: (e.target.value || undefined) as
+                        Template | undefined,
+                    })
+                  }
+                >
+                  <option value="">Default · {d.template ?? "Classic"}</option>
+                  {styles.map((shape) => (
+                    <option key={shape}>{shape}</option>
+                  ))}
+                </select>
+              </label>
               <label>
                 Guest names · one per line
                 <textarea
@@ -688,7 +1105,9 @@ function Editor({
         <section className="workspace">
           <div className="row">
             <div className="grow">
-              <small>SC01 · Royal {d.theme}</small>
+              <small>
+                {d.template ?? "Classic"} · Royal {d.theme}
+              </small>
               <h2>
                 {guests} guests · {d.tables.length} tables
               </h2>

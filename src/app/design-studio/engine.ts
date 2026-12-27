@@ -1,4 +1,21 @@
-export type Table = { label: string; capacity: number; names: string[] };
+export const artworks = {
+  peacock: "Royal Peacock",
+  balloon: "Hot Air Balloon",
+  wave: "Ocean Wave",
+};
+export const templates = {
+  Classic: "Compact rows for large guest lists",
+  Round: "Guests circle the table clockwise",
+  Square: "Guests along all four sides",
+  Banquet: "Two sides of a long table",
+};
+export type Template = keyof typeof templates;
+export type Table = {
+  label: string;
+  capacity: number;
+  names: string[];
+  shape?: Template;
+};
 export const themes = {
   Ivory: ["#fffcf3", "#9a7033", "#412e20"],
   Rose: ["#fff6f7", "#a45466", "#4d2333"],
@@ -13,6 +30,11 @@ export const stages = [
   "Delivered",
 ];
 export type Draft = {
+  crossword?: import("./crossword").Puzzle;
+  artwork?: keyof typeof artworks;
+  nameSize?: number;
+  header?: { heading: number; names: number; details: number; spacing: number };
+  template?: Template;
   couple: string;
   venue: string;
   contact: string;
@@ -75,11 +97,102 @@ export function fresh(n = 15, capacity = 10, sample = false): Draft {
   };
 }
 // All geometry is in physical millimetres. Never shrink drawing slots to fit.
+export function geometry(
+  shape: Template,
+  capacity: number,
+  count: number,
+  across: number,
+) {
+  if (shape === "Round") {
+    // Place ten guests in symmetric pairs above and below the table.
+    // This keeps the widest seats on the sides, leaving room for a third row.
+    const offset = capacity === 10 ? 0.5 : 0;
+    const ring = Array.from({ length: capacity }, (_, j) => {
+      const angle = ((j + offset) * 2 * Math.PI) / capacity;
+      return { x: Math.sin(angle), y: -Math.cos(angle) };
+    });
+    // Two upright guest boxes only need clearance along ONE axis.
+    // Size the whole ring, including any seats not yet assigned.
+    let radius = 88;
+    for (let i = 0; i < capacity; i++) {
+      for (let j = 0; j < i; j++) {
+        radius = Math.max(
+          radius,
+          Math.min(
+            51 / Math.abs(ring[i].x - ring[j].x),
+            78 / Math.abs(ring[i].y - ring[j].y),
+          ),
+        );
+      }
+    }
+    radius = Math.ceil(radius);
+    const extent = (axis: "x" | "y") =>
+      Math.ceil(
+        radius * Math.max(...ring.map((point) => Math.abs(point[axis]))),
+      );
+    return {
+      width: extent("x") * 2 + 66,
+      height: extent("y") * 2 + 90,
+      seats: ring.slice(0, count).map(({ x, y }) => ({
+        x: radius * x,
+        y: radius * y - 36,
+      })),
+    };
+  }
+  if (shape === "Square") {
+    const side = squareSide(capacity);
+    const seats: { x: number; y: number }[] = [];
+    // Distribute extra seats on opposite sides first, then walk clockwise.
+    for (const edge of [0, 1, 2, 3]) {
+      const n =
+        Math.floor(capacity / 4) + Number([0, 2, 1, 3][edge] < capacity % 4);
+      for (let j = 0; j < n; j++) {
+        const pos = j - (n - 1) / 2;
+        const sign = edge < 2 ? 1 : -1;
+        seats.push(
+          edge % 2
+            ? { x: sign * (side / 2 + 30), y: sign * pos * 78 - 36 }
+            : { x: sign * pos * 51, y: -sign * (side / 2 + 42) - 36 },
+        );
+      }
+    }
+    return {
+      width: side + 124,
+      height: side + 174,
+      seats: seats.slice(0, count),
+    };
+  }
+  const long = shape === "Banquet";
+  const columns = long ? Math.ceil(capacity / 2) : across;
+  const height = long ? 210 : Math.ceil(capacity / across) * 78 + 43;
+  return {
+    width: Math.max(long ? 120 : 0, columns * 51 + 14),
+    height,
+    seats: Array.from({ length: count }, (_, j) => {
+      const row = Math.floor(j / columns);
+      const occupied = Math.min(columns, count - row * columns);
+      return {
+        x: ((j % columns) - (occupied - 1) / 2) * 51 * (long && row ? -1 : 1),
+        y: long ? (row ? 26 : -98) : 41 + row * 78 - height / 2,
+      };
+    }),
+  };
+}
+export function squareSide(capacity: number) {
+  return Math.max(
+    90,
+    Math.ceil(capacity / 4) * 51,
+    Math.floor((capacity + 1) / 4) * 78,
+  );
+}
 export function layout(d: Draft) {
   const biggest = Math.max(...d.tables.map((t) => t.capacity));
   const across = Math.min(5, Math.ceil(biggest / Math.ceil(biggest / 5)));
-  const cardW = across * 51 + 14,
-    cardH = Math.ceil(biggest / across) * 78 + 43;
+  const cards = d.tables.map((t) =>
+    geometry(t.shape ?? d.template ?? "Classic", t.capacity, 0, across),
+  );
+  const cardW = Math.max(...cards.map((c) => c.width)),
+    cardH = Math.max(...cards.map((c) => c.height));
   const options = sizes.slice(1).map((size) => {
     const [w, h] = size.split("x").map((x) => Number(x) * 304.8);
     const cols = Math.floor((w - 40 + 10) / (cardW + 10)),
@@ -107,6 +220,42 @@ export function layout(d: Draft) {
     ),
   );
   return { ...picked, cardW, cardH, across, groups, invalid: !selected.per };
+}
+export const defaultHeader = {
+  heading: 100,
+  names: 100,
+  details: 100,
+  spacing: 100,
+};
+
+// Use the tightest sheet so every printed page has matching typography.
+export function headerLayout(d: Draft, plan: ReturnType<typeof layout>) {
+  const settings = d.header ?? defaultHeader;
+  const rows = Math.ceil(
+    Math.max(...plan.groups.map((g) => g.length)) / plan.cols,
+  );
+  const firstRow = 116 + (plan.h - 152 - rows * (plan.cardH + 10) + 10) / 2;
+  const heading = Math.min((31 * settings.heading) / 100, (plan.w - 420) / 15);
+  const names = d.couple.trim() ? (60 * settings.names) / 100 : 0;
+  const details = d.date || d.venue ? (14 * settings.details) / 100 : 0;
+  const gap = (11 * settings.spacing) / 100;
+  const nameTop = 10 + gap + heading + gap;
+  const detailTop = nameTop + names + (names ? gap : 0);
+  const total = details
+    ? detailTop + details * 1.4
+    : nameTop + names - (names ? 0 : gap);
+  const available = firstRow - 28;
+  const scale = Math.min(1, available / total);
+  return {
+    top: 20 + (available - total * scale) / 2,
+    scale,
+    heading,
+    names,
+    details,
+    nameTop,
+    detailTop,
+    headingY: 10 + gap + heading * 0.76,
+  };
 }
 export function review(d: Draft) {
   const issues: string[] = [],
