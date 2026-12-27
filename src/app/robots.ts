@@ -17,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
         "/forgot-password",
         "/dashboard",
         "/invitation-studio",
+        "/design-studio",
         "/invitation-review",
       ],
     },

@@ -1,0 +1,332 @@
+@font-face {
+  font-family: StudioSinhala;
+  src: url("/apps/sri-lanka-calendar-2027/files/noto-sans-sinhala-sinhala-wght-normal.woff2");
+}
+.studio-login {
+  background:
+    linear-gradient(95deg, #492818ad, #71344540),
+    url("/images/hero/about-desktop.webp") center/cover;
+}
+.ds {
+  --line: #e7dacf;
+  --wine: #783448;
+  min-height: 100dvh;
+  background: #faf7f2;
+  color: #432c23;
+  font:
+    14px/1.55 Arial,
+    StudioSinhala,
+    sans-serif;
+}
+.ds header {
+  background: #fffdf9;
+  border-bottom: 1px solid var(--line);
+}
+.ds .bar,
+.ds .row,
+.ds .brand,
+.ds nav,
+.ds button,
+.ds a,
+.ds .search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ds .bar,
+.ds .wrap {
+  max-width: 1330px;
+  margin: auto;
+  padding: 18px 4%;
+}
+.ds .bar {
+  padding-block: 14px;
+}
+.ds .brand,
+.ds h1,
+.ds h2,
+.ds b {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.ds .brand {
+  font-size: 26px;
+  color: #805728;
+}
+.ds .brand svg {
+  width: 30px;
+  height: 30px;
+}
+.ds small {
+  display: block;
+  letter-spacing: 0.14em;
+  color: #88622d;
+  font: 600 10px/1.5 Arial;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ds .grow {
+  flex: 1;
+  min-width: 110px;
+  overflow-wrap: anywhere;
+}
+.ds button,
+.ds a {
+  border-radius: 10px;
+  padding: 10px 13px;
+  background: white;
+  border: 1px solid var(--line);
+  font-weight: 600;
+  cursor: pointer;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  transition: 0.18s;
+}
+.ds :is(button, a):hover,
+.ds button[aria-pressed="true"] {
+  border-color: #b48748;
+  box-shadow: 0 3px 12px #85492718;
+  color: var(--wine);
+}
+.ds button.primary {
+  background: var(--wine);
+  color: white;
+  border-color: var(--wine);
+}
+.ds button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ds button svg,
+.ds a svg,
+.ds label svg {
+  width: 16px;
+  height: 16px;
+}
+.ds button span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.ds .feature {
+  background:
+    linear-gradient(90deg, #fff5e3 4%, #fff4deba 43%, transparent 64%),
+    url("/images/hero/about-desktop.webp") center/cover;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(25px, 4vw, 64px);
+  margin: 14px 0 22px;
+}
+.ds h1 {
+  font-size: clamp(36px, 4.5vw, 66px);
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+.ds h1 i {
+  color: #956426;
+}
+.ds .feature p {
+  font-size: 16px;
+  margin-bottom: 26px;
+}
+.ds .stats,
+.ds .cards {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 30px;
+}
+.ds .stats button {
+  display: block;
+  text-align: left;
+  padding: 20px;
+  border-radius: 15px;
+}
+.ds b {
+  display: block;
+  font-size: 34px;
+  margin-top: 10px;
+}
+.ds h2 {
+  font-size: 25px;
+  margin: 8px 0;
+}
+.ds .cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  margin-top: 18px;
+}
+.ds article,
+.ds .empty {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.ds article p {
+  margin-bottom: 20px;
+}
+.ds .empty {
+  text-align: center;
+  border-style: dashed;
+}
+.ds .desk {
+  display: grid;
+  grid-template-columns: 365px minmax(0, 1fr);
+}
+.ds fieldset {
+  background: white;
+  padding: 20px;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+.ds fieldset > * {
+  margin: 0 0 15px;
+}
+.ds fieldset h2 {
+  margin-top: 25px;
+}
+.ds nav {
+  gap: 5px;
+}
+.ds nav button {
+  padding: 10px;
+  flex: 1;
+}
+.ds label,
+.ds summary {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+}
+.ds summary {
+  cursor: pointer;
+  color: var(--wine);
+}
+.ds .row label {
+  flex: 1;
+  min-width: 90px;
+}
+.ds input,
+.ds textarea,
+.ds select {
+  display: block;
+  font-size: 15px;
+  width: 100%;
+  background: #fffcf8;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 5px;
+  font-weight: 400;
+  color: #35251e;
+}
+.ds .row label.search {
+  max-width: 260px;
+  flex-wrap: nowrap;
+}
+.ds .workspace {
+  background:
+    radial-gradient(#dbcdbb 0.7px, transparent 1px) 0 0/16px 16px,
+    #f3eee6;
+  padding: clamp(16px, 3vw, 48px);
+  min-height: calc(100vh - 70px);
+}
+.ds .workspace p {
+  font-size: 13px;
+  margin: 6px 0 14px;
+}
+.ds .notice,
+.ds [role="alert"] {
+  padding: 10px 14px;
+  background: #fff0d4;
+  color: #713b1c;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.ds [role="alert"] {
+  background: #ffe8e7;
+  color: #83263f;
+}
+.ds .viewport {
+  overflow: auto;
+  max-height: 76vh;
+  padding: 15px;
+}
+.ds .sheets {
+  margin: auto;
+}
+.ds .sheets svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 10px 22px #53361925;
+  margin-bottom: 24px;
+}
+@media (max-width: 880px) {
+  .ds .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  .ds .workspace {
+    min-height: 0;
+    order: -1;
+  }
+  .ds .viewport {
+    max-height: 45vh;
+  }
+  .ds .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ds .feature {
+    background:
+      linear-gradient(90deg, #fff5e3fa, #fff4dec9),
+      url("/images/hero/about-mobile.webp") center/cover;
+  }
+  .ds .bar {
+    gap: 6px;
+  }
+  .ds .bar button {
+    padding: 8px;
+  }
+}
+@media print {
+  body:has(.ds .sheets)
+    :is(
+      header,
+      fieldset,
+      .workspace > :not(.viewport),
+      nextjs-portal,
+      [data-sonner-toaster]
+    ) {
+    display: none !important;
+  }
+  .ds,
+  .ds .desk,
+  .ds .workspace,
+  .ds .viewport,
+  .ds .sheets {
+    display: block !important;
+    background: none !important;
+    width: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  .ds .sheets svg {
+    width: 100%;
+    height: auto;
+    box-shadow: none;
+    margin: 0;
+    break-inside: avoid;
+    break-after: page;
+    print-color-adjust: exact;
+  }
+  .ds .sheets svg:last-child {
+    break-after: auto;
+  }
+}

@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
       "forgot-password",
       "dashboard",
       "invitation-studio",
+      "design-studio",
       "invitation-review",
       "wedding",
       "invitation-assets",

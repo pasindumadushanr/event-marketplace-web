@@ -53,6 +53,6 @@ export function PlatformAnalytics() {
   const settings = usePlatformSettings();
   const ready = useContext(AnalyticsReady);
   const id = analyticsId(settings, process.env.NEXT_PUBLIC_GA_ID);
-  const privateInvitation = ['/invitation-studio', '/invitation-review', '/wedding/'].some(prefix => pathname.startsWith(prefix));
+  const privateInvitation = ['/design-studio', '/invitation-studio', '/invitation-review', '/wedding/'].some(prefix => pathname.startsWith(prefix));
   return ready && id && !privateInvitation ? <GoogleAnalytics key={id} gaId={id} /> : null;
 }
