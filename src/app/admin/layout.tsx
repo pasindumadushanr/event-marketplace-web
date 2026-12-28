@@ -63,6 +63,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         icon: Users,
         children: [
           { href: "/admin/users", label: "All Users" },
+          { href: "/admin/users/staff", label: "Staff Management" },
           { href: "/admin/users/customers", label: "Customers" },
           { href: "/admin/users/vendors", label: "Vendors" },
           { href: "/admin/users/admins", label: "Admins" },

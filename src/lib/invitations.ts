@@ -112,7 +112,7 @@ export async function studioRequest(path: string, init: RequestInit = {}) {
   );
   const value = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 401 && token) {
+    if ((response.status === 401 || response.status === 403) && token) {
       sessionStorage.removeItem("invitationStudioToken");
       window.dispatchEvent(new Event("invitation-session-expired"));
     }

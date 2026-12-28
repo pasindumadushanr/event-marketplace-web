@@ -77,6 +77,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     (accessToken: string, refreshToken: string, userData: any) => {
+      const studio = sessionStorage.getItem("studioReturn");
+      sessionStorage.removeItem("studioReturn");
+      sessionStorage.removeItem("designStudioToken");
+      sessionStorage.removeItem("invitationStudioToken");
       localStorage.setItem("accessToken", accessToken);
       localStorage.setItem("refreshToken", refreshToken);
       localStorage.setItem("user", JSON.stringify(userData));
@@ -91,13 +95,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else if (userData.roleName === "VENDOR") {
         router.push("/vendor");
       } else {
-        router.push("/account"); // default fallback if dashboard doesn't exist for customer
+        router.push(studio === "design" || studio === "invitation" ? "/"+studio+"-studio/login" : "/account");
       }
     },
     [router],
   );
 
   const logout = useCallback(() => {
+    sessionStorage.removeItem("designStudioToken");
+    sessionStorage.removeItem("invitationStudioToken");
     const token = localStorage.getItem("accessToken");
     if (token)
       void api

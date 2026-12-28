@@ -1,4 +1,5 @@
 "use client";
+import CustomerStudio from "@/components/auth/customer-studio";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ export default function StudioLogin() {
     setBusy(true);
     setError("");
     try {
+      sessionStorage.removeItem("designStudioToken");
       const value = await studioRequest(
         userId ? "/auth/verify-admin-login" : "/auth/login",
         {
@@ -55,6 +57,8 @@ export default function StudioLogin() {
         <p className="mt-3 text-sm text-stone-600">
           Personalised seating charts · Team sign in
         </p>
+        {!userId && <CustomerStudio studio="design" />}
+        <h2 className="mt-6 text-sm font-semibold text-stone-700">Staff password sign-in</h2>
         <form className="mt-7 space-y-5" onSubmit={submit}>
           {userId ? (
             <label className="block text-sm">
@@ -118,8 +122,7 @@ export default function StudioLogin() {
           </button>
         </form>
         <p className="mt-6 text-xs text-stone-500">
-          Authorised Design Studio staff only. Customer accounts cannot sign in
-          here.
+          Access is restricted to approved team members.
         </p>
         {process.env.NODE_ENV === "development" && (
           <Link className="block mt-5 underline" href="/design-studio/demo">

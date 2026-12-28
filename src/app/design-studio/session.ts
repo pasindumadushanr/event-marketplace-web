@@ -20,7 +20,7 @@ export async function studioRequest(path: string, init: RequestInit = {}) {
   );
   const value = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith("/auth/")) {
+    if ((response.status === 401 || response.status === 403) && !path.startsWith("/auth/")) {
       sessionStorage.removeItem("designStudioToken");
       window.dispatchEvent(new Event("design-session-expired"));
     }

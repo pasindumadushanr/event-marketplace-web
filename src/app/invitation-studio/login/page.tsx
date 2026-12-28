@@ -1,4 +1,5 @@
 "use client";
+import CustomerStudio from "@/components/auth/customer-studio";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { studioRequest, studioRoles } from "@/lib/invitations";
@@ -16,6 +17,7 @@ export default function StudioLogin() {
     setBusy(true);
     setError("");
     try {
+      sessionStorage.removeItem("invitationStudioToken");
       const value = await studioRequest(
         userId ? "/auth/verify-admin-login" : "/auth/login",
         {
@@ -56,6 +58,8 @@ export default function StudioLogin() {
         <p className="mt-3 text-sm text-stone-600">
           A little workspace for beautiful beginnings.
         </p>
+        {!userId && <CustomerStudio studio="invitation" />}
+        <h2 className="mt-6 text-sm font-semibold text-stone-700">Staff password sign-in</h2>
         <form className="mt-7 space-y-5" onSubmit={submit}>
           {userId ? (
             <label className="block text-sm">
@@ -117,8 +121,7 @@ export default function StudioLogin() {
           </button>
         </form>
         <p className="mt-6 text-xs text-stone-500">
-          Invitation staff and approved website administrators only. Customer
-          accounts cannot sign in here.
+          Access is restricted to approved team members.
         </p>
       </section>
     </main>
