@@ -137,7 +137,7 @@ function DocumentFooter() {
 }
 function Paper({ draft: d }: { draft: Draft }) {
   const doc = d.doc!,
-    hasCrew = doc.tasks.some(t => t.lead.trim() || t.notes.trim()),
+    extras = Number(!!doc.showLead) + Number(!!doc.showDetails),
     timeline = doc.kind === "Wedding Timeline";
   if (doc.kind === "Wedding Agenda")
     return (
@@ -197,13 +197,13 @@ function Paper({ draft: d }: { draft: Draft }) {
         <table>
           <thead>
             <tr>
-              <th style={{ width: hasCrew?"21%":"30%" }}>Time</th>
-              <th style={{ width: hasCrew?"29%":"70%" }}>Activity</th>
-              {hasCrew && <><th style={{ width: "21%" }}>Lead</th>
-              <th>Details</th></>}
+              <th style={{ width: extras === 2 ? "21%" : "30%" }}>Time</th>
+              <th>Activity</th>
+              {doc.showLead && <th style={{width: extras === 2 ? "21%" : "28%"}}>Lead</th>}
+              {doc.showDetails && <th style={{width: extras === 2 ? "29%" : "34%"}}>Details</th>}
             </tr>
           </thead>
-          <ProgrammeRows doc={doc} hasCrew={hasCrew} />
+          <ProgrammeRows doc={doc} />
         </table>
       ) : doc.kind === "Payment Receipt" ? (
         <>

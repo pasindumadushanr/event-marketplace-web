@@ -31,7 +31,9 @@ function table(rows: HTMLTableRowElement[], kind: string) {
     kind === "Wedding Agenda" || (kind==="Wedding Timeline" && rows[0].cells.length===2)
       ? [2700, 6824]
       : kind === "Wedding Timeline"
-        ? [1580, 2860, 2110, 2974]
+        ? rows[0].cells.length === 3
+          ? [2700, 3824, 3000]
+          : [1580, 2860, 2110, 2974]
         : kind === "Wedding Budget Planner"
           ? [2954, 2190, 2190, 2190]
           : numeric

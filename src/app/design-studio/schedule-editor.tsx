@@ -11,14 +11,10 @@ function clock(s: string) {
 function range(t: Task) {
   return clock(t.time) + (t.end ? " – " + clock(t.end) : "");
 }
-export function ProgrammeRows({
-  doc,
-  hasCrew = false,
-}: {
-  doc: StudioDoc;
-  hasCrew?: boolean;
-}) {
+export function ProgrammeRows({doc}: {doc: StudioDoc}) {
   const agenda = doc.kind === "Wedding Agenda";
+  const lead = !agenda && !!doc.showLead;
+  const details = !agenda && !!doc.showDetails;
   return (
     <tbody
       className={doc.tasks.length > 20 ? "programme-entry-long" : undefined}
@@ -26,7 +22,7 @@ export function ProgrammeRows({
       {(doc.manualOrder ? doc.tasks : schedule(doc.tasks)).map((t, i) =>
         t.kind ? (
           <tr key={i} className={"programme-" + t.kind}>
-            <td colSpan={hasCrew ? 4 : 2}>
+            <td colSpan={2 + Number(lead) + Number(details)}>
               {t.kind === "note" ? "• " : ""}
               {t.activity}
             </td>
@@ -38,12 +34,8 @@ export function ProgrammeRows({
           >
             <td>{range(t)}</td>
             <td>{agenda ? t.activity : <strong>{t.activity}</strong>}</td>
-            {hasCrew && (
-              <>
-                <td>{t.lead}</td>
-                <td>{t.notes}</td>
-              </>
-            )}
+            {lead && <td>{t.lead}</td>}
+            {details && <td>{t.notes}</td>}
           </tr>
         ),
       )}
@@ -86,6 +78,20 @@ export function ScheduleEditor({ doc, change, apply }: Props) {
           <ClipboardPaste /> Smart Import
         </button>
       </div>
+      {!agenda && (
+        <div className="row">
+          <label className="crew-toggle">
+            <input type="checkbox" checked={!!doc.showLead}
+              onChange={(e) => change({ showLead: e.target.checked })} />
+            Show Lead
+          </label>
+          <label className="crew-toggle">
+            <input type="checkbox" checked={!!doc.showDetails}
+              onChange={(e) => change({ showDetails: e.target.checked })} />
+            Show Details
+          </label>
+        </div>
+      )}
       {open && (
         <div className="doc-entry programme-import">
           <label>
@@ -247,24 +253,24 @@ export function ScheduleEditor({ doc, change, apply }: Props) {
                 onChange={(e) => patch({ activity: e.target.value })}
               />
             </label>
-            {!t.kind && !agenda && (
+            {!t.kind && !agenda && (doc.showLead || doc.showDetails) && (
               <div className="row">
-                <label>
+                {doc.showLead && <label>
                   Lead
                   <input
                     maxLength={80}
                     value={t.lead}
                     onChange={(e) => patch({ lead: e.target.value })}
                   />
-                </label>
-                <label>
+                </label>}
+                {doc.showDetails && <label>
                   Details / location
                   <input
                     maxLength={200}
                     value={t.notes}
                     onChange={(e) => patch({ notes: e.target.value })}
                   />
-                </label>
+                </label>}
               </div>
             )}
             <div className="row">

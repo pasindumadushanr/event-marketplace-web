@@ -103,6 +103,8 @@ export type Task = {
 export type Item = { description: string; quantity: string; rate: string };
 export type StudioDoc = {
   manualOrder?: boolean;
+  showLead?: boolean;
+  showDetails?: boolean;
   agendaDesign?: import("./agenda-art").AgendaDesign;
   weddingId?: string;
   entries?: Entry[];
