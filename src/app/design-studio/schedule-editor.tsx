@@ -16,9 +16,7 @@ export function ProgrammeRows({doc}: {doc: StudioDoc}) {
   const lead = !agenda && !!doc.showLead;
   const details = !agenda && !!doc.showDetails;
   return (
-    <tbody
-      className={doc.tasks.length > 20 ? "programme-entry-long" : undefined}
-    >
+    <tbody>
       {(doc.manualOrder ? doc.tasks : schedule(doc.tasks)).map((t, i) =>
         t.kind ? (
           <tr key={i} className={"programme-" + t.kind}>

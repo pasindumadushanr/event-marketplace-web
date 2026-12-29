@@ -154,16 +154,10 @@ async function imageFile(paper: HTMLElement) {
       }),
     );
     await document.fonts.ready;
-    const height = copy.scrollHeight;
-    const pixelRatio = Math.min(
-      2,
-      15500 / height,
-      Math.sqrt(15000000 / (794 * height)),
-    );
     const blob = await toBlob(copy, {
-      height,
+      height: 1123,
       width: 794,
-      pixelRatio,
+      pixelRatio: 2,
       backgroundColor: "#fff",
       skipFonts: true,
     });
@@ -178,8 +172,10 @@ export async function downloadDocument(
   paper: HTMLElement,
   d: Draft,
   format: "docx" | "png",
+  pages: HTMLElement[],
 ) {
   let blob: Blob;
+  let extension: string = format;
   if (format === "docx") {
     const response = await fetch("/Nakathata-Professional-A4.docx");
     if (!response.ok) throw Error("Letterhead could not load.");
@@ -193,13 +189,24 @@ export async function downloadDocument(
     blob = new Blob([new Uint8Array(data)], {
       type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     });
-  } else blob = await imageFile(paper);
+  } else if (pages.length === 1) {
+    blob = await imageFile(pages[0]);
+  } else {
+    const files: Record<string, Uint8Array> = {};
+    for (const [index, page] of pages.entries()) {
+      const image = await imageFile(page);
+      files["page-" + String(index + 1).padStart(2, "0") + ".png"] =
+        new Uint8Array(await image.arrayBuffer());
+    }
+    extension = "zip";
+    blob = new Blob([new Uint8Array(zipSync(files, { level: 0 }))], {type:"application/zip"});
+  }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download =
     (d.doc!.kind + "-" + d.doc!.number).replace(/[^a-z0-9_-]+/gi, "-") +
     "." +
-    format;
+    extension;
   document.body.append(link);
   link.click();
   link.remove();

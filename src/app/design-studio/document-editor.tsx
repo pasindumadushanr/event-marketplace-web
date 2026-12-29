@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
+import { layouts, paginate, type Layout } from "./pagination";
 import Image from "next/image";
 import { agendaDesigns, agendaArt, type AgendaDesign } from "./agenda-art";
 import { PlanPaper, PlanFields } from "./planning";
@@ -176,6 +177,7 @@ function Paper({ draft: d }: { draft: Draft }) {
       <div className="doc-mast">
         <Image
           unoptimized
+          loading="eager"
           src="/images/brand/nakathata-gold-horizontal.svg"
           alt="Nakathata.lk"
           width={205}
@@ -265,7 +267,10 @@ export function DocumentEditor({
 }) {
   const [d, set] = useState(initial),
     [exporting, setExporting] = useState<"docx" | "png" | null>(null),
-    preview = useRef<HTMLElement>(null),
+    original = useRef<HTMLDivElement>(null),
+    preview = useRef<HTMLDivElement>(null),
+    [layout, setLayout] = useState<Layout>("auto"),
+    [result, setResult] = useState({ count: 1, blocked: false }),
     [busy, wait] = useState(false),
     [error, warn] = useState("");
   const doc = d.doc!,
@@ -273,6 +278,31 @@ export function DocumentEditor({
     timeline = doc.kind === "Wedding Timeline" || agenda,
     receipt = doc.kind === "Payment Receipt",
     dirty = !saved || d !== initial;
+  useLayoutEffect(() => {
+    const output = preview.current!;
+    const source = original.current!.firstElementChild as HTMLElement;
+    let active = true;
+    function refresh() {
+      if (!active) return;
+      const next = paginate(source, output, layout);
+      setResult(old => old.count === next.count && old.blocked === next.blocked ? old : next);
+    }
+    refresh();
+    document.fonts.ready.then(refresh);
+    document.fonts.addEventListener("loadingdone", refresh);
+    return () => {
+      active = false;
+      document.fonts.removeEventListener("loadingdone", refresh);
+    };
+  }, [d, layout]);
+  useLayoutEffect(() => {
+    const output = preview.current!;
+    const fit = () => output.style.setProperty("--scale", String(Math.min(1, output.clientWidth / 794)));
+    fit();
+    const resize = new ResizeObserver(fit);
+    resize.observe(output);
+    return () => resize.disconnect();
+  }, []);
   const problem = !d.couple.trim()
     ? "Add the couple or client name."
     : timeline && !d.date
@@ -302,9 +332,10 @@ export function DocumentEditor({
     try {
       const { downloadDocument } = await import("./document-download");
       await downloadDocument(
-        preview.current!.querySelector<HTMLElement>(".doc-paper")!,
+        original.current!.firstElementChild as HTMLElement,
         d,
         format,
+        Array.from(preview.current!.querySelectorAll<HTMLElement>(".doc-paper")),
       );
     } catch {
       warn("Download failed. Please retry or use Print / Save PDF.");
@@ -346,7 +377,7 @@ export function DocumentEditor({
   }
   return (
     <div className="docs">
-      <style>{agenda ? "@page {size: A4 portrait; margin: 10mm 0 13mm;}" : "@page {size: A4 portrait; margin: 14mm;}"}</style>
+      <style>{"@page {size: A4 portrait; margin: 0;}"}</style>
       <header>
         <div className="bar">
           <button
@@ -371,12 +402,12 @@ export function DocumentEditor({
           <button disabled={busy} onClick={() => download("docx")}>
             <Download /> {exporting === "docx" ? "Preparing…" : "Word (.docx)"}
           </button>
-          <button disabled={busy} onClick={() => download("png")}>
-            <Download /> {exporting === "png" ? "Preparing…" : "Image (.png)"}
+          <button disabled={busy || result.blocked} onClick={() => download("png")}>
+            <Download /> {exporting === "png" ? "Preparing…" : result.count > 1 ? "PNG pages (.zip)" : "Image (.png)"}
           </button>
           <button
             className="primary"
-            disabled={busy}
+            disabled={busy || result.blocked}
             onClick={async () => {
               if (problem) return warn(problem);
               await document.fonts.ready;
@@ -396,6 +427,21 @@ export function DocumentEditor({
               refresh.
             </p>
           )}
+          <label>
+            A4 layout · Print / PDF / PNG
+            <select value={layout} onChange={e => setLayout(e.target.value as Layout)}>
+              {Object.entries(layouts).map(([key, label]) =>
+                <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+          <div className="layout-status" role="status">
+            <strong>A4 · {result.count} {result.count === 1 ? "page" : "pages"}</strong>
+            {result.blocked ? "Shorten long notes or entries to fit A4 before printing."
+              : layout === "single" && result.count > 1 ? "Too much for one readable page. Split automatically."
+              : layout === "multi" ? "Full-size text. Extra pages added as needed."
+              : layout === "single" ? "Fitted to one page with a minimum text size."
+              : "Spacing adjusts first. Longer documents continue on the next page."}
+          </div>
           <h2>
             {timeline || isPlan(doc.kind)
               ? "Wedding details"
@@ -542,8 +588,9 @@ export function DocumentEditor({
             </>
           )}
         </fieldset>
-        <section className="doc-view" ref={preview}>
-          <Paper draft={d} />
+        <section className="doc-view">
+          <div ref={original} className="page-source" aria-hidden="true"><Paper draft={d} /></div>
+          <div ref={preview} className="page-stack" />
         </section>
       </div>
     </div>
