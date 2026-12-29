@@ -23,12 +23,12 @@ function paragraph(
  <w:r><w:rPr><w:rFonts w:ascii="${size > 26 ? "Georgia" : "Calibri"}" w:hAnsi="${size > 26 ? "Georgia" : "Calibri"}" w:cs="Iskoola Pota"/>${bold ? "<w:b/>" : ""}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xml}</w:t></w:r></w:p>`;
 }
 
-function table(rows: string[][], kind: string) {
+function table(rows: HTMLTableRowElement[], kind: string) {
   const numeric = ["Wedding Budget Planner", "Invoice", "Quotation"].includes(
     kind,
   );
   const widths =
-    kind === "Wedding Agenda"
+    kind === "Wedding Agenda" || (kind==="Wedding Timeline" && rows[0].cells.length===2)
       ? [2700, 6824]
       : kind === "Wedding Timeline"
         ? [1580, 2860, 2110, 2974]
@@ -40,10 +40,13 @@ function table(rows: string[][], kind: string) {
   const grid = widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("");
   const body = rows
     .map((row, i) => {
-      const cells = row
+      const section = row.classList.contains("programme-section");
+      const note = row.classList.contains("programme-note");
+      const highlight = row.classList.contains("programme-highlight");
+      const cells = Array.from(row.cells)
         .map(
-          (text, j) =>
-            `<w:tc><w:tcPr><w:tcW w:w="${widths[j]}" w:type="dxa"/>${!i ? '<w:shd w:fill="FAF1E1"/>' : ""}</w:tcPr>${paragraph(text, 20, !i ? "784928" : "412E20", !i, numeric && j > 0, true)}</w:tc>`,
+          (cell, j) =>
+            `<w:tc><w:tcPr><w:tcW w:w="${section||note?9524:widths[j]}" w:type="dxa"/>${section||note?'<w:gridSpan w:val="'+widths.length+'"/>':""}${section?'<w:shd w:fill="F3DEB7"/>':highlight?'<w:shd w:fill="FFF4E3"/>':!i ? '<w:shd w:fill="FAF1E1"/>' : ""}</w:tcPr>${paragraph(cell.textContent||"", 20, section||highlight?"813D51":!i ? "784928" : "412E20", !i||section||highlight, numeric && j > 0, true)}</w:tc>`,
         )
         .join("");
       return `<w:tr><w:trPr><w:cantSplit/>${i ? "" : "<w:tblHeader/>"}</w:trPr>${cells}</w:tr>`;
@@ -110,9 +113,7 @@ export function wordBytes(
         true,
       );
     } else if (node.tagName === "TABLE") {
-      const rows = Array.from((node as HTMLTableElement).rows, (r) =>
-        Array.from(r.cells, (c) => c.textContent || ""),
-      );
+      const rows = Array.from((node as HTMLTableElement).rows);
       body += table(rows, draft.doc!.kind);
     } else if (node.tagName === "H1")
       body += paragraph(text, 42, "813D51", true);

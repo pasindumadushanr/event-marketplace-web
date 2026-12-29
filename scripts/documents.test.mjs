@@ -1,6 +1,20 @@
 import test from "node:test";
+import {parseSchedule} from "../src/app/design-studio/schedule-import.ts";
 import assert from "node:assert/strict";
 import {budget, entry, checkDoc, convert, localDate, money, newDoc, schedule, total} from "../src/app/design-studio/documents.ts";
+
+test("WhatsApp import keeps sections, time ranges, noon and bullets in order",()=>{
+ const result=parseSchedule("**A & B | WEDDING DAY TIMELINE**\n30.12.2026 • Hall\n**Morning Ceremony**\n9:40–10:05 AM – Poruwa\n**Reception**\n12:20 PM – Dance\n1:00–2:00 PM – Change\n• Music\n**2:05 PM – Cake**");
+ assert.deepEqual(result.errors,[]);
+ assert.deepEqual(result.details,{couple:"A & B",date:"2026-12-30",venue:"Hall"});
+ const t=result.tasks;
+ assert.deepEqual(t.map(x=>x.time),["","09:40","","12:20","13:00","","14:05"]);
+ assert.equal(t[4].end,"14:00");
+ assert.deepEqual(schedule([t[0],t[1],t[2],t[4],t[5],t[3],t[6]]),t);
+ assert.ok(parseSchedule("25:00 – Arrival").errors.length);
+ assert.ok(parseSchedule("9:30 AM – Ceremony\nUnexpected text").errors.length);
+ assert.ok(parseSchedule("2:00–1:00 PM – Change").errors.length);
+});
 
 test("budget uses estimates only for missing actuals and subtracts advances",()=>{
  const doc=newDoc("Wedding Budget Planner");

@@ -1,3 +1,27 @@
+.ds .programme-entry .row {align-items:center;gap:6px}
+.ds .programme-entry .row label {flex:1;min-width:0}
+.ds .programme-entry .row select {width:auto;flex:1;min-width:0}
+.ds .programme-entry button {min-height:34px;padding:7px 10px}
+.ds .programme-entry.section {background:#fff1d7;color:#783448}
+.ds .programme-entry.note {background:white}
+.ds .programme-import {display:grid;gap:12px}
+.programme-review {max-height:220px;overflow:auto;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.programme-review [role=alert] {color:#982a41}
+.ds .doc-paper .programme-section td,
+.ds .doc-paper .programme-note td {text-align:left;width:auto;white-space:normal}
+.ds .doc-paper .programme-section td {background:#f3deb7;color:#783448;font:bold 1.1em Georgia,serif;letter-spacing:.04em}
+.ds .doc-paper .programme-note td {font-style:italic;color:#65513f;padding-left:6%;font-weight:400}
+.ds .doc-paper .programme-highlight td {background:#fff4e3;color:#813d51;font-weight:700}
+.programme-section {break-after:avoid}
+.programme-note {break-before:avoid}
+.ds .guest-agenda tbody td:first-child {white-space:normal}
+.ds .doc-paper:has(.programme-entry-long) :is(td,th) {font-size:13px;line-height:1.22;padding:3px 6px}
+.ds .doc-paper:has(.programme-entry-long) h1 {font-size:26px;margin:12px 0 4px}
+.ds .doc-paper:has(.programme-entry-long) h2 {font-size:20px;margin-bottom:4px}
+.ds .doc-paper:has(.programme-entry-long) table {margin:12px 0}
+.ds .doc-paper:has(.programme-entry-long) .doc-end {padding-top:8px}
+.ds .doc-paper:not(.guest-agenda):has(.programme-entry-long) .doc-end {margin-top:12px}
+.ds .doc-paper:has(.programme-entry-long) .programme-note td {padding-left:5%}
 .doc-paper .cost-sheet :is(td, th):not(:first-child) {
   text-align: right;
   font-variant-numeric: tabular-nums;

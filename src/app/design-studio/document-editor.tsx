@@ -29,15 +29,14 @@ import {
   localDate,
   convert,
   checkDoc,
-  emptyTask,
   emptyItem,
-  schedule,
   money,
   line,
   cents,
   total,
   type StudioDoc,
 } from "./documents";
+import { ProgrammeRows, ScheduleEditor } from "./schedule-editor";
 import "./documents.css";
 
 type Create = (draft: Draft) => void;
@@ -127,11 +126,6 @@ function displayDate(date: string) {
       })
     : "";
 }
-function clock(s: string) {
-  if (!s) return "—";
-  const h = Number(s.slice(0, 2));
-  return (h % 12 || 12) + s.slice(2) + (h >= 12 ? " PM" : " AM");
-}
 function DocumentFooter() {
   return (
     <div className="doc-end">
@@ -143,6 +137,7 @@ function DocumentFooter() {
 }
 function Paper({ draft: d }: { draft: Draft }) {
   const doc = d.doc!,
+    hasCrew = doc.tasks.some(t => t.lead.trim() || t.notes.trim()),
     timeline = doc.kind === "Wedding Timeline";
   if (doc.kind === "Wedding Agenda")
     return (
@@ -170,14 +165,7 @@ function Paper({ draft: d }: { draft: Draft }) {
               <th>Programme</th>
             </tr>
           </thead>
-          <tbody>
-            {schedule(doc.tasks).map(({ time, activity }, i) => (
-              <tr key={i}>
-                <td>{clock(time)}</td>
-                <td>{activity}</td>
-              </tr>
-            ))}
-          </tbody>
+          <ProgrammeRows doc={doc} />
         </table>
         {doc.notes && <div className="doc-notes">{doc.notes}</div>}
         <DocumentFooter />
@@ -209,24 +197,13 @@ function Paper({ draft: d }: { draft: Draft }) {
         <table>
           <thead>
             <tr>
-              <th style={{ width: "21%" }}>Time</th>
-              <th style={{ width: "29%" }}>Activity</th>
-              <th style={{ width: "21%" }}>Lead</th>
-              <th>Details</th>
+              <th style={{ width: hasCrew?"21%":"30%" }}>Time</th>
+              <th style={{ width: hasCrew?"29%":"70%" }}>Activity</th>
+              {hasCrew && <><th style={{ width: "21%" }}>Lead</th>
+              <th>Details</th></>}
             </tr>
           </thead>
-          <tbody>
-            {schedule(doc.tasks).map((t, i) => (
-              <tr key={i}>
-                <td>{clock(t.time)}</td>
-                <td>
-                  <strong>{t.activity}</strong>
-                </td>
-                <td>{t.lead}</td>
-                <td>{t.notes}</td>
-              </tr>
-            ))}
-          </tbody>
+          <ProgrammeRows doc={doc} hasCrew={hasCrew} />
         </table>
       ) : doc.kind === "Payment Receipt" ? (
         <>
@@ -475,100 +452,7 @@ export function DocumentEditor({
             />
           ) : timeline ? (
             <>
-              <div className="row">
-                <h2 className="grow">
-                  {agenda ? "Guest programme" : "Run of show"}
-                </h2>
-                <button onClick={() => change({ tasks: schedule(doc.tasks) })}>
-                  Sort by time
-                </button>
-              </div>
-              <p>
-                Check the sample times against the couple’s confirmed schedule.
-                Preview sorts by time automatically.
-              </p>
-              {doc.tasks.map((t, i) => {
-                const patch = (p: Partial<typeof t>) =>
-                  change({
-                    tasks: doc.tasks.map((v, j) =>
-                      i === j ? { ...v, ...p } : v,
-                    ),
-                  });
-                return (
-                  <div className="doc-entry" key={i}>
-                    <div className="row">
-                      {field(
-                        "Time",
-                        t.time,
-                        (time) => patch({ time }),
-                        5,
-                        "time",
-                      )}
-                      {field(
-                        agenda ? "Programme" : "Activity",
-                        t.activity,
-                        (activity) => patch({ activity }),
-                        100,
-                      )}
-                      <button
-                        aria-label={"Remove event " + (i + 1)}
-                        onClick={() =>
-                          change({ tasks: doc.tasks.filter((_, j) => j !== i) })
-                        }
-                      >
-                        <Trash2 />
-                      </button>
-                    </div>
-                    {!agenda && (
-                      <div className="row">
-                        {field("Lead", t.lead, (lead) => patch({ lead }))}
-                        {field(
-                          "Details / location",
-                          t.notes,
-                          (notes) => patch({ notes }),
-                          200,
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              <div className="row">
-                <button
-                  disabled={doc.tasks.length >= 80}
-                  onClick={() => change({ tasks: [...doc.tasks, emptyTask()] })}
-                >
-                  <Plus />
-                  Add event
-                </button>
-                <button
-                  onClick={() => {
-                    if (
-                      confirm(
-                        "Clear all events and start with a blank schedule?",
-                      )
-                    )
-                      change({ tasks: [emptyTask()] });
-                  }}
-                >
-                  Start blank
-                </button>
-              </div>
-            </>
-          ) : receipt ? (
-            <>
-              {field(
-                "Amount received (LKR)",
-                doc.paid,
-                (paid) => change({ paid }),
-                12,
-              )}
-              {field(
-                "Payment method",
-                doc.method,
-                (method) => change({ method }),
-                60,
-              )}
+              <ScheduleEditor doc={doc} change={change} apply={(tasks,details)=>edit({...details,doc:{...doc,tasks,manualOrder:true}})} />
             </>
           ) : (
             <>

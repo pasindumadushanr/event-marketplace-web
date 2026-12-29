@@ -92,6 +92,9 @@ export const kinds = [
 ] as const;
 export type Kind = (typeof kinds)[number];
 export type Task = {
+  kind?: "section" | "note";
+  end?: string;
+  highlight?: boolean;
   time: string;
   activity: string;
   lead: string;
@@ -99,6 +102,7 @@ export type Task = {
 };
 export type Item = { description: string; quantity: string; rate: string };
 export type StudioDoc = {
+  manualOrder?: boolean;
   agendaDesign?: import("./agenda-art").AgendaDesign;
   weddingId?: string;
   entries?: Entry[];
@@ -212,9 +216,24 @@ export function convert(doc: StudioDoc) {
   };
 }
 export function schedule(tasks: Task[]) {
-  return [...tasks].sort((a, b) =>
-    (a.time || "99:99").localeCompare(b.time || "99:99"),
-  );
+  const sorted: Task[] = [];
+  const groups: Task[][] = [];
+  function flush() {
+    groups.sort(([a], [b]) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+    sorted.push(...groups.flat());
+    groups.length = 0;
+  }
+  for (const task of tasks) {
+    if (task.kind === "section") {
+      flush();
+      sorted.push(task);
+    } else if (task.kind === "note") {
+      if (groups.length) groups[groups.length - 1].push(task);
+      else sorted.push(task);
+    } else groups.push([task]);
+  }
+  flush();
+  return sorted;
 }
 export function cents(value: string) {
   if (!/^\d{1,9}(\.\d{1,2})?$/.test(value)) return NaN;
@@ -261,11 +280,15 @@ export function checkDoc(doc: StudioDoc) {
     )
       return "Assign each duty to a team member.";
   } else if (doc.kind === "Wedding Timeline" || doc.kind === "Wedding Agenda") {
-    if (
-      !doc.tasks.length ||
-      doc.tasks.some((t) => !t.time || !t.activity.trim())
-    )
-      return "Add a time and activity for each event.";
+    if (!doc.tasks.some(t => !t.kind)) return "Add at least one timed event.";
+    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/;
+    for (const [i,t] of doc.tasks.entries()) {
+      if (!t.activity.trim()) return "Add text to row " + (i+1) + ".";
+      if (t.kind) continue;
+      if (!validTime.test(t.time)) return "Add a start time to row " + (i+1) + ".";
+      if (t.end && (!validTime.test(t.end) || t.end <= t.time))
+        return "End time must be after the start time on row " + (i+1) + ".";
+    }
   } else if (doc.kind === "Payment Receipt") {
     if (!(cents(doc.paid) > 0) || !doc.method.trim())
       return "Enter the amount actually received and payment method.";
