@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   fresh,
+  faceGrid,
+  sizes,
   geometry,
   headerLayout,
   templates,
@@ -96,6 +98,61 @@ test("preserves physical sizing and order across split boards", () => {
     }
   assert.equal(layout(fresh(15, 10)).size, "5x3");
   assert.equal(layout(fresh(50, 10)).pages, 2);
+});
+test("portrait reflows the same 150 guests on one upright board", () => {
+  const d = { ...fresh(15, 10, true), size: "5x3" };
+  const p = layout({ ...d, orientation: "Portrait" });
+  assert.deepEqual([p.size, p.cols, p.groups.length], ["3x5", 3, 1]);
+  assert.equal(Math.ceil(p.groups[0].length / p.cols), 5);
+  assert.deepEqual([p.w, p.h], [layout(d).h, layout(d).w]);
+  assert.deepEqual(p.groups.flat(), d.tables);
+  assert.deepEqual(layout({ ...d, orientation: "Landscape" }), layout(d));
+  for (const template of Object.keys(templates)) {
+    const plan = layout({ ...d, template, size: "Auto", orientation: "Portrait" });
+    assert.ok(plan.h > plan.w);
+    assert.ok(plan.cols * (plan.cardW + 10) - 10 <= plan.w - 40);
+    assert.ok(plan.rows * (plan.cardH + 10) - 10 <= plan.h - 152);
+    assert.deepEqual(plan.groups.flat(), d.tables);
+  }
+});
+test("Draw Yourself needs only a count and keeps every outline inside the board", () => {
+  for (const orientation of ["Landscape", "Portrait"])
+    for (const size of sizes)
+      for (const faceCount of [1, 7, 90, 150, 151, 2000]) {
+        const draft = { ...fresh(0), faceCount, orientation, size };
+        assert.deepEqual(review(draft).issues, []);
+        const p = layout(draft);
+        assert.equal(p.showHeader, false);
+        assert.equal(p.groups.flat().length, 0);
+        assert.equal(p.pageCounts.reduce((a,b) => a+b), faceCount);
+        for (const [page, n] of p.pageCounts.entries()) {
+          const points = faceGrid(p, page);
+          assert.equal(points.length, n);
+          points.forEach(({x,y}, i) => {
+            assert.ok(x >= 42 && x <= p.w - 42 && y >= p.top && y + 54 <= p.h - 36);
+            if (i) {
+              const prev = points[i-1];
+              assert.ok(y - prev.y >= 67 || x - prev.x >= 59);
+            }
+          });
+        }
+      }
+  for (const faceCount of [0, -1, 2.5, 2001])
+    assert.ok(review({ ...fresh(0), faceCount }).issues.length);
+  assert.ok(layout({ ...fresh(0), faceCount: 150, couple: "A & B" }).showHeader);
+});
+test("unnamed tables use seat capacities without losing stored names", () => {
+  const draft = fresh(2, 10);
+  draft.couple = "A & B";
+  draft.tables[1].capacity = 8;
+  draft.tables[0].names = ["A", "A"];
+  const before = review(draft);
+  const hidden = JSON.parse(JSON.stringify({ ...draft, hideGuestNames: true }));
+  assert.deepEqual(review(hidden), { issues: [], guests: 18, duplicates: [] });
+  assert.deepEqual(review({ ...hidden, hideGuestNames: false }), before);
+  assert.deepEqual(hidden.tables, draft.tables);
+  hidden.tables[1].label = hidden.tables[0].label;
+  assert.ok(review(hidden).issues.length);
 });
 test("CSV and pasted rows", () => {
   const t = parseList(

@@ -1,4 +1,6 @@
 "use client";
+import { DocumentEditor, DocumentMenu } from "./document-editor";
+import { newDoc, type Kind } from "./documents";
 import { CrosswordEditor, CrosswordGallery } from "./crossword-editor";
 import Link from "next/link";
 import Image from "next/image";
@@ -50,16 +52,20 @@ import {
   parseList,
   numberLabel,
   sizes,
+  boardSize,
   themes,
   stages,
 } from "./engine";
 type Summary = Pick<
   Draft,
-  "artwork" | "couple" | "venue" | "theme" | "status" | "date"
+  "artwork" | "couple" | "venue" | "theme" | "status" | "date" | "faceCount"
 > & {
   id: string;
   count: number;
   isCrossword?: boolean;
+  docKind?: Kind;
+  docNumber?: string;
+  weddingId?: string;
 };
 type Project = { draft: Draft; revision: number; id: string };
 const root = "/design-studio",
@@ -71,6 +77,7 @@ const styles = Object.keys(templates) as Template[];
 const sections = [
   "Dashboard",
   "Create design",
+  "Documents",
   "All projects",
   "Template library",
   "Print queue",
@@ -81,6 +88,7 @@ type Section = (typeof sections)[number];
 const icons = [
   LayoutDashboard,
   Plus,
+  BookOpen,
   FolderOpen,
   Layers,
   Printer,
@@ -168,6 +176,13 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
   const router = useRouter();
   const [user, setUser] = useState(sample ? "Sample studio" : "");
   const [cards, setCards] = useState<Summary[]>([]);
+  const [weddingId,selectWedding]=useState("");
+  const weddings = new Map<string,Summary>();
+  for(const card of cards){
+    const key=card.weddingId||card.id;
+    if(card.docKind&&!weddings.has(key)) weddings.set(key,card);
+  }
+  const wedding=weddings.get(weddingId);
   const [project, setProject] = useState<Project | null>(null);
   const [section, setSection] = useState<Section>("Dashboard");
   const [gallery, setGallery] = useState("");
@@ -175,7 +190,7 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
     const sync = () => {
       const hash = window.location.hash;
       setGallery(
-        ["#draw-your-seat", "#fingerprints", "#crossword"].includes(hash)
+        services.some((service) => service.href === hash)
           ? hash
           : "",
       );
@@ -237,10 +252,13 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
         copy
           ? blank({
               ...p.draft,
+              ...(p.draft.doc && {doc:{...p.draft.doc, weddingId:p.draft.doc.weddingId||p.id, number:newDoc(p.draft.doc.kind).number}}),
               status: "Draft",
-              couple: p.draft.couple.slice(0, 72) + " (copy)",
+              couple: p.draft.doc ? p.draft.couple : p.draft.couple.slice(0, 72) + " (copy)",
             })
-          : p,
+          : p.draft.doc && !p.draft.doc.weddingId
+            ? {...p,draft:{...p.draft,doc:{...p.draft.doc,weddingId:p.id}}}
+            : p,
       );
     } catch (e) {
       setError(reason(e));
@@ -262,6 +280,10 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
       {
         id: saved.id,
         artwork: draft.artwork,
+        docKind: draft.doc?.kind,
+        weddingId:draft.doc?.weddingId,
+        docNumber: draft.doc?.number,
+        faceCount: draft.faceCount,
         couple: draft.couple,
         theme: draft.theme,
         status: draft.status,
@@ -272,6 +294,10 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
       },
       ...current.filter((c) => c.id !== saved.id),
     ]);
+    if(draft.doc){
+      selectWedding(draft.doc.weddingId||saved.id);
+      setFilter("");
+    }
     setProject(next);
   }
   async function logout() {
@@ -285,7 +311,8 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
   const visible = cards.filter(
     (c) =>
       (!stage || c.status === stage) &&
-      [c.couple, c.date, c.venue, c.status]
+      (section !== "Documents" || (!!c.docKind && (!weddingId || (c.weddingId||c.id)===weddingId))) &&
+      [c.couple, c.date, c.venue, c.status, c.docKind, c.docNumber]
         .join(" ")
         .toLowerCase()
         .includes(filter.toLowerCase()),
@@ -301,11 +328,18 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
     !gallery &&
     (home ||
       section === "All projects" ||
+      section === "Documents" ||
       section === "Print queue" ||
       section === "Completed orders");
   return (
     <main className={project ? "ds" : "ds studio-home wedding-typography"}>
-      {project?.draft.crossword ? (
+      {project?.draft.doc ? (
+        <DocumentEditor key={project.draft.doc.number + project.id}
+          initial={project.draft} sample={sample} saved={!!project.id}
+          save={(draft) => save({...project, draft})}
+          create={(draft) => setProject(blank(draft))}
+          close={() => setProject(null)} />
+      ) : project?.draft.crossword ? (
         <CrosswordEditor
           initial={project.draft}
           save={(draft) => save({ ...project, draft })}
@@ -409,7 +443,7 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                       <section className="feature">
                         <small>Weddings &amp; events in Sri Lanka</small>
                         <h1>
-                          Wedding <i>keepsakes.</i>
+                          Wedding <i>studio.</i>
                         </h1>
                         <button
                           className="primary"
@@ -471,6 +505,26 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                       </div>
                     </>
                   )}
+                  {(home || (!gallery && section === "Documents")) && (
+                    <>
+                      <div className="wedding-picker">
+                        <div className="row">
+                          <label className="grow">Wedding project
+                            <select value={weddingId} onChange={e=>{selectWedding(e.target.value);setFilter("");}}>
+                              <option value="">All weddings · Start a new project</option>
+                              {Array.from(weddings,([id,c])=>
+                                <option value={id} key={id}>{[c.couple||"Untitled",c.date,c.venue,id.slice(0,6)].filter(Boolean).join(" · ")}</option>
+                              )}
+                            </select>
+                          </label>
+                          {wedding && <button onClick={()=>{selectWedding("");setFilter("")}}><Plus/> New wedding</button>}
+                          {home&&wedding&&<button onClick={()=>go("Documents")}>View wedding documents <ArrowRight/></button>}
+                        </div>
+                        <p>{wedding?"New documents will use this wedding’s latest saved details. Existing documents stay unchanged.":"Choose a template and save your first document to create a wedding project."}</p>
+                      </div>
+                      <DocumentMenu wedding={wedding?{...wedding,weddingId}:undefined} create={(draft) => setProject(blank(draft))} />
+                    </>
+                  )}
                   {(gallery || section === "Template library") && (
                     <>
                       <button
@@ -491,6 +545,21 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                           </p>
                           <NewChart create={setProject} />
                         </>
+                      )}
+                      {(!gallery || gallery === "#draw-yourself") && (
+                        <article className="design-preview">
+                          <div className="preview-sheet" aria-hidden="true">
+                            <FacePreview />
+                          </div>
+                          <div>
+                            <small>DY01 · Portrait guestbook</small>
+                            <h3>Draw Yourself</h3>
+                            <p>One blank face per guest. No tables or guest list needed.</p>
+                            <button className="primary" onClick={() => setProject(blank({ ...fresh(0), faceCount: 150 }))}>
+                              Create face board <ArrowRight />
+                            </button>
+                          </div>
+                        </article>
                       )}
                       {(!gallery || gallery === "#fingerprints") && (
                         <GuestbookGallery
@@ -518,7 +587,7 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                     <>
                       <div className="row">
                         <h2 className="grow">
-                          {home ? "Recent projects" : section}
+                          {home ? "Recent projects" : section === "Documents" ? "Saved documents" : section}
                         </h2>
                         {home ? (
                           <button onClick={() => go("All projects")}>
@@ -558,22 +627,22 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                           >
                             {!compact && (
                               <p style={{ color: themes[c.theme][1] }}>
-                                {c.isCrossword
+                                {c.docKind ?? (c.faceCount ? "Draw Yourself" : c.isCrossword
                                   ? "Wedding Crossword"
                                   : c.artwork
                                     ? artworks[c.artwork]
-                                    : "Draw Your Seat · " + c.theme}
+                                    : "Draw Your Seat · " + c.theme)}
                               </p>
                             )}
                             <small>
                               {c.status}　·　
-                              {c.isCrossword
+                              {c.docKind ? c.docNumber : c.faceCount ? c.faceCount + " faces" : c.isCrossword
                                 ? "Wedding Crossword"
                                 : c.artwork
                                   ? "Fingerprint guestbook"
                                   : c.count + " tables"}
                             </small>
-                            <h2>{c.couple || "Untitled wedding"}</h2>
+                            <h2>{c.couple || (c.faceCount ? "Draw Yourself" : "Untitled wedding")}</h2>
                             <p>
                               {c.date} {c.venue}
                             </p>
@@ -596,7 +665,7 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                       </div>
                       {!visible.length && (
                         <p className="empty">
-                          {cards.length
+                          {section === "Documents" ? "No matching documents. Choose a template above to start." : cards.length
                             ? "No matching weddings."
                             : "No saved weddings yet. Start with Draw Your Seat."}
                         </p>
@@ -635,6 +704,7 @@ function Editor({
     [err, notify] = useState("");
   const [count, changeCount] = useState(15);
   const output = useRef<HTMLDivElement>(null);
+  const faces = d.faceCount != null;
   const header = d.header ?? defaultHeader;
   const dirty = d !== initial.draft || !initial.id;
   useEffect(() => {
@@ -667,7 +737,7 @@ function Editor({
     });
   }
   function replace(tables: Table[]) {
-    if (guests && !window.confirm("Replace the current guest list and tables?"))
+    if (d.tables.some(t => t.names.length) && !window.confirm("Replace the current guest list and tables?"))
       return;
     edit({ tables });
     select(0);
@@ -684,6 +754,7 @@ function Editor({
     setBusy(true);
     notify("");
     try {
+      if (faces && issues.length) throw Error(issues[0]);
       if (stages.indexOf(d.status) >= 2) await check();
       await save(
         copy ? blank({ ...d, status: "Draft" }) : { ...initial, draft: d },
@@ -722,7 +793,7 @@ function Editor({
             <ArrowLeft />
           </button>
           <div className="grow">
-            <strong>{d.couple || "New seating chart"}</strong>
+            <strong>{d.couple || (faces ? "Draw Yourself" : "New seating chart")}</strong>
             <small>
               {sample ? "Sample · " : ""}
               {dirty ? "Unsaved changes" : "Saved · v" + initial.revision}
@@ -763,7 +834,7 @@ function Editor({
       <div className="desk">
         <fieldset disabled={busy}>
           <nav>
-            {["Wedding", "Tables", "Import"].map((s, i) => (
+            {(faces ? ["Wedding"] : ["Wedding", "Tables", "Import"]).map((s, i) => (
               <button
                 key={s}
                 aria-pressed={tab === s}
@@ -776,13 +847,35 @@ function Editor({
                     <FileUp key="c" />,
                   ][i]
                 }
-                {s}
+                {faces ? "Draw Yourself" : s}
               </button>
             ))}
           </nav>
+          {!faces && (
+            <label>
+              Seating chart style
+              <select
+                value={d.hideGuestNames ? "blank" : "named"}
+                onChange={(e) => edit({ hideGuestNames: e.target.value === "blank" })}
+              >
+                <option value="named">Tables + faces + names</option>
+                <option value="blank">Tables + faces only</option>
+              </select>
+              {d.hideGuestNames && <small>One face per seat. Guest names stay saved but won’t print.</small>}
+            </label>
+          )}
           {tab === "Wedding" ? (
             <>
-              <h2>Wedding details</h2>
+              {faces && <>
+                <h2>Draw Yourself</h2>
+                <label>Guest count
+                  <input type="number" min={1} max={2000} step={1}
+                    value={d.faceCount || ""}
+                    onChange={(e) => edit({ faceCount: Number(e.target.value) })} />
+                </label>
+                <p>One blank face per guest. Leave the wedding details empty for faces only.</p>
+              </>}
+              <h2>{faces ? "Wedding details · optional" : "Wedding details"}</h2>
               {(["couple", "date", "venue", "contact"] as const).map((k, i) => (
                 <label key={k}>
                   {
@@ -801,7 +894,7 @@ function Editor({
                   />
                 </label>
               ))}
-              <details className="header-settings" open>
+              {p.showHeader && <details className="header-settings" open>
                 <summary>Text size &amp; spacing</summary>
                 {(["heading", "names", "details", "spacing"] as const).map(
                   (key, i) => (
@@ -835,14 +928,14 @@ function Editor({
                     </label>
                   ),
                 )}
-                <p>Sizes adjust to fit the space above the tables.</p>
+                <p>Sizes adjust to fit the space above the {faces ? "faces" : "tables"}.</p>
                 <button
                   type="button"
                   onClick={() => edit({ header: defaultHeader })}
                 >
                   Reset text settings
                 </button>
-              </details>
+              </details>}
               <label>
                 Order stage
                 <select
@@ -854,7 +947,7 @@ function Editor({
                   ))}
                 </select>
               </label>
-              <label>
+              {!faces && <label>
                 Default table layout
                 <select
                   value={d.template ?? "Classic"}
@@ -866,7 +959,7 @@ function Editor({
                     <option key={shape}>{shape}</option>
                   ))}
                 </select>
-              </label>
+              </label>}
               <h2>Paper & ink</h2>
               <div className="row">
                 {(Object.keys(themes) as Draft["theme"][]).map((k) => (
@@ -881,6 +974,27 @@ function Editor({
                   </button>
                 ))}
               </div>
+              <div role="group" aria-label="Board orientation" className="row">
+                {(["Landscape", "Portrait"] as const).map((orientation) => (
+                  <button
+                    key={orientation}
+                    type="button"
+                    aria-pressed={(d.orientation ?? "Landscape") === orientation}
+                    onClick={() => {
+                      if ((d.orientation ?? "Landscape") !== orientation)
+                        edit({ orientation });
+                    }}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                      <rect x="2" y="5" width="16" height="10" rx="2"
+                        fill="none" stroke="currentColor" strokeWidth="1.5"
+                        transform={orientation === "Portrait" ? "rotate(90 10 10)" : undefined}
+                      />
+                    </svg>
+                    {orientation}
+                  </button>
+                ))}
+              </div>
               <label>
                 Board size · feet
                 <select
@@ -891,21 +1005,21 @@ function Editor({
                     <option key={s} value={s}>
                       {s === "Auto"
                         ? "Auto · recommend a size"
-                        : s.replace("x", " × ") + " ft"}
+                        : boardSize(s, d.orientation).replace("x", " × ") + " ft"}
                     </option>
                   ))}
                 </select>
               </label>
-              <button onClick={() => switchTab("Tables")}>
+              {!faces && <button onClick={() => switchTab("Tables")}>
                 Arrange guests <ChevronRight />
-              </button>
+              </button>}
             </>
           ) : null}
 
           {tab === "Tables" && (
             <>
               <h2>Tables & guests</h2>
-              <details open={!guests}>
+              <details open={!guests || d.hideGuestNames}>
                 <summary>Set up tables</summary>
                 <div className="row">
                   <label>
@@ -940,7 +1054,7 @@ function Editor({
                   }
                   onClick={() => replace(fresh(count, cap).tables)}
                 >
-                  Create empty tables
+                  {d.hideGuestNames ? "Create tables with faces" : "Create empty tables"}
                 </button>
               </details>
               <label>
@@ -948,8 +1062,7 @@ function Editor({
                 <select value={idx} onChange={(e) => select(+e.target.value)}>
                   {d.tables.map((t, i) => (
                     <option value={i} key={i}>
-                      {t.label} · {t.names.filter(Boolean).length}/{t.capacity}{" "}
-                      guests
+                      {t.label} · {d.hideGuestNames ? t.capacity + " faces" : t.names.filter(Boolean).length + "/" + t.capacity + " guests"}
                     </option>
                   ))}
                 </select>
@@ -992,7 +1105,7 @@ function Editor({
                   ))}
                 </select>
               </label>
-              <label>
+              {!d.hideGuestNames && <label>
                 Guest names · one per line
                 <textarea
                   rows={10}
@@ -1002,7 +1115,7 @@ function Editor({
                     update({ names: value ? value.split("\n") : [] });
                   }}
                 />
-              </label>
+              </label>}
               <div className="row">
                 <button
                   disabled={idx === d.tables.length - 1}
@@ -1106,10 +1219,10 @@ function Editor({
           <div className="row">
             <div className="grow">
               <small>
-                {d.template ?? "Classic"} · Royal {d.theme}
+                {faces ? "Draw Yourself" : d.template ?? "Classic"} · Royal {d.theme}
               </small>
               <h2>
-                {guests} guests · {d.tables.length} tables
+                {faces ? guests + " blank faces" : guests + (d.hideGuestNames ? " faces · " : " guests · ") + d.tables.length + " tables"}
               </h2>
             </div>
             <button
@@ -1146,7 +1259,7 @@ function Editor({
           )}
           <div className="viewport">
             <div className="sheets" ref={output} style={{ width: zoom + "%" }}>
-              {p.groups.map((_, i) => (
+              {(!faces || !issues.length) && p.pageCounts.map((_, i) => (
                 <Board key={i} draft={d} plan={p} page={i} />
               ))}
             </div>
@@ -1156,4 +1269,9 @@ function Editor({
       <style>{"@page {size: " + p.w + "mm " + p.h + "mm;margin:0;}"}</style>
     </>
   );
+}
+
+function FacePreview() {
+  const draft = { ...fresh(0), faceCount: 90 };
+  return <Board draft={draft} plan={layout(draft)} />;
 }

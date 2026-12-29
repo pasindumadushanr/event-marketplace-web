@@ -172,7 +172,11 @@ export default function ContactPage() {
                 <div>
                   <dt><Phone />Phone</dt>
                   <dd>{general.supportPhone ?
-                    <a href={`tel:${general.supportPhone.replace(/[^+\d]/g, "")}`}>{general.supportPhone}</a> :
+                    <a href={`tel:${general.supportPhone.replace(/[^+\d]/g, "")}`}>
+                      {general.supportPhone.replace(/\D/g, "") === "94760762353"
+                        ? BUSINESS_CONTACT.phone
+                        : general.supportPhone}
+                    </a> :
                     <Link href="#contact-form">Use our contact form</Link>}</dd>
                 </div>
                 <div>

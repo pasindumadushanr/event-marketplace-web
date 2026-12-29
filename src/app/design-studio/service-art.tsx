@@ -1,13 +1,24 @@
-import { TableArt } from "./board";
+import { Portrait, TableArt } from "./board";
 import { fresh } from "./engine";
 
 export const services = [
   { title: "Draw Your Seat", href: "#draw-your-seat" },
+  { title: "Draw Yourself", href: "#draw-yourself" },
   { title: "Fingerprint", href: "#fingerprints" },
   { title: "Wedding Crossword", href: "#crossword" },
 ] as const;
 
 export function ServiceArt({ service }: { service: (typeof services)[number] }) {
+  if (service.href === "#draw-yourself")
+    return (
+      <svg className="service-art" viewBox="0 0 240 140" aria-hidden="true" color="#824356">
+        {Array.from({ length: 6 }, (_, i) => (
+          <g key={i} transform={`translate(${64 + (i % 3) * 56} ${12 + Math.floor(i / 3) * 62})`}>
+            <Portrait />
+          </g>
+        ))}
+      </svg>
+    );
   if (service.href === "#fingerprints")
     return (
       <svg className="service-art" viewBox="0 0 240 140" aria-hidden="true">

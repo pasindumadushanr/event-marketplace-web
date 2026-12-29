@@ -7,6 +7,7 @@ import {
   squareSide,
   headerLayout,
   layout,
+  faceGrid,
   themes,
 } from "./engine";
 function CoupleTitle({
@@ -88,7 +89,7 @@ function Vine() {
     </g>
   );
 }
-function Portrait() {
+export function Portrait() {
   return (
     <g
       fill="none"
@@ -103,17 +104,19 @@ function Portrait() {
 }
 export function TableArt({
   table: t,
+  hideGuestNames = false,
   shape,
   theme,
   across,
 }: {
   table: Table;
+  hideGuestNames?: boolean;
   shape: Template;
   theme: Draft["theme"];
   across: number;
 }) {
   const [paper, gold, ink] = themes[theme];
-  const names = t.names.slice(0, t.capacity);
+  const names = hideGuestNames ? Array<string>(t.capacity).fill("") : t.names.slice(0, t.capacity);
   const { width, height, seats } = geometry(
     shape,
     t.capacity,
@@ -206,7 +209,7 @@ export function TableArt({
             style={{ color: ink }}
           >
             <Portrait />
-            {[words.slice(0, split), words.slice(split)].map((line, k) => (
+            {!hideGuestNames && [words.slice(0, split), words.slice(split)].map((line, k) => (
               <text
                 key={k}
                 y={63 + k * 7}
@@ -256,7 +259,7 @@ export function Board({
       height={h + "mm"}
       viewBox={"0 0 " + w + " " + h}
       role="img"
-      aria-label={"Wedding seating chart " + (page + 1)}
+      aria-label={(d.faceCount != null ? "Draw Yourself " : "Wedding seating chart ") + (page + 1)}
       style={{
         color: gold,
         fontFamily: "Georgia, serif",
@@ -278,6 +281,7 @@ export function Board({
           strokeWidth={m === 9 ? 1.3 : 0.4}
         />
       ))}
+      {p.showHeader && <>
       <g transform="translate(46 36)">
         <Vine />
       </g>
@@ -286,10 +290,10 @@ export function Board({
       </g>
       <g transform={`translate(${w / 2} ${header.top}) scale(${header.scale})`}>
         <text y="8" fontSize="10" letterSpacing="2" fill={gold}>
-          THE WEDDING SEATING CHART
+          {d.faceCount != null ? "THE WEDDING GUESTBOOK" : "THE WEDDING SEATING CHART"}
         </text>
         <text y={header.headingY} fontSize={header.heading}>
-          Find Your Seat,{" "}
+          {d.faceCount == null && "Find Your Seat, "}
           <tspan fontStyle="italic" fill={gold}>
             Draw Yourself
           </tspan>
@@ -315,6 +319,12 @@ export function Board({
           </text>
         )}
       </g>
+      </>}
+      {d.faceCount != null && faceGrid(p, page).map(({ x, y }, i) => (
+        <g key={i} transform={`translate(${x} ${y})`} color={ink}>
+          <Portrait />
+        </g>
+      ))}
       {list.map((t, i) => {
         const n = Math.min(cols, list.length - Math.floor(i / cols) * cols);
         const x = (w - n * (cardW + 10) + 10) / 2 + (i % cols) * (cardW + 10);
@@ -336,16 +346,17 @@ export function Board({
                 table={t}
                 shape={t.shape ?? d.template ?? "Classic"}
                 theme={d.theme}
+                hideGuestNames={d.hideGuestNames}
                 across={across}
               />
             </g>
           </g>
         );
       })}
-      <text x={w / 2} y={h - 22} fontSize="9" fontStyle="italic" fill={gold}>
+      {d.faceCount == null && <text x={w / 2} y={h - 22} fontSize="9" fontStyle="italic" fill={gold}>
         A little drawing, a lovely memory.
         {p.pages > 1 ? "   ·   Board " + (page + 1) + " of " + p.pages : ""}
-      </text>
+      </text>}
     </svg>
   );
 }

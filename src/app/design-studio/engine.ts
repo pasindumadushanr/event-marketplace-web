@@ -30,6 +30,9 @@ export const stages = [
   "Delivered",
 ];
 export type Draft = {
+  doc?: import("./documents").StudioDoc;
+  faceCount?: number;
+  hideGuestNames?: boolean;
   crossword?: import("./crossword").Puzzle;
   artwork?: keyof typeof artworks;
   nameSize?: number;
@@ -41,6 +44,7 @@ export type Draft = {
   date: string;
   theme: keyof typeof themes;
   size: string;
+  orientation?: "Landscape" | "Portrait";
   status: string;
   tables: Table[];
 };
@@ -185,18 +189,26 @@ export function squareSide(capacity: number) {
     Math.floor((capacity + 1) / 4) * 78,
   );
 }
+export function boardSize(size: string, orientation: Draft["orientation"]) {
+  return orientation === "Portrait" ? size.split("x").reverse().join("x") : size;
+}
 export function layout(d: Draft) {
-  const biggest = Math.max(...d.tables.map((t) => t.capacity));
+  const faces = d.faceCount != null;
+  const count = faces ? Math.min(2000, Math.max(1, Math.trunc(d.faceCount!))) : d.tables.length;
+  const biggest = Math.max(1, ...d.tables.map((t) => t.capacity));
   const across = Math.min(5, Math.ceil(biggest / Math.ceil(biggest / 5)));
   const cards = d.tables.map((t) =>
     geometry(t.shape ?? d.template ?? "Classic", t.capacity, 0, across),
   );
-  const cardW = Math.max(...cards.map((c) => c.width)),
-    cardH = Math.max(...cards.map((c) => c.height));
-  const options = sizes.slice(1).map((size) => {
+  const cardW = faces ? 50 : Math.max(...cards.map((c) => c.width)),
+    cardH = faces ? 58 : Math.max(...cards.map((c) => c.height));
+  const showHeader = !faces || !!(d.couple.trim() || d.date || d.venue.trim());
+  const top = showHeader ? 116 : 36;
+  const options = sizes.slice(1).map((base) => {
+    const size = boardSize(base, d.orientation);
     const [w, h] = size.split("x").map((x) => Number(x) * 304.8);
     const cols = Math.floor((w - 40 + 10) / (cardW + 10)),
-      rows = Math.floor((h - 152 + 10) / (cardH + 10));
+      rows = Math.floor((h - top - 36 + 10) / (cardH + 10));
     const per = cols * rows;
     return {
       size,
@@ -205,21 +217,38 @@ export function layout(d: Draft) {
       cols,
       rows,
       per,
-      pages: per ? Math.ceil(d.tables.length / per) : Infinity,
+      pages: per ? Math.ceil(count / per) : Infinity,
     };
   });
   const auto = options
     .filter((o) => o.per)
     .sort((a, b) => a.pages - b.pages || a.w * a.h - b.w * b.h)[0];
-  const selected = options.find((o) => o.size === d.size) ?? auto;
+  const requested = boardSize(d.size, d.orientation);
+  const selected = options.find((o) => o.size === requested) ?? auto;
   const picked = selected.per ? selected : auto;
-  const groups = Array.from({ length: picked.pages }, (_, i) =>
-    d.tables.slice(
-      Math.floor((i * d.tables.length) / picked.pages),
-      Math.floor(((i + 1) * d.tables.length) / picked.pages),
-    ),
-  );
-  return { ...picked, cardW, cardH, across, groups, invalid: !selected.per };
+  const start = (i: number) => Math.floor((i * count) / picked.pages);
+  const pageCounts = Array.from({ length: picked.pages }, (_, i) => start(i + 1) - start(i));
+  const groups = pageCounts.map((_, i) => d.tables.slice(start(i), start(i + 1)));
+  return { ...picked, cardW, cardH, across, groups, pageCounts, top, showHeader, invalid: !selected.per };
+}
+export function faceGrid(plan: ReturnType<typeof layout>, page: number) {
+  const count = plan.pageCounts[page];
+  const height = plan.h - plan.top - 36;
+  const width = plan.w - 40;
+  const cols = Math.min(plan.cols, count, Math.max(
+    Math.ceil(count / plan.rows), Math.round(Math.sqrt(count * width / height * 68 / 60)),
+  ));
+  const rows = Math.ceil(count / cols);
+  const dx = Math.min(100, (width + 10) / cols);
+  const dy = Math.min(112, (height + 10) / rows);
+  return Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / cols);
+    const n = Math.min(cols, count - row * cols);
+    return {
+      x: plan.w / 2 + (i % cols - (n - 1) / 2) * dx,
+      y: plan.top + height / 2 + (row - (rows - 1) / 2) * dy - 27,
+    };
+  });
 }
 export const defaultHeader = {
   heading: 100,
@@ -232,9 +261,9 @@ export const defaultHeader = {
 export function headerLayout(d: Draft, plan: ReturnType<typeof layout>) {
   const settings = d.header ?? defaultHeader;
   const rows = Math.ceil(
-    Math.max(...plan.groups.map((g) => g.length)) / plan.cols,
+    Math.max(...plan.pageCounts) / plan.cols,
   );
-  const firstRow = 116 + (plan.h - 152 - rows * (plan.cardH + 10) + 10) / 2;
+  const firstRow = d.faceCount != null ? plan.top : 116 + (plan.h - 152 - rows * (plan.cardH + 10) + 10) / 2;
   const heading = Math.min((31 * settings.heading) / 100, (plan.w - 420) / 15);
   const names = d.couple.trim() ? (60 * settings.names) / 100 : 0;
   const details = d.date || d.venue ? (14 * settings.details) / 100 : 0;
@@ -263,11 +292,20 @@ export function review(d: Draft) {
     seen = new Set<string>(),
     duplicates = new Set<string>();
   let guests = 0;
+  if (d.faceCount != null) {
+    if (!Number.isInteger(d.faceCount) || d.faceCount < 1 || d.faceCount > 2000)
+      issues.push("Enter a guest count from 1 to 2,000.");
+    return { issues, guests: d.faceCount, duplicates: [] as string[] };
+  }
   if (!d.couple.trim()) issues.push("Add the couple’s names.");
   d.tables.forEach((t) => {
     const key = t.label.trim().toLowerCase();
     if (!key || labels.has(key)) issues.push("Give each table a unique label.");
     labels.add(key);
+    if (d.hideGuestNames) {
+      guests += t.capacity;
+      return;
+    }
     if (t.names.length > t.capacity)
       issues.push("Table " + t.label + " is over capacity.");
     if (!t.names.length || t.names.some((s) => !s.trim()))

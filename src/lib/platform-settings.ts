@@ -2,7 +2,7 @@
 export const BUSINESS_CONTACT = {
   email: "hello@nakathata.lk",
   supportEmail: "support@nakathata.lk",
-  phone: "+94 76 076 2353",
+  phone: "076 076 2353",
   whatsapp: "https://wa.me/94760762353",
 };
 
