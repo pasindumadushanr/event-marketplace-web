@@ -1,5 +1,6 @@
 "use client";
 import { DocumentEditor, DocumentMenu } from "./document-editor";
+import { MemoriesEditor } from "./memories";
 import { newDoc, type Kind } from "./documents";
 import { CrosswordEditor, CrosswordGallery } from "./crossword-editor";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  QrCode,
   Layers,
   FolderOpen,
   Settings2,
@@ -333,7 +335,11 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
       section === "Completed orders");
   return (
     <main className={project ? "ds" : "ds studio-home wedding-typography"}>
-      {project?.draft.doc ? (
+      {project?.draft.doc?.kind === "Nakathata Memories" ? (
+        <MemoriesEditor key={project.id} id={project.id} initial={project.draft} sample={sample}
+          saved={!!project.id} save={draft=>save({...project,draft})}
+          close={()=>setProject(null)} />
+      ) : project?.draft.doc ? (
         <DocumentEditor key={project.draft.doc.number + project.id}
           initial={project.draft} sample={sample} saved={!!project.id}
           save={(draft) => save({...project, draft})}
@@ -521,6 +527,15 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                           {home&&wedding&&<button onClick={()=>go("Documents")}>View wedding documents <ArrowRight/></button>}
                         </div>
                         <p>{wedding?"New documents will use this wedding’s latest saved details. Existing documents stay unchanged.":"Choose a template and save your first document to create a wedding project."}</p>
+                      </div>
+                      <div className="row memory-service">
+                        <QrCode aria-hidden size={36}/>
+                        <div className="grow"><h2>Nakathata Memories</h2>
+                        <p>Plan a QR photo &amp; video album for {wedding?.couple || "a new wedding"}.</p></div>
+                        <button className="primary" onClick={()=>setProject(blank({
+                          ...fresh(0),couple:wedding?.couple ?? "",date:wedding?.date ?? "",venue:wedding?.venue ?? "",
+                          doc:{...newDoc("Nakathata Memories"),...(wedding && {weddingId})}
+                        }))}>New Memories order <ArrowRight/></button>
                       </div>
                       <DocumentMenu wedding={wedding?{...wedding,weddingId}:undefined} create={(draft) => setProject(blank(draft))} />
                     </>

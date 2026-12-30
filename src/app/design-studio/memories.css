@@ -1,0 +1,23 @@
+.ds .memory-service {padding:22px;background:linear-gradient(105deg,#fff3d9,#fffaf6);border:1px solid #ebd5b7;border-radius:18px;margin-bottom:32px;color:#803d52}
+.ds .memory-service h2 {margin:0}
+.memories .wrap {display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.25fr);gap:32px}
+.ds .memories fieldset {padding:24px;background:white;border:1px solid #ecdac7;border-radius:20px;min-width:0}
+.ds .memories label {display:grid;gap:6px;margin-top:16px;font-weight:600}
+.memories section {text-align:center;align-self:center;min-width:0}
+.memories article {padding:56px 28px;background:radial-gradient(ellipse at top left,#ffedcc,transparent 60%),white;border:4px double #c39b5c;border-radius:120px 120px 18px 18px;margin:16px auto;max-width:420px;overflow-wrap:anywhere}
+.memories article svg {margin:auto;color:#ac792c}
+.ds .memories article h2 {font:italic 38px Georgia;color:#803d52;margin:24px 0 8px}
+.memories p {margin:12px 0;color:#795e4e}
+.memories [role=alert]{color:#a02335}
+.memories article button,.memories section a {margin:24px auto 0;justify-content:center}
+.memories article button svg {color:white}
+@media(max-width:750px){.memories .wrap {grid-template-columns:1fr}}
+.album-tools {overflow-wrap:anywhere}
+.ds .album-tools button {display:inline-flex;margin:6px}
+.memory-print {background:white;border:1px solid #cb9b54;margin:14px auto;padding:22px;max-width:380px;text-align:center}
+.memory-print svg {margin:auto;max-width:100%}
+@media print {
+ body:has(.memory-print) *:not(:has(.memory-print),.memory-print,.memory-print *) {display:none!important}
+ body:has(.memory-print),body *:has(.memory-print){display:block!important;position:static!important;overflow:visible!important;height:auto!important;padding:0!important;margin:0!important;width:auto!important}
+ .memory-print {break-inside:avoid}
+}

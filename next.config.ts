@@ -53,6 +53,7 @@ const nextConfig: NextConfig = {
       "dashboard",
       "invitation-studio",
       "design-studio",
+      "memories",
       "invitation-review",
       "wedding",
       "invitation-assets",

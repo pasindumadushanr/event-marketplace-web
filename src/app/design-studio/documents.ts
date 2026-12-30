@@ -90,7 +90,7 @@ export const kinds = [
   "Payment Receipt",
   ...(Object.keys(planners) as PlanKind[]),
 ] as const;
-export type Kind = (typeof kinds)[number];
+export type Kind = (typeof kinds)[number] | "Nakathata Memories";
 export type Task = {
   kind?: "section" | "note";
   end?: string;
@@ -102,6 +102,8 @@ export type Task = {
 };
 export type Item = { description: string; quantity: string; rate: string };
 export type StudioDoc = {
+  memoryStorage?: "drive" | "r2";
+  memoryMessage?: string;
   manualOrder?: boolean;
   showLead?: boolean;
   showDetails?: boolean;
@@ -142,6 +144,7 @@ export function newDoc(kind: Kind): StudioDoc {
     : {
         "Wedding Timeline": "TL",
         "Wedding Agenda": "AG",
+        "Nakathata Memories": "MEM",
         Quotation: "QT",
         Invoice: "INV",
         "Payment Receipt": "RC",
@@ -149,6 +152,7 @@ export function newDoc(kind: Kind): StudioDoc {
   const timeline = kind === "Wedding Timeline";
   return {
     kind,
+    ...(kind === "Nakathata Memories" && {memoryStorage: "r2" as const, memoryMessage: "Share the moments we might have missed."}),
     weddingId: crypto.randomUUID(),
     ...(plan
       ? { entries: plan.examples.length ? plan.examples.map(entry) : [entry()] }
@@ -165,6 +169,7 @@ export function newDoc(kind: Kind): StudioDoc {
     paid: "",
     method: "Bank transfer",
     items:
+      kind === "Nakathata Memories" ||
       timeline ||
       plan ||
       kind === "Payment Receipt" ||
