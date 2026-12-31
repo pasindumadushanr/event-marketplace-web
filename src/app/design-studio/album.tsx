@@ -1,3 +1,4 @@
+import { QrCode, Link2, HardDrive } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MemoryCard } from "./memory-card";
 import { studioRequest } from "./session";
@@ -107,15 +108,21 @@ export function AlbumPanel({
         album && (
           <div className="guest-access">
             <strong>
-              Guest QR {album.active ? "on" : "off"} ·{" "}
-              {settings.privacy === "moderated"
-                ? "Approval first"
-                : settings.privacy === "shared"
-                  ? "Shared"
-                  : "Private"}
-              {album.locked && settings.privacy !== "private"
-                ? " · PIN required"
-                : ""}
+              <QrCode aria-hidden="true" />
+              Guest QR{" "}
+              <span className={album.active ? "is-active" : ""}>
+                {album.active ? "On" : "Off"}
+              </span>
+              <span>
+                {settings.privacy === "moderated"
+                  ? "Approval first"
+                  : settings.privacy === "shared"
+                    ? "Shared"
+                    : "Private"}
+                {album.locked && settings.privacy !== "private"
+                  ? " · PIN required"
+                  : ""}
+              </span>
             </strong>
             {settings.paused && (
               <p>Uploads paused. Open Upload dates & pause to resume.</p>
@@ -215,7 +222,10 @@ export function AlbumPanel({
           />
           {!sample && (
             <details>
-              <summary>Couple dashboard & slideshow links</summary>
+              <summary>
+                <Link2 size={19} />
+                Couple dashboard & slideshow links
+              </summary>
               <p>
                 Creating a new link replaces the previous link of that type.
                 Send the private dashboard only to the couple.
@@ -273,8 +283,10 @@ export function AlbumPanel({
       {album && !sample && (
         <details>
           <summary>
-            Storage · {storage === "drive" ? "Google Drive" : "Cloudflare R2"} ·{" "}
-            {settings.plan} · {album.files || 0} entries
+            <HardDrive size={19} />
+            Storage · {storage === "drive"
+              ? "Google Drive"
+              : "Cloudflare R2"} · {settings.plan} · {album.files || 0} entries
           </summary>
           <p>
             {((album.bytes || 0) / 1048576).toFixed(1)} /{" "}

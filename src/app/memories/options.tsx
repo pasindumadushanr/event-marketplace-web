@@ -1,3 +1,17 @@
+import {
+  Images,
+  CalendarDays,
+  ShieldCheck,
+  Palette,
+  Printer,
+  ChevronDown,
+  LockKeyhole,
+  Users,
+  ListChecks,
+  Save,
+  Check,
+  Info,
+} from "lucide-react";
 import { useState } from "react";
 import "./options.css";
 export const initialOptions = {
@@ -86,42 +100,58 @@ export function OptionsForm({
     ["private", "Private", "Guests can upload but cannot see the gallery."],
     ["shared", "Shared", "Guests see new uploads immediately."],
     ["moderated", "Approval first", "Guests see only items you approve."],
-  ];
+  ] as const;
+  const icons = { private: LockKeyhole, shared: Users, moderated: ListChecks };
   const changed = s !== value || (s.privacy !== "private" && !!(clear || pin));
   return (
     <div className="mo-settings">
-      <strong>Who can see the memories?</strong>
+      <div className="mo-kicker">Guest gallery</div>
+      <h2>Who can see the memories?</h2>
       <div className="mo-modes" role="radiogroup" aria-label="Guest gallery">
-        {modes.map(([id, title, hint]) => (
-          <label key={id}>
-            <input
-              type="radio"
-              name="gallery-mode"
-              checked={s.privacy === id}
-              onChange={() =>
-                set({
-                  ...s,
-                  privacy: id,
-                  ...(id === "private" ? { slideshow: false } : {}),
-                })
-              }
-            />
-            <strong>{title}</strong>
-            <span>{hint}</span>
-          </label>
-        ))}
+        {modes.map(([id, title, hint]) => {
+          const Icon = icons[id];
+          return (
+            <label key={id}>
+              <input
+                type="radio"
+                name="gallery-mode"
+                checked={s.privacy === id}
+                onChange={() =>
+                  set({
+                    ...s,
+                    privacy: id,
+                    ...(id === "private" ? { slideshow: false } : {}),
+                  })
+                }
+              />
+              <Icon aria-hidden="true" />
+              <strong>{title}</strong>
+              <span>{hint}</span>
+            </label>
+          );
+        })}
       </div>
       {s.privacy === "shared" && (
-        <p>
-          Only new uploads appear automatically. Earlier private uploads still
-          need approval.
+        <p className="mo-info">
+          <Info size={16} aria-hidden="true" />
+          Earlier private uploads still need approval.
         </p>
       )}
       {s.privacy === "private" && value.slideshow && (
         <p>Saving Private turns off the slideshow and revokes its link.</p>
       )}
+      <div className="mo-kicker">Album settings</div>
       <details>
-        <summary>Uploads & guest names</summary>
+        <summary>
+          <Images aria-hidden="true" />
+          <span>Uploads & guest names</span>
+          <span className="mo-value">
+            {[s.photos && "Photos", s.videos && "Videos", s.wishes && "Wishes"]
+              .filter(Boolean)
+              .join(" · ") || "None"}
+          </span>
+          <ChevronDown aria-hidden="true" />
+        </summary>
         <div className="mo-grid">
           {toggle("photos", "Photos")}
           {toggle("videos", "Videos")}
@@ -134,7 +164,18 @@ export function OptionsForm({
         </div>
       </details>
       <details>
-        <summary>Upload dates & pause</summary>
+        <summary>
+          <CalendarDays aria-hidden="true" />
+          <span>Upload dates & pause</span>
+          <span className="mo-value">
+            {s.paused
+              ? "Paused"
+              : s.opens || s.closes
+                ? [s.opens, s.closes].filter(Boolean).join(" – ")
+                : "No date limits"}
+          </span>
+          <ChevronDown aria-hidden="true" />
+        </summary>
         <div className="mo-grid">
           <label>
             Opens · Sri Lanka
@@ -157,7 +198,14 @@ export function OptionsForm({
       </details>
       {s.privacy !== "private" && (
         <details>
-          <summary>Gallery PIN, downloads & slideshow</summary>
+          <summary>
+            <ShieldCheck aria-hidden="true" />
+            <span>Gallery PIN, downloads & slideshow</span>
+            <span className="mo-value">
+              {(locked || pin) && !clear ? "PIN on" : "No PIN"}
+            </span>
+            <ChevronDown aria-hidden="true" />
+          </summary>
           <div className="mo-grid">
             {toggle("downloads", "Show download button")}
             {toggle("slideshow", "Approved photo slideshow")}
@@ -194,7 +242,14 @@ export function OptionsForm({
         </details>
       )}
       <details>
-        <summary>Language, colours & thank-you message</summary>
+        <summary>
+          <Palette aria-hidden="true" />
+          <span>Language, colours & thank-you message</span>
+          <span className="mo-value">
+            {(s.language === "si" ? "සිංහල" : "English") + " · " + s.theme}
+          </span>
+          <ChevronDown aria-hidden="true" />
+        </summary>
         <div className="mo-grid">
           {choice("language", "Guest language", { en: "English", si: "සිංහල" })}
           {choice("theme", "Colours", {
@@ -219,7 +274,14 @@ export function OptionsForm({
       </details>
       {staff && (
         <details>
-          <summary>Package, branding & print layout</summary>
+          <summary>
+            <Printer aria-hidden="true" />
+            <span>Package, branding & print layout</span>
+            <span className="mo-value">
+              {s.plan + " · " + ["4 × 6 in", "5 × 7 in", "A4"][s.layout]}
+            </span>
+            <ChevronDown aria-hidden="true" />
+          </summary>
           <div className="mo-grid">
             {staff &&
               choice("plan", "Package", {
@@ -253,37 +315,49 @@ export function OptionsForm({
         </details>
       )}
       {error && <p role="alert">{error}</p>}
-      <button
-        type="button"
-        disabled={busy || !changed}
-        onClick={async () => {
-          const options: Partial<Options> = { ...s };
-          delete options.cover;
-          if (!staff) {
-            delete options.plan;
-            delete options.branding;
-            delete options.layout;
-            delete options.template;
-          }
-          wait(true);
-          warn("");
-          try {
-            await save({
-              options,
-              ...(s.privacy !== "private" && (clear || pin)
-                ? { pin: clear ? "" : pin }
-                : {}),
-            });
-          } catch (e) {
-            warn(e instanceof Error ? e.message : "Save failed.");
-          } finally {
-            wait(false);
-          }
-        }}
-      >
-        {busy ? "Saving…" : "Save album settings"}
-      </button>
-      {changed && <span role="status"> Unsaved changes</span>}
+      <div className="mo-actions">
+        <span role="status">
+          {changed ? (
+            "Unsaved changes"
+          ) : (
+            <>
+              <Check size={16} />
+              No unsaved changes
+            </>
+          )}
+        </span>
+        <button
+          type="button"
+          disabled={busy || !changed}
+          onClick={async () => {
+            const options: Partial<Options> = { ...s };
+            delete options.cover;
+            if (!staff) {
+              delete options.plan;
+              delete options.branding;
+              delete options.layout;
+              delete options.template;
+            }
+            wait(true);
+            warn("");
+            try {
+              await save({
+                options,
+                ...(s.privacy !== "private" && (clear || pin)
+                  ? { pin: clear ? "" : pin }
+                  : {}),
+              });
+            } catch (e) {
+              warn(e instanceof Error ? e.message : "Save failed.");
+            } finally {
+              wait(false);
+            }
+          }}
+        >
+          <Save size={16} />
+          {busy ? "Saving…" : "Save album settings"}
+        </button>
+      </div>
     </div>
   );
 }

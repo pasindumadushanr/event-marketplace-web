@@ -73,7 +73,8 @@
 }
 .ds .memories .wrap.memory-workspace {
   display: block;
-  max-width: 960px;
+  max-width: 1100px;
+  padding-inline: clamp(12px, 3vw, 40px);
 }
 .memory-workspace > details,
 .album-tools > details,
@@ -89,6 +90,79 @@
   cursor: pointer;
   font-weight: 600;
   color: #76374b;
+}
+.memory-banner {
+  background:
+    linear-gradient(90deg, #fff3dc 15%, #fff3dcde 45%, transparent 70%),
+    url("/images/hero/about-desktop.webp") right center/cover;
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 32px);
+  margin-bottom: 16px;
+  border: 1px solid #eedac3;
+  color: #68472e;
+}
+.ds .memory-banner h1 {
+  font: normal clamp(27px, 4vw, 40px)/1.12 Georgia;
+  margin: 8px 0;
+  max-width: 58%;
+  overflow-wrap: anywhere;
+  color: #512f24;
+}
+.memory-workspace > details > summary,
+.album-tools > details > summary,
+.guest-access > strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  font-size: 15px;
+}
+.memory-workspace > details > summary:after,
+.album-tools > details > summary:after {
+  content: "+";
+  margin-left: auto;
+  font: 22px Georgia;
+}
+.memory-workspace > details[open] > summary:after,
+.album-tools > details[open] > summary:after {
+  content: "−";
+}
+.guest-access > strong {
+  justify-content: center;
+  font: 22px Georgia;
+  flex-wrap: wrap;
+}
+.guest-access strong span {
+  font: 600 12px Arial;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #f6e8e8;
+  color: #79364a;
+}
+.guest-access strong .is-active {
+  color: #276047;
+  background: #e2f2e8;
+}
+.guest-access > div {
+  margin-top: 10px;
+}
+.album-tools .guest-access a {
+  display: inline-flex;
+  text-decoration: none;
+  font-weight: 600;
+}
+@media (max-width: 680px) {
+  .memory-banner {
+    background-position:
+      center,
+      75% center;
+    background-image:
+      linear-gradient(90deg, #fff3dc 10%, #fff3dcf0 46%, #fff3dc33),
+      url("/images/hero/about-desktop.webp");
+  }
+  .ds .memory-banner h1 {
+    max-width: 80%;
+  }
 }
 .order-grid {
   margin-top: 16px;

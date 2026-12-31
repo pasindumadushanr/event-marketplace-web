@@ -90,10 +90,19 @@ export function MemoriesEditor({
         </div>
       </header>
       <div className="wrap memory-workspace">
+        {!dirty && (
+          <div className="memory-banner">
+            <span>Wedding album</span>
+            <h1>{draft.couple}</h1>
+            <time>
+              {new Date(draft.date + "T12:00").toLocaleDateString("en-GB", {
+                dateStyle: "long",
+              })}
+            </time>
+          </div>
+        )}
         <details open={dirty}>
-          <summary>
-            Wedding details & preview · {draft.couple || "New order"}
-          </summary>
+          <summary>Wedding details & preview</summary>
           <div className="order-grid">
             <fieldset disabled={busy}>
               <h2>Wedding order</h2>
