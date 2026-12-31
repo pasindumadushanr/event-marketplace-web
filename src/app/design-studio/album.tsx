@@ -87,7 +87,8 @@ export function AlbumPanel({
         });
     set(data);
     if (data.issued) setIssued(location.origin + "/memories#" + data.issued);
-    else if(!data.settings?.slideshow && issued.includes("#screen-")) setIssued("");
+    else if (!data.settings?.slideshow && issued.includes("#screen-"))
+      setIssued("");
     warn("");
     notify(action === "settings" ? "Album settings saved." : "");
   }
@@ -99,32 +100,52 @@ export function AlbumPanel({
     : "";
   return (
     <div className="album-tools">
+      {!album && !error && <p role="status">Loading album…</p>}
       {sample ? (
         <p>Sample QR · preview only, no files saved.</p>
       ) : (
         album && (
-          <>
-            <p>
-              {album.active
-                ? settings.paused ? "Uploads paused · QR active" : "QR active"
-                : album.storage
-                  ? "Uploads off"
-                  : "Ready for setup"}{" "}
-              · {album.files || 0} entries ·{" "}
-              {((album.bytes || 0) / 1048576).toFixed(1)} /{" "}
-              {capacity[settings.plan]} MB
-            </p>
-            {album.folder && (
+          <div className="guest-access">
+            <strong>
+              Guest QR {album.active ? "on" : "off"} ·{" "}
+              {settings.privacy === "moderated"
+                ? "Approval first"
+                : settings.privacy === "shared"
+                  ? "Shared"
+                  : "Private"}
+              {album.locked && settings.privacy !== "private"
+                ? " · PIN required"
+                : ""}
+            </strong>
+            {settings.paused && (
+              <p>Uploads paused. Open Upload dates & pause to resume.</p>
+            )}
+            {(settings.opens || settings.closes) && (
               <p>
-                {storage === "drive"
-                  ? "Drive connected · verify the folder with the couple before activation."
-                  : "Private R2 folder"}{" "}
-                <code>{album.folder}</code>
+                Upload dates: {settings.opens || "Any start"} –{" "}
+                {settings.closes || "No end"} (Sri Lanka)
+              </p>
+            )}
+            {storage === "drive" && !album.folder && (
+              <p>
+                Send the Drive permission link to the couple. Once they connect,
+                check the connection here.
+              </p>
+            )}
+            {!album.storage && (
+              <p>
+                Setup locks your storage choice and unlocks gallery settings.
+              </p>
+            )}
+            {album.folder && storage === "drive" && !album.active && (
+              <p>
+                Drive connected. Confirm the folder with the couple before
+                activation.
               </p>
             )}
             {album.setup && (
               <label>
-                Private couple link · single use, 30 min. Never print this.
+                Drive permission only · single use, 30 min. Never print this.
                 <input
                   readOnly
                   onFocus={(e) => e.target.select()}
@@ -132,23 +153,53 @@ export function AlbumPanel({
                 />
               </label>
             )}
-            <button
-              disabled={busy}
-              className="primary"
-              onClick={() => request(album.active ? "pause" : "enable")}
-            >
-              {album.active
-                ? "Disable guest QR & screen"
-                : storage === "drive" && !album.folder
-                  ? "Create Drive permission link"
-                  : "Activate guest QR"}
-            </button>
-            {album.storage === "drive" && !album.folder && (
-              <button disabled={busy} onClick={() => request()}>
-                Check connection
+            <div>
+              {album.active && link && (
+                <>
+                  {" "}
+                  <a href={link} target="_blank" rel="noreferrer">
+                    Open guest page ↗
+                  </a>
+                  <button
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(link)
+                        .then(() => notify("Guest link copied."))
+                        .catch(() =>
+                          warn("Open the guest page to copy its address."),
+                        )
+                    }
+                  >
+                    Copy guest link
+                  </button>
+                </>
+              )}
+              <button
+                disabled={busy}
+                className={album.active ? "" : "primary"}
+                onClick={() => request(album.active ? "pause" : "enable")}
+              >
+                {album.active
+                  ? "Disable guest QR & screen"
+                  : storage === "drive" && !album.folder
+                    ? "Create Drive permission link"
+                    : "Activate guest QR"}
               </button>
-            )}
-          </>
+              {album.storage === "drive" && !album.folder && (
+                <button disabled={busy} onClick={() => request()}>
+                  Check connection
+                </button>
+              )}
+            </div>
+            {album.active &&
+              settings.privacy === "shared" &&
+              !settings.paused && (
+                <p>
+                  Test Shared: open the guest link on two phones. Upload from
+                  one, then refresh the gallery on the other.
+                </p>
+              )}
+          </div>
         )
       )}
       {(sample || album?.storage) && (
@@ -163,7 +214,8 @@ export function AlbumPanel({
             }
           />
           {!sample && (
-            <>
+            <details>
+              <summary>Couple dashboard & slideshow links</summary>
               <p>
                 Creating a new link replaces the previous link of that type.
                 Send the private dashboard only to the couple.
@@ -189,7 +241,7 @@ export function AlbumPanel({
                   }}
                 >
                   {action === "manager"
-                    ? "Create private couple link"
+                    ? "Create private dashboard link"
                     : "Create slideshow link"}
                 </button>
               ))}
@@ -205,7 +257,7 @@ export function AlbumPanel({
                   />
                 </label>
               )}
-            </>
+            </details>
           )}
         </>
       )}
@@ -218,8 +270,26 @@ export function AlbumPanel({
           </button>
         </p>
       )}
+      {album && !sample && (
+        <details>
+          <summary>
+            Storage · {storage === "drive" ? "Google Drive" : "Cloudflare R2"} ·{" "}
+            {settings.plan} · {album.files || 0} entries
+          </summary>
+          <p>
+            {((album.bytes || 0) / 1048576).toFixed(1)} /{" "}
+            {capacity[settings.plan]} MB
+          </p>
+          {album.folder && (
+            <p>
+              Folder: <code>{album.folder}</code>
+            </p>
+          )}
+        </details>
+      )}
       {link && (
         <>
+          <h2>Guest QR card</h2>
           <MemoryCard
             key={album?.revision}
             settings={settings}
@@ -229,22 +299,18 @@ export function AlbumPanel({
             sample={sample}
           />
           <p>
-            Guest QR · {settings.privacy==="private"?"upload only":settings.privacy==="shared"?"new submissions visible immediately":"approved entries only"}.
-            {album?.locked && settings.privacy!=="private" && " Gallery PIN required."}
-            {storage==="drive" && " Drive folder sharing is separate."}
+            Guest QR ·{" "}
+            {settings.privacy === "private"
+              ? "upload only"
+              : settings.privacy === "shared"
+                ? "new submissions visible immediately"
+                : "approved entries only"}
+            .
+            {album?.locked &&
+              settings.privacy !== "private" &&
+              " Gallery PIN required."}
+            {storage === "drive" && " Drive folder sharing is separate."}
           </p>
-          <a href={link} target="_blank" rel="noreferrer">
-            Open guest page ↗
-          </a>
-          <button
-            onClick={() =>
-              navigator.clipboard
-                .writeText(link)
-                .catch(() => warn("Open the guest page to copy its address."))
-            }
-          >
-            Copy guest link
-          </button>
         </>
       )}
     </div>

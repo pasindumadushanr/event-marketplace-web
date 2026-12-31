@@ -58,9 +58,6 @@ export function OptionsForm({
             set({
               ...s,
               [k]: e.target.value,
-              ...(k === "privacy" && e.target.value === "private"
-                ? { slideshow: false }
-                : {}),
             })
           }
         >
@@ -85,81 +82,83 @@ export function OptionsForm({
       </label>
     );
   }
+  const modes = [
+    ["private", "Private", "Guests can upload but cannot see the gallery."],
+    ["shared", "Shared", "Guests see new uploads immediately."],
+    ["moderated", "Approval first", "Guests see only items you approve."],
+  ];
+  const changed = s !== value || (s.privacy !== "private" && !!(clear || pin));
   return (
-    <details className="mo-settings">
-      <summary>
-        Album settings · {value.privacy} · {value.plan}
-      </summary>
-      <div className="mo-grid">
-        {staff &&
-          choice("plan", "Package", {
-            Starter: "Starter · 100 MB / 5 MB each",
-            Plus: "Plus · 500 MB / 15 MB each",
-            Premium: "Premium · 1,800 MB / 30 MB each",
-          })}
-        {choice("privacy", "Guest gallery", {
-          private: "Private · upload only",
-          shared: "Shared · new uploads visible",
-          moderated: "Moderated · approval first",
-        })}
-        {choice("names", "Guest name", {
-          optional: "Optional",
-          required: "Required",
-          anonymous: "Anonymous uploads",
-        })}
-        {choice("language", "Guest language", { en: "English", si: "සිංහල" })}
-        {choice("theme", "Colours", {
-          ivory: "Ivory & gold",
-          rose: "Dusty rose",
-          sage: "Garden sage",
-        })}
-        {choice("font", "Typography", {
-          script: "Calligraphy",
-          classic: "Classic serif",
-          modern: "Modern",
-        })}
-        {staff &&
-          choice("template", "Card design", {
-            classic: "Botanical",
-            arch: "Wedding arch",
-            minimal: "Minimal",
-          })}
-        {staff && (
-          <label>
-            Print layout
-            <select
-              value={s.layout}
-              onChange={(e) => set({ ...s, layout: Number(e.target.value) })}
-            >
-              <option value={0}>4 × 6 inches</option>
-              <option value={1}>5 × 7 inches</option>
-              <option value={2}>A4 · four cards</option>
-            </select>
+    <div className="mo-settings">
+      <strong>Who can see the memories?</strong>
+      <div className="mo-modes" role="radiogroup" aria-label="Guest gallery">
+        {modes.map(([id, title, hint]) => (
+          <label key={id}>
+            <input
+              type="radio"
+              name="gallery-mode"
+              checked={s.privacy === id}
+              onChange={() =>
+                set({
+                  ...s,
+                  privacy: id,
+                  ...(id === "private" ? { slideshow: false } : {}),
+                })
+              }
+            />
+            <strong>{title}</strong>
+            <span>{hint}</span>
           </label>
-        )}
-        <label>
-          Opens · Sri Lanka
-          <input
-            type="date"
-            value={s.opens}
-            onChange={(e) => set({ ...s, opens: e.target.value })}
-          />
-        </label>
-        <label>
-          Closes · inclusive
-          <input
-            type="date"
-            value={s.closes}
-            onChange={(e) => set({ ...s, closes: e.target.value })}
-          />
-        </label>
-        {toggle("photos", "Photos")}
-        {toggle("videos", "Videos")}
-        {toggle("wishes", "Wedding wishes")}
-        {toggle("paused", "Pause uploads")}
-        {staff && toggle("branding", "Nakathata branding")}
-        {s.privacy !== "private" && (
-          <>
+        ))}
+      </div>
+      {s.privacy === "shared" && (
+        <p>
+          Only new uploads appear automatically. Earlier private uploads still
+          need approval.
+        </p>
+      )}
+      {s.privacy === "private" && value.slideshow && (
+        <p>Saving Private turns off the slideshow and revokes its link.</p>
+      )}
+      <details>
+        <summary>Uploads & guest names</summary>
+        <div className="mo-grid">
+          {toggle("photos", "Photos")}
+          {toggle("videos", "Videos")}
+          {toggle("wishes", "Wedding wishes")}
+          {choice("names", "Guest name", {
+            optional: "Optional",
+            required: "Required",
+            anonymous: "Anonymous uploads",
+          })}
+        </div>
+      </details>
+      <details>
+        <summary>Upload dates & pause</summary>
+        <div className="mo-grid">
+          <label>
+            Opens · Sri Lanka
+            <input
+              type="date"
+              value={s.opens}
+              onChange={(e) => set({ ...s, opens: e.target.value })}
+            />
+          </label>
+          <label>
+            Closes · inclusive
+            <input
+              type="date"
+              value={s.closes}
+              onChange={(e) => set({ ...s, closes: e.target.value })}
+            />
+          </label>
+          {toggle("paused", "Pause uploads")}
+        </div>
+      </details>
+      {s.privacy !== "private" && (
+        <details>
+          <summary>Gallery PIN, downloads & slideshow</summary>
+          <div className="mo-grid">
             {toggle("downloads", "Show download button")}
             {toggle("slideshow", "Approved photo slideshow")}
             <label>
@@ -187,26 +186,76 @@ export function OptionsForm({
                 Remove PIN
               </label>
             )}
-          </>
-        )}
-      </div>
-      <label>
-        Thank-you message
-        <textarea
-          maxLength={180}
-          value={s.thanks}
-          onChange={(e) => set({ ...s, thanks: e.target.value })}
-        />
-      </label>
-      <p>
-        Private uploads stay pending until approved. Shared uploads appear
-        immediately. A cover photo is visible to anyone with the guest link. The
-        PIN protects the gallery, not uploads or the separate slideshow link.
-      </p>
+            <p>
+              The PIN protects the gallery only, not uploads, the cover or the
+              separate slideshow link.
+            </p>
+          </div>
+        </details>
+      )}
+      <details>
+        <summary>Language, colours & thank-you message</summary>
+        <div className="mo-grid">
+          {choice("language", "Guest language", { en: "English", si: "සිංහල" })}
+          {choice("theme", "Colours", {
+            ivory: "Ivory & gold",
+            rose: "Dusty rose",
+            sage: "Garden sage",
+          })}
+          {choice("font", "Typography", {
+            script: "Calligraphy",
+            classic: "Classic serif",
+            modern: "Modern",
+          })}
+          <label>
+            Thank-you message
+            <textarea
+              maxLength={180}
+              value={s.thanks}
+              onChange={(e) => set({ ...s, thanks: e.target.value })}
+            />
+          </label>
+        </div>
+      </details>
+      {staff && (
+        <details>
+          <summary>Package, branding & print layout</summary>
+          <div className="mo-grid">
+            {staff &&
+              choice("plan", "Package", {
+                Starter: "Starter · 100 MB / 5 MB each",
+                Plus: "Plus · 500 MB / 15 MB each",
+                Premium: "Premium · 1,800 MB / 30 MB each",
+              })}
+            {staff &&
+              choice("template", "Card design", {
+                classic: "Botanical",
+                arch: "Wedding arch",
+                minimal: "Minimal",
+              })}
+            {staff && (
+              <label>
+                Print layout
+                <select
+                  value={s.layout}
+                  onChange={(e) =>
+                    set({ ...s, layout: Number(e.target.value) })
+                  }
+                >
+                  <option value={0}>4 × 6 inches</option>
+                  <option value={1}>5 × 7 inches</option>
+                  <option value={2}>A4 · four cards</option>
+                </select>
+              </label>
+            )}
+            {toggle("branding", "Nakathata branding")}
+          </div>
+        </details>
+      )}
       {error && <p role="alert">{error}</p>}
       <button
         type="button"
-        disabled={busy}
+        disabled={busy || !changed}
         onClick={async () => {
           const options: Partial<Options> = { ...s };
           delete options.cover;
@@ -234,6 +283,7 @@ export function OptionsForm({
       >
         {busy ? "Saving…" : "Save album settings"}
       </button>
-    </details>
+      {changed && <span role="status"> Unsaved changes</span>}
+    </div>
   );
 }

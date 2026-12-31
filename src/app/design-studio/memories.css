@@ -9,7 +9,7 @@
 .ds .memory-service h2 {
   margin: 0;
 }
-.memories .wrap {
+.memories .order-grid {
   display: grid;
   grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.25fr);
   gap: 32px;
@@ -67,9 +67,44 @@
   color: white;
 }
 @media (max-width: 750px) {
-  .memories .wrap {
+  .memories .order-grid {
     grid-template-columns: 1fr;
   }
+}
+.ds .memories .wrap.memory-workspace {
+  display: block;
+  max-width: 960px;
+}
+.memory-workspace > details,
+.album-tools > details,
+.guest-access {
+  background: white;
+  border: 1px solid #ead7c6;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.memory-workspace summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #76374b;
+}
+.order-grid {
+  margin-top: 16px;
+}
+.guest-access {
+  text-align: center;
+  background: linear-gradient(115deg, #fff5e3, #fff);
+}
+.guest-access a {
+  color: #803d52;
+  text-decoration: underline;
+  padding: 10px;
+  display: inline-block;
+}
+.album-tools .mo-settings {
+  max-width: none;
 }
 .album-tools {
   overflow-wrap: anywhere;
