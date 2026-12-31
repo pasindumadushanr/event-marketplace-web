@@ -1,0 +1,215 @@
+@font-face {
+  font-family: MemScript;
+  src: url("/invitation-assets/w06/great-vibes-latin-400-normal.woff2");
+  font-display: swap;
+}
+.mg {
+  --accent: #783448;
+  --paper: #fff5e3;
+  --gold: #aa762e;
+  min-height: 100dvh;
+  text-align: center;
+  padding: clamp(18px, 5vw, 68px) 16px;
+  background:
+    radial-gradient(ellipse at 45% 0%, white, transparent 70%), var(--paper);
+  color: #422e27;
+  overflow-wrap: anywhere;
+}
+.mg[data-theme="rose"] {
+  --accent: #9c3857;
+  --paper: #fae6eb;
+  --gold: #bc7785;
+}
+.mg[data-theme="sage"] {
+  --accent: #285344;
+  --paper: #e6eee5;
+  --gold: #728964;
+}
+.mg-hero,
+.mg-grid article {
+  background: white;
+  padding: 24px;
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  box-shadow: 0 12px 44px #5a3a2010;
+}
+.mg-hero {
+  max-width: 520px;
+  margin: auto;
+  border-radius: 240px 240px 22px 22px;
+  overflow: hidden;
+  outline: 1px solid var(--gold);
+  outline-offset: -7px;
+  padding: 0 28px 32px;
+}
+.mg-hero > svg {
+  margin: 72px auto 25px;
+  color: var(--gold);
+}
+.mg small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  color: var(--accent);
+  margin: 12px auto;
+}
+.mg h1 {
+  font:
+    400 clamp(38px, 6vw, 60px)/1.25 MemScript,
+    serif;
+  color: var(--accent);
+  text-wrap: balance;
+}
+.mg[data-font="classic"] h1 {
+  font: italic 40px Georgia;
+}
+.mg[data-font="modern"] h1 {
+  font: 500 36px Arial;
+}
+.mg time {
+  font: italic 17px Georgia;
+}
+.mg p {
+  margin: 14px auto;
+  white-space: pre-line;
+}
+.mg-info {
+  font-size: 13px;
+  color: #765e4e;
+}
+.mg :is(.mg-hero, .mg-gallery) :is(input:not([type="file"]), textarea) {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 10px auto;
+  border: 1px solid #ddc9b6;
+  border-radius: 10px;
+  padding: 12px;
+}
+.mg button,
+.mg-send {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: white;
+  margin: 5px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+.mg-send {
+  display: flex;
+  margin: 14px auto 0;
+  max-width: 360px;
+}
+.mg summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 12px;
+}
+.mg button:disabled,
+.mg-send[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.mg-send:focus-within {
+  outline: 3px solid var(--gold);
+}
+.mg-status {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  background: white;
+  border-radius: 10px;
+  max-width: 600px;
+}
+.mg-status:not(:empty) {
+  padding: 12px;
+}
+.mg-gallery {
+  max-width: 1160px;
+  margin: 24px auto;
+}
+.mg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  margin: 18px auto;
+}
+.mg-grid article {
+  padding: 14px;
+  min-width: 0;
+}
+.mg-gallery button {
+  font-size: 13px;
+  padding: 10px;
+  background: white;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  text-transform: capitalize;
+}
+.mg-gallery button:is(:hover, [aria-pressed="true"]) {
+  color: white;
+  background: var(--accent);
+}
+.mg-gallery svg {
+  width: 16px;
+}
+.mg-media {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  background: var(--paper);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.mg-media :is(img, video) {
+  max-height: 60vh;
+  width: 100%;
+  object-fit: contain;
+}
+.mg-hero .mg-media {
+  margin: 0 -28px 24px;
+}
+.mg-hero .mg-media img {
+  height: 280px;
+  object-fit: cover;
+}
+.mg blockquote {
+  font: italic 24px/1.5 Georgia;
+  padding: 28px 10px;
+}
+.mg-screen {
+  position: fixed;
+  inset: 0;
+  background: #160f0c;
+  color: white;
+  display: grid;
+  place-items: center;
+  z-index: 100;
+}
+.mg-screen .mg-media img {
+  height: 100dvh;
+  max-height: none;
+}
+.mg-screen > div:last-of-type:not(.mg-media) {
+  position: absolute;
+  bottom: 0;
+  padding: 36px;
+  width: 100%;
+  text-align: center;
+  background: linear-gradient(transparent, #000b);
+  font:
+    48px MemScript,
+    serif;
+}
+.mg-screen button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  cursor: pointer;
+}

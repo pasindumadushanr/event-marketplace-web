@@ -64,7 +64,7 @@ export function MemoriesEditor({id,initial, saved, sample, save, close}:{
         </article>
         {dirty?<p>Save the order to set up the guest QR.</p>:<>
           {!sample&&<p>Storage locks when setup begins. Use a new order to change it.</p>}
-          <AlbumPanel id={id} storage={doc.memoryStorage||"r2"} couple={draft.couple} sample={sample} lock={()=>lock(true)}/>
+          <AlbumPanel id={id} storage={doc.memoryStorage||"r2"} couple={draft.couple} date={draft.date} sample={sample} lock={()=>lock(true)}/>
         </>}
         {sample && process.env.NODE_ENV==="development" && !dirty &&
           <a href={testLink} target="_blank" rel="noreferrer">Test guest flow locally · no storage ↗</a>}

@@ -1,0 +1,57 @@
+.mo-settings {
+  margin: 20px auto;
+  text-align: left;
+  padding: 16px;
+  border: 1px solid #ddc8ae;
+  border-radius: 14px;
+  background: #fffdf9;
+  color: #503528;
+  max-width: 740px;
+}
+.mo-settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.mo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
+}
+.mo-settings label {
+  display: grid;
+  margin-top: 12px;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+.mo-settings :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  border-radius: 9px;
+  border: 1px solid #dbccb8;
+  background: white;
+  color: #503528;
+  padding: 10px;
+  font: 14px Arial;
+}
+.mo-settings label.mo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mo-settings label.mo-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #783448;
+  padding: 0;
+}
+.mo-settings p {
+  font: 13px/1.5 Arial;
+  margin: 14px 0;
+}
+.mo-settings button {
+  background: #783448;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
