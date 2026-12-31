@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MemoryCard } from "./memory-card";
-import { studioRequest } from "@/lib/invitations";
+import { studioRequest } from "./session";
 
 import {
   OptionsForm,
