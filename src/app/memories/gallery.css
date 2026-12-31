@@ -213,3 +213,182 @@
   right: 20px;
   cursor: pointer;
 }
+@font-face {
+  font-family: MemorySinhala;
+  src: url("/apps/sri-lanka-calendar-2027/files/noto-sans-sinhala-sinhala-wght-normal.woff2");
+  font-display: swap;
+}
+.mg {
+  font-family: Arial, MemorySinhala, sans-serif;
+}
+.mg-both {
+  display: grid;
+  gap: 3px;
+  line-height: 1.5;
+}
+.mg-both [lang="si"] {
+  font-family: MemorySinhala, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+.mg-both > span + span {
+  font-size: 0.9em;
+  opacity: 0.94;
+}
+.mg-privacy {
+  background: var(--paper);
+  padding: 12px;
+  border-radius: 14px;
+  color: var(--accent);
+}
+.mg-gallery {
+  scroll-margin-top: 24px;
+}
+.mg-gallery h2 {
+  font: 32px Georgia;
+  color: var(--accent);
+}
+.mg-gallery h2 span[lang="si"] {
+  font-size: 18px;
+}
+.mg-filters nav {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mg-filters button {
+  margin: 0;
+  min-width: 72px;
+}
+.mg-group {
+  margin: 22px auto;
+  padding: clamp(10px, 2vw, 24px);
+  background: #fffefb;
+  border: 1px solid #dfcaa9;
+  border-radius: 20px;
+  box-shadow: 0 10px 36px #5435210b;
+}
+.mg-author {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 6px;
+}
+.mg-author > span:first-child {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--accent);
+  width: 44px;
+  height: 44px;
+  flex: none;
+  font: 24px Georgia;
+}
+.mg-author h3 {
+  flex: 1;
+  font:
+    normal 24px Georgia,
+    MemorySinhala,
+    serif;
+}
+.mg-author > span:last-child {
+  font-size: 13px;
+  color: #72543e;
+}
+.mg-group .mg-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.mg-group article {
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  background: none;
+}
+.mg-group .mg-media {
+  min-height: 0;
+  aspect-ratio: 1;
+}
+.mg-group .mg-media img,
+.mg-group .mg-media video {
+  height: 100%;
+  object-fit: cover;
+}
+.mg-group .mg-media video {
+  object-fit: contain;
+  max-height: 100%;
+}
+.mg .mg-media button.mg-photo {
+  display: block;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.mg-media dialog {
+  position: fixed;
+  margin: auto;
+  background: #201914;
+  border: 0;
+  padding: 8px;
+  border-radius: 16px;
+  color: white;
+}
+.mg-media dialog::backdrop {
+  background: #190e0bd9;
+}
+.mg .mg-media dialog img {
+  width: auto;
+  height: auto;
+  max-height: 77dvh;
+  max-width: 88vw;
+  object-fit: contain;
+}
+.mg-group blockquote {
+  font:
+    italic 19px/1.6 Georgia,
+    MemorySinhala,
+    serif;
+  border-radius: 12px;
+  background: var(--paper);
+  white-space: pre-wrap;
+}
+.mg-status {
+  max-height: 25vh;
+  overflow: auto;
+}
+@media (max-width: 640px) {
+  .mg {
+    padding-inline: 10px;
+  }
+  .mg-group .mg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .mg-author {
+    gap: 7px;
+  }
+  .mg-author h3 {
+    font-size: 20px;
+  }
+  .mg-author > span:last-child {
+    font-size: 11px;
+  }
+  .mg-filters button {
+    min-width: 0;
+    padding: 7px;
+    font-size: 12px;
+    flex: 1;
+  }
+  .mg-group blockquote {
+    font-size: 16px;
+  }
+}

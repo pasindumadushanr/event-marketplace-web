@@ -251,7 +251,10 @@ export function OptionsForm({
           <ChevronDown aria-hidden="true" />
         </summary>
         <div className="mo-grid">
-          {choice("language", "Guest language", { en: "English", si: "සිංහල" })}
+          {choice("language", "First language · both shown online", {
+            en: "English",
+            si: "සිංහල",
+          })}
           {choice("theme", "Colours", {
             ivory: "Ivory & gold",
             rose: "Dusty rose",
