@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import { isAxiosError } from "axios";
 import { previewSignature, setupProgress } from "@/components/vendor/setup-progress";
-import { VendorPublicationStatus } from "@/components/vendor/VendorPublicationStatus";
+import { SendForApproval, VendorPublicationStatus } from "@/components/vendor/VendorPublicationStatus";
 import { Pencil, Eye, X, Save, ArrowLeft } from "lucide-react";
 import api from "@/lib/api";
 import { mapBusinessData } from "@/lib/map-business-profile";
@@ -790,7 +790,21 @@ export function VisualBusinessEditor() {
           </div>
         </div>
       </div>
-      {customerView && saved.status !== "ACTIVE" && publicationProgress?.needsReview && !publicationProgress.waitingForReview && (
+      {saved.status !== "ACTIVE" && (publicationProgress?.canSubmitForReview || publicationProgress?.waitingForReview) ? (
+        <div id="profile-approval-footer" className="mt-6 rounded-2xl border border-[#cddbd4] bg-[#f3f7f3] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p role="status" className="min-w-0 flex-1 basis-64 text-sm leading-6 text-slate-700">
+              {t(dirty ? "Save the section you’re editing before continuing."
+                : publicationProgress.waitingForReview ? "Waiting for admin approval"
+                : "Ready to send for admin approval")}
+            </p>
+            {!dirty && publicationProgress.canSubmitForReview && (
+              <SendForApproval busy={saving} onSubmit={submitForReview} />
+            )}
+          </div>
+          {!active && error && <p className="mt-2 text-sm text-red-800">{error}</p>}
+        </div>
+      ) : customerView && saved.status !== "ACTIVE" && publicationProgress?.needsReview && (
         <div className="mt-5 flex justify-center">
           <a href="#profile-publication" className="vendor-primary">
             {t("Back to approval steps")} ↑

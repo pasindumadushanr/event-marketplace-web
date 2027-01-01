@@ -213,7 +213,7 @@ export function GuidedSetup() {
                           ? "Your profile is private during review and will go live automatically when approved."
                           : resources.account.reviewStale
                             ? "You changed your profile. Submit the updated version for review."
-                            : t("Your page goes live when approved. Photos and other details can be added later."))}
+                            : t("Ready to send for admin approval"))}
                     </p>
                   )}
                   {!progress.waitingForReview && <button

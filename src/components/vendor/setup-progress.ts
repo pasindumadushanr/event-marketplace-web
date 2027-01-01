@@ -206,7 +206,7 @@ export function setupProgress(
             : blockers.length
               ? "Finish these requirements to make your page visible."
               : waitingForReview ? "Waiting for admin approval"
-              : needsReview ? "Your page goes live when approved. Photos and other details can be added later."
+              : needsReview ? "Ready to send for admin approval"
               : "Your page is ready. Publish when you are happy with it.",
       },
     ],

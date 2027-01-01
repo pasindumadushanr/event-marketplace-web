@@ -15,6 +15,15 @@ type Props = {
 
 const actionStyle = "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#183e38] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#25574d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183e38] disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit";
 
+export function SendForApproval({ busy, onSubmit }: Pick<Props, "busy" | "onSubmit">) {
+  const { t } = useLanguage();
+  return (
+    <button type="button" className={actionStyle} disabled={busy} onClick={onSubmit}>
+      {t(busy ? "Please wait…" : "Send for approval")} <ArrowRight size={16} aria-hidden="true" />
+    </button>
+  );
+}
+
 export function VendorPublicationStatus({
   progress, dirty, busy, error, onSubmit, onRefresh, onPublish,
 }: Props) {
@@ -23,13 +32,12 @@ export function VendorPublicationStatus({
   const title = !progress ? "Couldn’t check review status"
     : dirty ? "Save your edits first"
     : waiting ? "Waiting for admin approval"
-    : progress.canSubmitForReview ? "Ready to send for approval"
+    : progress.canSubmitForReview ? "Ready to send for admin approval"
     : progress.canPublish ? "Approved — publish your page"
     : "Check approval status";
   const detail = !progress ? "Check the status again to see your next step."
     : dirty ? "Save the section you’re editing before continuing."
     : waiting ? "Sent to Nakathata. Your page will go live when approved. No need to send it again."
-    : progress.canSubmitForReview ? "Your page goes live when approved. Photos and other details can be added later."
     : progress.canPublish ? "Your approved page is currently hidden."
     : "";
   return (
@@ -42,9 +50,7 @@ export function VendorPublicationStatus({
           {detail && <p className="mt-1 text-sm leading-6 text-slate-700">{t(detail)}</p>}
         </div>
         {!dirty && (progress?.canSubmitForReview ? (
-          <button type="button" className={actionStyle} disabled={busy} onClick={onSubmit}>
-            {t(busy ? "Please wait…" : "Send for approval")} <ArrowRight size={16} aria-hidden="true" />
-          </button>
+          <SendForApproval busy={busy} onSubmit={onSubmit} />
         ) : progress?.canPublish ? (
           <button type="button" className={actionStyle} disabled={busy} onClick={onPublish}>{t(busy ? "Please wait…" : "Publish my page")}</button>
         ) : progress?.blockers[0] ? (

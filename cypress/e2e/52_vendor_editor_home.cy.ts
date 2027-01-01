@@ -419,15 +419,18 @@ describe("Visual business editor as vendor home", () => {
     }).as("submitReview");
     cy.intercept("PATCH", "**/vendor/business/publish").as("publish");
     cy.get("#profile-publication").within(() => {
-      cy.contains("h2", "Ready to send for approval").should("be.visible");
-      cy.contains("button", "Send for approval").click();
+      cy.contains("h2", "Ready to send for admin approval").should("be.visible");
+      cy.contains("button", "Send for approval").should("be.enabled");
     });
+    cy.get("#profile-approval-footer").contains("button", "Send for approval").scrollIntoView().should("be.visible").click();
     cy.wait("@submitReview");
+    cy.get("#profile-approval-footer").should("contain", "Review is temporarily unavailable");
     cy.get("#profile-publication").within(() => {
       cy.contains('[role="alert"]', "Review is temporarily unavailable").should("be.visible");
       cy.contains("button", "Send for approval").click();
     });
     cy.wait("@submitReview");
+    cy.get("#profile-approval-footer").should("contain", "Waiting for admin approval").find("button").should("not.exist");
     cy.get("#profile-publication").within(() => {
       cy.contains("h2", "Waiting for admin approval").should("be.visible");
       cy.contains("button", "Publish my page").should("not.exist");
@@ -435,6 +438,7 @@ describe("Visual business editor as vendor home", () => {
       cy.contains("button", "Refresh review status").click();
     });
     cy.get("#profile-publication").should("not.exist");
+    cy.get("#profile-approval-footer").should("not.exist");
     cy.contains("Your page is live. Saved edits appear publicly.").should("be.visible");
     cy.get("@publish.all").should("have.length", 0);
   });

@@ -598,7 +598,7 @@ export default function VendorOnboardingWizard() {
                 </h4>
                 <p className="text-sm">
                   {t(
-                    "Your page goes live when approved. Photos and other details can be added later.",
+                    "Ready to send for admin approval",
                   )}
                 </p>
               </div>
@@ -607,7 +607,7 @@ export default function VendorOnboardingWizard() {
 
           {step >= 2 && (
             <div className="mt-6 rounded-xl border border-[#e5c697] bg-[#fff8eb] p-4">
-              {step !== 5 && <p className="mb-3 text-sm leading-6">{t("Your page goes live when approved. Photos and other details can be added later.")}</p>}
+              {step !== 5 && <p className="mb-3 text-sm leading-6">{t("Ready to send for admin approval")}</p>}
               <Button type="button" disabled={isSubmitting || submitted} onClick={() => submitApplication(true)}
                 className="min-h-12 w-full bg-[#803d52] text-white hover:bg-[#672e40] sm:w-auto">
                 {t(isSubmitting ? "Please wait…" : "Send for approval")}

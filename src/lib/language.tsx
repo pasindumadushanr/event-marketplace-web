@@ -6,7 +6,6 @@ export type Language = "en" | "si" | "ta";
 export const phrases: Record<string, readonly [string, string]> = {
   "Go to approval": ["අනුමැතියට යවන තැනට යන්න", "ஒப்புதல் பகுதிக்குச் செல்லவும்"],
   "Details saved. Check approval status before retrying.": ["විස්තර සුරැකුණා. නැවත යවන්න කලින් අනුමැතියේ තත්ත්වය බලන්න.", "விவரங்கள் சேமிக்கப்பட்டன. மீண்டும் முயலும் முன் நிலையைப் பார்க்கவும்."],
-  "Your page goes live when approved. Photos and other details can be added later.": ["අනුමත කළ විගස පිටුව ප්‍රසිද්ධ වෙනවා. පින්තූර සහ අනෙකුත් විස්තර පසුව එකතු කරන්න පුළුවන්.", "ஒப்புதல் கிடைத்ததும் பக்கம் வெளியாகும். படங்களையும் மற்ற விவரங்களையும் பிறகு சேர்க்கலாம்."],
   "Back to approval steps": ["අනුමැතියට යවන තැනට ආපසු", "ஒப்புதல் படிகளுக்குத் திரும்பவும்"],
   "Start business profile": ["ව්‍යාපාරික පිටුව හදන්න", "வணிகப் பக்கத்தை உருவாக்குங்கள்"],
   "Save & continue": ["සුරකින්න සහ ඉදිරියට යන්න", "சேமித்துத் தொடரவும்"],
@@ -17,7 +16,7 @@ export const phrases: Record<string, readonly [string, string]> = {
   "Check approval status": ["අනුමැතිය ලැබී ඇත්දැයි බලන්න", "ஒப்புதல் நிலையைப் பார்க்கவும்"],
   "Complete profile & send for approval": ["පිටුව සම්පූර්ණ කර අනුමැතියට යවන්න", "பக்கத்தை நிறைவு செய்து ஒப்புதலுக்கு அனுப்பவும்"],
   "Send for approval": ["අනුමැතියට යවන්න", "ஒப்புதலுக்கு அனுப்புங்கள்"],
-  "Ready to send for approval": ["අනුමැතියට යවන්න සූදානම්", "ஒப்புதலுக்கு அனுப்பத் தயார்"],
+  "Ready to send for admin approval": ["පරිපාලක අනුමැතියට යවන්න සූදානම්", "நிர்வாகியின் ஒப்புதலுக்கு அனுப்பத் தயார்"],
   "Your profile is saved but not sent. Send it to the Nakathata team now.": ["විස්තර සුරැකුණා. පහත බොත්තමෙන් Nakathata කණ්ඩායමට යවන්න.", "பக்கம் சேமிக்கப்பட்டது. கீழே உள்ள பொத்தானை அழுத்தி Nakathata குழுவுக்கு அனுப்புங்கள்."],
   "Waiting for admin approval": ["අනුමැතිය සඳහා යවා ඇත", "ஒப்புதலுக்காகக் காத்திருக்கிறது"],
   "Sent to Nakathata. Your page will go live when approved. No need to send it again.": ["Nakathata කණ්ඩායමට ලැබුණා. අනුමත කළ පසු පිටුව ප්‍රසිද්ධ වෙනවා. නැවත යවන්න අවශ්‍ය නැහැ.", "Nakathata குழுவுக்கு அனுப்பப்பட்டது. ஒப்புதல் கிடைத்ததும் பக்கம் வெளியாகும். மீண்டும் அனுப்ப வேண்டாம்."],
