@@ -124,6 +124,14 @@ createServer((request, response) => {
           status: "ACTIVE",
           businessCount: 1,
         },
+        {
+          id: "photo-weddings",
+          name: "Wedding Photography",
+          slug: "mc002-wedding-photography",
+          parentId: "photo",
+          status: "ACTIVE",
+          businessCount: 1,
+        },
       ]),
     );
   else if (request.url === "/admin/cms/public/blog")
