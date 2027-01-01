@@ -7,6 +7,7 @@ import {
   OptionsForm,
   initialOptions,
   capacity,
+  driveSpace,
   type Options,
 } from "../memories/options";
 type Album = {
@@ -20,6 +21,7 @@ type Album = {
   folder?: string;
   files: number;
   bytes: number;
+  driveFreeBytes?: number | null;
   active?: boolean;
 };
 function StoryThumb({src, file}:{src:string;file?:File}){
@@ -368,10 +370,17 @@ export function AlbumPanel({
               <div><dt>Saved items</dt><dd>{album.files || 0}</dd></div>
             </dl>
             <p>Each photo, video or written wish counts as one item.</p>
+            {drive ? <>
+              <strong>{needsDrive || sample ? "Uses available Google storage" : driveSpace(album.driveFreeBytes)}</strong>
+              <p>{used.toFixed(1)} MB in this album · No package storage cap. Uploads can fill the space shared with Gmail and Google Photos.</p>
+              {album.driveFreeBytes != null && album.driveFreeBytes < 104857600 && <p role="alert">Low space. Ask the couple to free up Google storage before more uploads.</p>}
+              {!needsDrive && !sample && <button disabled={busy} onClick={()=>request()}>Refresh Drive space</button>}
+            </> : <>
             <strong>{free<0.1 && free>0 ? "< 0.1":free.toFixed(1)} MB left</strong>
             <progress aria-label="Album space used" value={Math.min(used,total)} max={total}/>
-            <p>{used.toFixed(1)} MB used of {total} MB · Album limit{drive?", not Drive space":""}</p>
-            {available && <button disabled={busy} onClick={()=>{packageRequested.current=true;navigate("settings")}}>Change storage package →</button>}
+            <p>{used.toFixed(1)} MB used of {total} MB · Album limit</p>
+            </>}
+            {available && <button disabled={busy} onClick={()=>{packageRequested.current=true;navigate("settings")}}>{drive ? "Change per-file limits" : "Change storage package"} →</button>}
           </div>
         </div>
       )}
@@ -493,6 +502,7 @@ export function AlbumPanel({
             <OptionsForm
               key={album?.revision}
               staff
+              drive={drive}
               onEditing={setEditing}
               value={settings}
               locked={!!album?.locked}

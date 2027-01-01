@@ -17,7 +17,7 @@ import {
   Users,
   ShieldCheck,
 } from "lucide-react";
-import { OptionsForm, initialOptions, type Options } from "./options";
+import { OptionsForm, initialOptions, driveSpace, type Options } from "./options";
 import "./gallery.css";
 
 const api =
@@ -32,7 +32,8 @@ type Wedding = {
   date: string;
   message: string;
   options: Options;
-  limits: { mb: number; file: number; video?: number; items: number };
+  limits: { mb: number | null; file: number; video?: number; items: number | null };
+  driveFreeBytes?: number | null;
   locked: boolean;
   revision: number;
   files: number;
@@ -54,6 +55,8 @@ function guestError(e: unknown) {
     return { en: "Check file size.", si: "ගොනුවේ ප්‍රමාණය පරීක්ෂා කරන්න." };
   if (m.includes("type"))
     return { en: "Unsupported format.", si: "මෙම ගොනු වර්ගය භාවිත කළ නොහැක." };
+  if (m.includes("Not enough album space"))
+    return { en: "Not enough space. Please let the couple know.", si: "ඇල්බමයේ ඉඩ මදි. කරුණාකර යුවළට දන්වන්න." };
   if (m.includes("full"))
     return {
       en: "Album changed, closed or full.",
@@ -497,9 +500,11 @@ export default function Memories() {
           {manager ? (
             <>
               <p>
-                {event.active ? "QR active" : "QR off"} · {event.files} /{" "}
-                {event.limits.items} entries ·{" "}
-                {(event.bytes / 1048576).toFixed(1)} / {event.limits.mb} MB
+                {event.active ? "QR active" : "QR off"} · {event.files}
+                {event.limits.mb === null ? <> entries · {(event.bytes / 1048576).toFixed(1)} MB in this album<br/>
+                  <strong>{driveSpace(event.driveFreeBytes)}</strong><br/>
+                  Uploads can use all space shared with Gmail and Google Photos.
+                </> : <> / {event.limits.items} entries · {(event.bytes / 1048576).toFixed(1)} / {event.limits.mb} MB</>}
               </p>
               <p>
                 Keep this dashboard link private. Only share the guest link.

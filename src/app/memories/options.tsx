@@ -44,16 +44,27 @@ export const capacity: Record<string, number> = {
   Premium: 1800,
 };
 export type Change = { options: Partial<Options>; pin?: string };
+export function driveSpace(bytes?: number | null) {
+  if (bytes == null) return "Check available space in Google Drive";
+  if (bytes === 0) return "Google storage full";
+  if (bytes < 1048576) return "Less than 1 MB left in Google storage";
+  const space = bytes >= 1073741824
+    ? (Math.floor(bytes / 1073741824 * 100) / 100) + " GB"
+    : Math.floor(bytes / 1048576) + " MB";
+  return space + " left in Google storage";
+}
 export function OptionsForm({
   value,
   locked,
   staff = false,
+  drive = false,
   onEditing,
   save,
 }: {
   value: Options;
   locked: boolean;
   staff?: boolean;
+  drive?: boolean;
   onEditing?: (editing: boolean) => void;
   save: (update: Change) => Promise<void>;
 }) {
@@ -286,13 +297,17 @@ export function OptionsForm({
         <details className="album-package">
           <summary>
             <Printer aria-hidden="true" />
-            <span>Storage package, branding & card style</span>
+            <span>{drive ? "Upload limits, branding & card style" : "Storage package, branding & card style"}</span>
             <span className="mo-value">{s.plan}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
           <div className="mo-grid">
             {staff &&
-              choice("plan", "Package", {
+              choice("plan", drive ? "Per-file limits" : "Package", drive ? {
+                Starter: "Starter · 15 MB photos / 100 MB videos",
+                Plus: "Plus · 15 MB photos / 100 MB videos",
+                Premium: "Premium · 30 MB photos / 100 MB videos",
+              } : {
                 Starter: "Starter · 100 MB total · 15 MB photos / 100 MB videos",
                 Plus: "Plus · 500 MB total · 15 MB photos / 100 MB videos",
                 Premium: "Premium · 1,800 MB total · 30 MB photos / 100 MB videos",
