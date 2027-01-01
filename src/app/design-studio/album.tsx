@@ -1,5 +1,5 @@
 import { QrCode, Link2, HardDrive, ImagePlus, SlidersHorizontal, Printer } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { MemoryCard } from "./memory-card";
 import { studioRequest } from "./session";
 
@@ -222,36 +222,43 @@ export function AlbumPanel({
     : "";
   const available = sample || !!album?.storage;
   const canPrint = !!link && (sample || !!album?.active);
+  const active = sample || !!album?.active;
+  const drive = (album?.storage || storage) === "drive";
+  const needsDrive = !sample && drive && !album?.folder;
+  const used = (album?.bytes || 0) / 1048576;
+  const total = capacity[settings.plan];
+  const free = Math.max(0, total - used);
+  const savingTo = drive ? "Couple’s Google Drive" : "Nakathata storage";
   const tabs = [
-    {
-      id: "access",
-      title: "Guest QR",
-      hint: sample
-        ? "Sample"
-        : album?.active
-          ? "On · Links & storage"
-          : "Connect & activate",
-      icon: QrCode,
-    },
-    {
-      id: "settings",
-      title: "Gallery settings",
-      hint: editing ? "Unsaved changes" : "Privacy & uploads",
-      icon: SlidersHorizontal,
-    },
-    {
-      id: "cover",
-      title: "Couple photos",
-      hint: selection ? "Preview only" : "Cover & pre-shoot",
-      icon: ImagePlus,
-    },
-    {
-      id: "print",
-      title: "Print / PDF",
-      hint: "8 print formats",
-      icon: Printer,
-    },
+    {id:"access", title:active ? "Guest link & QR" : "Set up QR", hint:active ? "Test & share" : "Connect storage", icon:QrCode},
+    {id:"settings", title:"Guest access", hint:editing ? "Unsaved changes" : "Privacy & uploads", icon:SlidersHorizontal},
+    {id:"cover", title:"Couple photos", hint:selection ? "Preview only" : "Cover & pre-shoot", icon:ImagePlus},
+    {id:"print", title:"Print QR", hint:"Choose a design & PDF", icon:Printer},
   ];
+  const stepsRef = useRef<HTMLDivElement>(null);
+  const packageRequested = useRef(false);
+  useEffect(()=>{
+    if(panel!=="settings" || !packageRequested.current)return;
+    packageRequested.current=false;
+    const details=stepsRef.current?.parentElement?.querySelector<HTMLDetailsElement>(".album-package");
+    if(details){
+      details.open=true;
+      details.scrollIntoView({block:"center"});
+      details.querySelector("select")?.focus({preventScroll:true});
+    }
+  },[panel]);
+  function goToStep(next:string){
+    navigate(next);
+    if(!editing) stepsRef.current?.scrollIntoView({block:"start"});
+  }
+  async function copyLink(url:string, label:string){
+    try {
+      await navigator.clipboard.writeText(url);
+      notify(label+" copied.");
+    } catch {
+      warn("Copy the link manually from the address field.");
+    }
+  }
   function navigate(next: string) {
     if (next === panel) return;
     if (editing) {
@@ -264,23 +271,15 @@ export function AlbumPanel({
   }
   return (
     <div className="album-tools">
-      <nav className="album-steps" aria-label="Wedding album tools">
+      <div ref={stepsRef} className="album-steps" role="group" aria-label="Wedding album tools">
         {tabs.map(({ id, title, hint, icon: Icon }, index) => (
-          <button
-            type="button"
-            key={id}
-            aria-pressed={panel === id}
-            disabled={busy}
-            onClick={() => navigate(id)}
-          >
+          <button type="button" key={id} aria-pressed={panel === id}
+            disabled={busy} onClick={() => navigate(id)}>
             <Icon size={20} aria-hidden />
-            <span>
-              {index + 1}. {title}
-              <small>{hint}</small>
-            </span>
+            <span className="step-copy">{index+1}. {title}<small>{hint}</small></span>
           </button>
         ))}
-      </nav>
+      </div>
       {notice && (
         <p role="status" className="album-message">
           {notice}
@@ -306,133 +305,76 @@ export function AlbumPanel({
                 ? "Connect the couple’s Google Drive, then activate the guest QR."
                 : "Activate the guest QR to use this section."}
             </p>
-            <button className="primary" onClick={() => navigate("access")}>
-              Go to Guest QR
+            <button className="primary" onClick={() => goToStep("access")}>
+              Return to step 1
             </button>
           </div>
         )}
       {!album && !error && <p role="status">Loading album…</p>}
-      {sample && <p>Sample QR · preview only, no files saved.</p>}
-      {panel === "access" &&
-        (sample ? (
-          <div className="guest-access">
-            <h2>Preview a wedding album</h2>
-            <p>
-              Choose gallery settings, try a cover photo or preview a print
-              format.
-            </p>
-          </div>
-        ) : (
-          album && (
-            <div className="guest-access">
-              <strong>
-                <QrCode aria-hidden="true" />
-                Guest QR{" "}
-                <span className={album.active ? "is-active" : ""}>
-                  {album.active ? "On" : "Off"}
-                </span>
-                <span>
-                  {settings.privacy === "moderated"
-                    ? "Approval first"
-                    : settings.privacy === "shared"
-                      ? "Shared"
-                      : "Private"}
-                  {album.locked && settings.privacy !== "private"
-                    ? " · PIN required"
-                    : ""}
-                </span>
-              </strong>
-              {album.active && (
-                <p>
-                  Check the guest page before sharing the link or printing the
-                  QR.
-                </p>
-              )}
-              {settings.paused && (
-                <p>Uploads paused. Open Gallery settings to resume uploads.</p>
-              )}
-              {(settings.opens || settings.closes) && (
-                <p>
-                  Upload dates: {settings.opens || "Any start"} –{" "}
-                  {settings.closes || "No end"} (Sri Lanka)
-                </p>
-              )}
-              {storage === "drive" && !album.folder && (
-                <p>
-                  Send the Drive permission link to the couple. Once they
-                  connect, check the connection here.
-                </p>
-              )}
-              {!album.storage && (
-                <p>
-                  Setup locks your storage choice and unlocks gallery settings.
-                </p>
-              )}
-              {album.folder && storage === "drive" && !album.active && (
-                <p>
-                  Drive connected. Confirm the folder with the couple before
-                  activation.
-                </p>
-              )}
-              {album.setup && (
-                <label>
-                  Drive permission only · single use, 30 min. Never print this.
-                  <input
-                    readOnly
-                    onFocus={(e) => e.target.select()}
-                    value={album.setup}
-                  />
-                </label>
-              )}
-              <div>
-                {album.active && link && (
-                  <>
-                    {" "}
-                    <a href={link} target="_blank" rel="noreferrer">
-                      Open guest page ↗
-                    </a>
-                    <button
-                      onClick={() =>
-                        navigator.clipboard
-                          .writeText(link)
-                          .then(() => notify("Guest link copied."))
-                          .catch(() =>
-                            warn("Open the guest page to copy its address."),
-                          )
-                      }
-                    >
-                      Copy guest link
-                    </button>
-                  </>
-                )}
-                <button
-                  disabled={busy}
-                  className={album.active ? "" : "primary"}
-                  onClick={() => {
-                    if (
-                      !album.active ||
-                      confirm(
-                        "Disable the guest QR and slideshow? Printed codes will stop working until you reactivate this album.",
-                      )
-                    )
-                      void request(album.active ? "pause" : "enable");
-                  }}
-                >
-                  {album.active
-                    ? "Disable guest QR & screen"
-                    : storage === "drive" && !album.folder
-                      ? "Create Drive permission link"
-                      : "Activate guest QR"}
-                </button>
-                {album.storage === "drive" && !album.folder && (
-                  <button disabled={busy} onClick={() => request()}>
-                    Check connection
-                  </button>
-                )}
-              </div>
+      {sample && <p>Preview only · No guest files are saved.</p>}
+      {panel==="access" && album && (
+        <div className="album-overview">
+          <div className="album-task">
+            <div className="album-caption"><QrCode size={17}/>
+              {sample ? "Sample QR" : active ? "Guest QR is on" : needsDrive ? "Google Drive setup" : "Guest QR is off"}
             </div>
-          )
-        ))}
+            <h2>{sample ? "Try the guest experience" : !active ?
+              needsDrive ? "Connect the couple’s Drive" : "Turn on the guest QR" :
+              settings.paused ? "Uploads are paused" : "Check the guest page"}</h2>
+            {!available && <p>Starting setup locks this order to {savingTo}. To change it first, edit the wedding details above.</p>}
+            {active ? <>
+              <p>{settings.paused ? "Go to Guest access → Guest access dates & upload pause to resume." :
+                "Open the page guests will see. Check the names and privacy before sending the link or printing cards."}</p>
+              <div className="album-rule">
+                <strong>{settings.privacy==="private"?"Private":settings.privacy==="shared"?"Shared":"Approval first"}</strong>
+                {settings.privacy==="private" ? "Guests cannot browse other guests’ uploads." :
+                 settings.privacy==="shared" ? "New uploads appear in the guest gallery immediately." :
+                 "Only approved uploads appear in the guest gallery."}
+                {album.locked && settings.privacy!=="private" && " A PIN is required to view the gallery."}
+                {settings.storyLive && " Published couple photos are visible without a PIN."}
+              </div>
+              {(settings.opens||settings.closes) && <p>Guest access: {settings.opens||"Any start"} – {settings.closes||"No end"} (Sri Lanka)</p>}
+              {link && <div className="album-actions">
+                <a href={link} target="_blank" rel="noreferrer">Open guest page ↗</a>
+                {!sample && <button onClick={()=>copyLink(link,"Guest link")}>Copy guest link</button>}
+              </div>}
+            </> : needsDrive ? <>
+              <ol>
+                <li>Create a link and send it privately to the couple.</li>
+                <li>Ask them to sign in with Google and allow access.</li>
+                <li>Check the connection here, then turn on the QR.</li>
+              </ol>
+              {album.setup && <label>For the couple only · one use · expires in 30 minutes
+                <input readOnly value={album.setup} onFocus={e=>e.target.select()}/>
+              </label>}
+              <div className="album-actions">
+                {album.setup && <button className="primary" onClick={()=>copyLink(album.setup!,"Drive setup link")}>Copy setup link</button>}
+                {album.storage && <button disabled={busy} onClick={()=>request()}>Check connection</button>}
+                <button className={album.setup?"":"primary"} disabled={busy} onClick={()=>request("enable")}>
+                  {album.setup?"Replace setup link":"Create setup link"}
+                </button>
+              </div>
+              <p>Do not print this link or share it with guests.</p>
+            </> : <>
+              <p>{drive?"Drive connected. Confirm the folder with the couple. ":""}Activate the QR to get a guest link, add couple photos and print cards.</p>
+              <button className="primary" disabled={busy} onClick={()=>request("enable")}>Activate guest QR</button>
+            </>}
+          </div>
+          <div className="album-storage">
+            <div className="album-caption"><HardDrive size={17}/> Album storage</div>
+            <dl>
+              <div><dt>Save files to</dt><dd>{savingTo}</dd></div>
+              <div><dt>Package</dt><dd>{settings.plan}</dd></div>
+              <div><dt>Saved items</dt><dd>{album.files || 0}</dd></div>
+            </dl>
+            <p>Each photo, video or written wish counts as one item.</p>
+            <strong>{free<0.1 && free>0 ? "< 0.1":free.toFixed(1)} MB left</strong>
+            <progress aria-label="Album space used" value={Math.min(used,total)} max={total}/>
+            <p>{used.toFixed(1)} MB used of {total} MB · Album limit{drive?", not Drive space":""}</p>
+            {available && <button disabled={busy} onClick={()=>{packageRequested.current=true;navigate("settings")}}>Change storage package →</button>}
+          </div>
+        </div>
+      )}
       {available && (
         <>
           {panel === "cover" && canPrint && (
@@ -563,11 +505,11 @@ export function AlbumPanel({
             <details>
               <summary>
                 <Link2 size={19} />
-                Couple dashboard & slideshow links
+                Private links for the couple and venue screen
               </summary>
               <p>
+                The dashboard lets the couple manage their album. Never send it to guests.
                 Creating a new link replaces the previous link of that type.
-                Send the private dashboard only to the couple.
               </p>
               {[
                 "manager",
@@ -610,23 +552,14 @@ export function AlbumPanel({
           )}
         </>
       )}
-      {panel === "access" && album?.storage && !sample && (
+      {panel==="access" && album?.storage && !sample && (
         <details>
-          <summary>
-            <HardDrive size={19} />
-            Storage · {storage === "drive"
-              ? "Google Drive"
-              : "Cloudflare R2"} · {settings.plan} · {album.files || 0} entries
-          </summary>
-          <p>
-            {((album.bytes || 0) / 1048576).toFixed(1)} /{" "}
-            {capacity[settings.plan]} MB
-          </p>
-          {album.folder && (
-            <p>
-              Folder: <code>{album.folder}</code>
-            </p>
-          )}
+          <summary>Folder details & QR controls</summary>
+          {album.folder && <p>{drive?"Google Drive folder ID":"Storage path"}: <code>{album.folder}</code></p>}
+          {album.active && <>
+            <p>Turning off the QR stops guest access and the slideshow. Printed codes will not work until you reactivate the album.</p>
+            <button disabled={busy} onClick={()=>{if(confirm("Turn off the guest QR and slideshow?"))void request("pause")}}>Turn off guest QR & slideshow</button>
+          </>}
         </details>
       )}
       {panel === "print" && canPrint && (
@@ -676,7 +609,7 @@ export function AlbumPanel({
             className="primary"
             disabled={busy || editing}
             onClick={() =>
-              navigate(
+              goToStep(
                 panel === "access"
                   ? "settings"
                   : panel === "settings"
@@ -688,12 +621,12 @@ export function AlbumPanel({
             }
           >
             {panel === "access"
-              ? "Next: Gallery settings"
+              ? "Next: Guest access"
               : panel === "settings"
                 ? canPrint
                   ? "Next: Couple photos"
-                  : "Back to Guest QR"
-                : "Continue to Print / PDF"}{" "}
+                  : "Return to step 1"
+                : "Next: Print QR"}{" "}
             →
           </button>
         </div>

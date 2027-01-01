@@ -283,10 +283,10 @@ export function OptionsForm({
         </div>
       </details>
       {staff && (
-        <details>
+        <details className="album-package">
           <summary>
             <Printer aria-hidden="true" />
-            <span>Package, branding & card style</span>
+            <span>Storage package, branding & card style</span>
             <span className="mo-value">{s.plan}</span>
             <ChevronDown aria-hidden="true" />
           </summary>

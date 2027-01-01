@@ -61,7 +61,7 @@ export function MemoriesEditor({
           <div className="grow">
             <strong>Nakathata Memories</strong>
             <small>
-              {doc.number} · {dirty ? "Unsaved" : "Saved draft"}
+              {doc.number} · {dirty ? "Unsaved changes" : "Order saved"}
             </small>
           </div>
           {dirty && (
@@ -104,8 +104,8 @@ export function MemoriesEditor({
         <details open={dirty}>
           <summary>
             {dirty
-              ? "Start here · Complete and save the wedding details"
-              : "Edit wedding details & welcome message"}
+              ? "Enter the wedding details, then select Save order"
+              : "Edit names, date & welcome message"}
           </summary>
           <div className="order-grid">
             <fieldset disabled={busy}>
@@ -141,7 +141,7 @@ export function MemoriesEditor({
                 />
               </label>
               <label>
-                Album storage
+                Where should guest photos and videos go?
                 <select
                   disabled={locked}
                   value={doc.memoryStorage}
@@ -161,8 +161,8 @@ export function MemoriesEditor({
               </label>
               <p>
                 {doc.memoryStorage === "drive"
-                  ? "The couple must authorize Drive before collection. Never collect their password."
-                  : "Requires a private album bucket before collection."}
+                  ? "The couple connects their own Google account. Never ask for their password."
+                  : "Nakathata stores the files. The couple does not need a Google account."}
               </p>
               <label>
                 Guest welcome message

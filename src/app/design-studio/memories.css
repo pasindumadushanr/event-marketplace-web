@@ -195,13 +195,68 @@
 .album-tools {
   overflow-wrap: anywhere;
 }
-.album-steps {
+.ds .memories .album-tools button span {
+  width:auto;
+  height:auto;
+  border-radius:0;
+}
+.ds .memories .album-steps .step-copy {
+  flex:1 1 auto;
+  min-width:0;
+  overflow-wrap:normal;
+  word-break:normal;
+  font-size:15px;
+}
+.album-overview {
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);
+  gap:16px;
+  margin-bottom:16px;
+}
+.album-task,.album-storage {
+  min-width:0;
+  border:1px solid #ead7c6;
+  border-radius:18px;
+  background:white;
+  padding:clamp(18px,2.4vw,28px);
+}
+.album-task {background:linear-gradient(140deg,#fffaf0,#fff 70%)}
+.album-caption {
+  display:flex;align-items:center;gap:8px;
+  font:700 12px/1.4 Arial;letter-spacing:.1em;text-transform:uppercase;color:#90571b;
+}
+.ds .album-task h2 {font:normal clamp(25px,3vw,32px)/1.2 Georgia; margin:18px 0 8px}
+.album-task ol {list-style:decimal;padding-left:20px;margin:18px 0}
+.album-task li {margin:8px 0}
+.album-task .album-rule {border-left:3px solid #ad7a41;padding:4px 14px;margin:20px 0}
+.album-rule strong {display:block;color:var(--wine);margin-bottom:3px}
+.album-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.ds .album-tools .album-actions button,.ds .album-tools .album-actions a {
+  margin:0;padding:12px 16px;min-height:44px;white-space:normal;
+}
+.ds .album-tools .album-actions a {background:var(--wine);color:white;border-radius:12px;text-decoration:none;font-weight:600}
+.album-storage dl {margin-top:12px}
+.album-storage dl>div {display:flex;gap:16px;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee4db}
+.album-storage dt {color:#745844}
+.album-storage dd {margin:0;font-weight:600;text-align:right}
+.album-storage p {font-size:13px;line-height:1.45;margin:8px 0 14px}
+.album-storage progress {display:block;width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--wine);margin:6px 0;background:#f2e8dc}
+.album-storage progress::-webkit-progress-bar {background:#f2e8dc}
+.album-storage progress::-webkit-progress-value {background:var(--wine);border-radius:8px}
+.album-storage progress::-moz-progress-bar {background:var(--wine);}
+.ds .album-tools .album-actions {column-gap:10px}
+.ds .album-tools .album-actions a {justify-content:center}
+.ds .album-tools .album-storage button {margin:0;border:0;padding:4px 0;color:var(--wine);text-align:left}
+.ds .album-tools .album-steps {
+  scroll-margin-top:20px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin: 20px 0;
 }
 .ds .album-tools .album-steps button {
+  flex-wrap:nowrap;
+  height:auto;
   margin: 0;
   display: flex;
   justify-content: flex-start;
@@ -264,8 +319,8 @@
 .ds .album-tools .mc-tools h2 {
   margin: 0;
 }
-@media (max-width: 840px) {
-  .album-steps {
+@media (max-width: 930px) {
+  .ds .album-tools .album-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
@@ -281,10 +336,20 @@
     width: 16px;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 760px) {
+  .album-overview {grid-template-columns:minmax(0,1fr)}
+  .ds .memories .album-steps .step-copy {font-size:14px}
+  .ds .memories .bar .grow {min-width:0;overflow-wrap:anywhere}
+  .ds .memories .studio-story input {min-width:0;width:100%}
+  .ds .memories .studio-story label {min-width:0;grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width: 480px) {
   .ds .album-steps svg {
     display: none;
   }
+  .ds .album-steps button small {display:none}
+  .ds .album-actions > * {width:100%}
+  .ds .album-tools .album-steps button {min-height:52px}
 }
 .studio-cover {
   display: grid;
