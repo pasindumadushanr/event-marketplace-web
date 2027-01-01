@@ -1,4 +1,4 @@
-import { QrCode, Link2, HardDrive } from "lucide-react";
+import { QrCode, Link2, HardDrive, ImagePlus, SlidersHorizontal, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MemoryCard } from "./memory-card";
 import { studioRequest } from "./session";
@@ -42,6 +42,7 @@ export function AlbumPanel({
   const [notice, notify] = useState("");
   const [busy, wait] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [panel, show] = useState("access");
   const [selection, select] = useState<File>();
   const [cover, setCover] = useState("");
   const [coverError, setCoverError] = useState("");
@@ -156,212 +157,323 @@ export function AlbumPanel({
       album.token +
       (sample ? "?" + new URLSearchParams({ couple }) : "")
     : "";
+  const available = sample || !!album?.storage;
+  const canPrint = !!link && (sample || !!album?.active);
+  const tabs = [
+    {
+      id: "access",
+      title: "Guest QR",
+      hint: sample
+        ? "Sample"
+        : album?.active
+          ? "On · Links & storage"
+          : "Connect & activate",
+      icon: QrCode,
+    },
+    {
+      id: "settings",
+      title: "Gallery settings",
+      hint: editing ? "Unsaved changes" : "Privacy & uploads",
+      icon: SlidersHorizontal,
+    },
+    {
+      id: "cover",
+      title: "Cover photo",
+      hint: selection
+        ? "Preview only"
+        : settings.cover
+          ? "Change photo"
+          : "Optional",
+      icon: ImagePlus,
+    },
+    {
+      id: "print",
+      title: "Print / PDF",
+      hint: "8 print formats",
+      icon: Printer,
+    },
+  ];
+  function navigate(next: string) {
+    if (next === panel) return;
+    if (editing) {
+      warn("Save or discard your gallery changes before switching sections.");
+      return;
+    }
+    warn("");
+    notify("");
+    show(next);
+  }
   return (
     <div className="album-tools">
-      {!album && !error && <p role="status">Loading album…</p>}
-      {sample ? (
-        <p>Sample QR · preview only, no files saved.</p>
-      ) : (
-        album && (
+      <nav className="album-steps" aria-label="Wedding album tools">
+        {tabs.map(({ id, title, hint, icon: Icon }, index) => (
+          <button
+            type="button"
+            key={id}
+            aria-pressed={panel === id}
+            disabled={busy}
+            onClick={() => navigate(id)}
+          >
+            <Icon size={20} aria-hidden />
+            <span>
+              {index + 1}. {title}
+              <small>{hint}</small>
+            </span>
+          </button>
+        ))}
+      </nav>
+      {notice && (
+        <p role="status" className="album-message">
+          {notice}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="album-message">
+          {error}
+          {!editing && (
+            <button disabled={busy} onClick={() => request()}>
+              Refresh
+            </button>
+          )}
+        </p>
+      )}
+      {album &&
+        panel !== "access" &&
+        !(panel === "settings" ? available : canPrint) && (
           <div className="guest-access">
-            <strong>
-              <QrCode aria-hidden="true" />
-              Guest QR{" "}
-              <span className={album.active ? "is-active" : ""}>
-                {album.active ? "On" : "Off"}
-              </span>
-              <span>
-                {settings.privacy === "moderated"
-                  ? "Approval first"
-                  : settings.privacy === "shared"
-                    ? "Shared"
-                    : "Private"}
-                {album.locked && settings.privacy !== "private"
-                  ? " · PIN required"
-                  : ""}
-              </span>
-            </strong>
-            {settings.paused && (
-              <p>Uploads paused. Open Upload dates & pause to resume.</p>
-            )}
-            {(settings.opens || settings.closes) && (
-              <p>
-                Upload dates: {settings.opens || "Any start"} –{" "}
-                {settings.closes || "No end"} (Sri Lanka)
-              </p>
-            )}
-            {storage === "drive" && !album.folder && (
-              <p>
-                Send the Drive permission link to the couple. Once they connect,
-                check the connection here.
-              </p>
-            )}
-            {!album.storage && (
-              <p>
-                Setup locks your storage choice and unlocks gallery settings.
-              </p>
-            )}
-            {album.folder && storage === "drive" && !album.active && (
-              <p>
-                Drive connected. Confirm the folder with the couple before
-                activation.
-              </p>
-            )}
-            {album.setup && (
-              <label>
-                Drive permission only · single use, 30 min. Never print this.
-                <input
-                  readOnly
-                  onFocus={(e) => e.target.select()}
-                  value={album.setup}
-                />
-              </label>
-            )}
-            <div>
-              {album.active && link && (
-                <>
-                  {" "}
-                  <a href={link} target="_blank" rel="noreferrer">
-                    Open guest page ↗
-                  </a>
-                  <button
-                    onClick={() =>
-                      navigator.clipboard
-                        .writeText(link)
-                        .then(() => notify("Guest link copied."))
-                        .catch(() =>
-                          warn("Open the guest page to copy its address."),
-                        )
-                    }
-                  >
-                    Copy guest link
-                  </button>
-                </>
-              )}
-              <button
-                disabled={busy}
-                className={album.active ? "" : "primary"}
-                onClick={() => request(album.active ? "pause" : "enable")}
-              >
-                {album.active
-                  ? "Disable guest QR & screen"
-                  : storage === "drive" && !album.folder
-                    ? "Create Drive permission link"
-                    : "Activate guest QR"}
-              </button>
-              {album.storage === "drive" && !album.folder && (
-                <button disabled={busy} onClick={() => request()}>
-                  Check connection
-                </button>
-              )}
-            </div>
-            {album.active &&
-              settings.privacy === "shared" &&
-              !settings.paused && (
+            <h2>Set up the guest QR first</h2>
+            <p>
+              {storage === "drive" && !album.folder
+                ? "Connect the couple’s Google Drive, then activate the guest QR."
+                : "Activate the guest QR to use this section."}
+            </p>
+            <button className="primary" onClick={() => navigate("access")}>
+              Go to Guest QR
+            </button>
+          </div>
+        )}
+      {!album && !error && <p role="status">Loading album…</p>}
+      {sample && <p>Sample QR · preview only, no files saved.</p>}
+      {panel === "access" &&
+        (sample ? (
+          <div className="guest-access">
+            <h2>Preview a wedding album</h2>
+            <p>
+              Choose gallery settings, try a cover photo or preview a print
+              format.
+            </p>
+          </div>
+        ) : (
+          album && (
+            <div className="guest-access">
+              <strong>
+                <QrCode aria-hidden="true" />
+                Guest QR{" "}
+                <span className={album.active ? "is-active" : ""}>
+                  {album.active ? "On" : "Off"}
+                </span>
+                <span>
+                  {settings.privacy === "moderated"
+                    ? "Approval first"
+                    : settings.privacy === "shared"
+                      ? "Shared"
+                      : "Private"}
+                  {album.locked && settings.privacy !== "private"
+                    ? " · PIN required"
+                    : ""}
+                </span>
+              </strong>
+              {album.active && (
                 <p>
-                  Test Shared: open the guest link on two phones. Upload from
-                  one, then refresh the gallery on the other.
+                  Check the guest page before sharing the link or printing the
+                  QR.
                 </p>
               )}
-          </div>
-        )
-      )}
-      {(sample || album?.storage) && (
-        <>
-          <div className="studio-cover">
-            <div>
-              <h2>Couple’s cover photo</h2>
-              <p>
-                Choose a pre-shoot photo for the top of the guest page. JPG, PNG
-                or WebP · up to 5 MB.
-              </p>
-              {sample || album?.active ? (
-                <>
-                  <label>
-                    {settings.cover ? "Replace photo" : "Choose photo"}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      disabled={busy}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = "";
-                        if (!file) return;
-                        if (
-                          !file.size ||
-                          file.size > 5242880 ||
-                          !["image/jpeg", "image/png", "image/webp"].includes(
-                            file.type,
-                          )
-                        ) {
-                          setCoverError(
-                            "Choose a JPG, PNG or WebP up to 5 MB.",
-                          );
-                          return;
-                        }
-                        setCover("");
-                        notify("");
-                        select(file);
-                      }}
-                    />
-                  </label>
-                  {selection && (
-                    <>
-                      {!sample && (
-                        <>
-                          <p>
-                            Anyone with the QR can see this photo, even in
-                            Private mode. It’s also approved for the gallery and
-                            slideshow. Previous photos stay in the album.
-                          </p>
-                          {editing && (
-                            <p>Save album settings before publishing.</p>
-                          )}
-                          <button
-                            type="button"
-                            className="primary"
-                            disabled={busy || editing || !cover}
-                            onClick={publishCover}
-                          >
-                            Publish cover
-                          </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => select(undefined)}
-                      >
-                        Cancel preview
-                      </button>
-                    </>
-                  )}
-                </>
-              ) : (
-                <p>Activate the guest QR to upload a cover.</p>
+              {settings.paused && (
+                <p>Uploads paused. Open Gallery settings to resume uploads.</p>
               )}
-              {coverError && <p role="alert">{coverError}</p>}
-            </div>
-            {cover && (
-              <div className="studio-cover-photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={cover} alt="Couple’s cover" />
-                <small>{selection ? "Preview only" : "Current cover"}</small>
-                <strong>{couple}</strong>
+              {(settings.opens || settings.closes) && (
+                <p>
+                  Upload dates: {settings.opens || "Any start"} –{" "}
+                  {settings.closes || "No end"} (Sri Lanka)
+                </p>
+              )}
+              {storage === "drive" && !album.folder && (
+                <p>
+                  Send the Drive permission link to the couple. Once they
+                  connect, check the connection here.
+                </p>
+              )}
+              {!album.storage && (
+                <p>
+                  Setup locks your storage choice and unlocks gallery settings.
+                </p>
+              )}
+              {album.folder && storage === "drive" && !album.active && (
+                <p>
+                  Drive connected. Confirm the folder with the couple before
+                  activation.
+                </p>
+              )}
+              {album.setup && (
+                <label>
+                  Drive permission only · single use, 30 min. Never print this.
+                  <input
+                    readOnly
+                    onFocus={(e) => e.target.select()}
+                    value={album.setup}
+                  />
+                </label>
+              )}
+              <div>
+                {album.active && link && (
+                  <>
+                    {" "}
+                    <a href={link} target="_blank" rel="noreferrer">
+                      Open guest page ↗
+                    </a>
+                    <button
+                      onClick={() =>
+                        navigator.clipboard
+                          .writeText(link)
+                          .then(() => notify("Guest link copied."))
+                          .catch(() =>
+                            warn("Open the guest page to copy its address."),
+                          )
+                      }
+                    >
+                      Copy guest link
+                    </button>
+                  </>
+                )}
+                <button
+                  disabled={busy}
+                  className={album.active ? "" : "primary"}
+                  onClick={() => {
+                    if (
+                      !album.active ||
+                      confirm(
+                        "Disable the guest QR and slideshow? Printed codes will stop working until you reactivate this album.",
+                      )
+                    )
+                      void request(album.active ? "pause" : "enable");
+                  }}
+                >
+                  {album.active
+                    ? "Disable guest QR & screen"
+                    : storage === "drive" && !album.folder
+                      ? "Create Drive permission link"
+                      : "Activate guest QR"}
+                </button>
+                {album.storage === "drive" && !album.folder && (
+                  <button disabled={busy} onClick={() => request()}>
+                    Check connection
+                  </button>
+                )}
               </div>
-            )}
-          </div>
-          <OptionsForm
-            key={album?.revision}
-            staff
-            onEditing={setEditing}
-            value={settings}
-            locked={!!album?.locked}
-            save={(payload) =>
-              change("settings", { ...payload, revision: album?.revision })
-            }
-          />
-          {!sample && (
+            </div>
+          )
+        ))}
+      {available && (
+        <>
+          {panel === "cover" && canPrint && (
+            <div className="studio-cover">
+              <div>
+                <h2>Couple’s cover photo</h2>
+                <p>
+                  Choose a pre-shoot photo for the top of the guest page. JPG,
+                  PNG or WebP · up to 5 MB.
+                </p>
+                {sample || album?.active ? (
+                  <>
+                    <label>
+                      {settings.cover ? "Replace photo" : "Choose photo"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={busy}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          if (
+                            !file.size ||
+                            file.size > 5242880 ||
+                            !["image/jpeg", "image/png", "image/webp"].includes(
+                              file.type,
+                            )
+                          ) {
+                            setCoverError(
+                              "Choose a JPG, PNG or WebP up to 5 MB.",
+                            );
+                            return;
+                          }
+                          setCover("");
+                          notify("");
+                          select(file);
+                        }}
+                      />
+                    </label>
+                    {selection && (
+                      <>
+                        {!sample && (
+                          <>
+                            <p>
+                              Anyone with the QR can see this photo, even in
+                              Private mode. It’s also approved for the gallery
+                              and slideshow. Previous photos stay in the album.
+                            </p>
+                            {editing && (
+                              <p>Save album settings before publishing.</p>
+                            )}
+                            <button
+                              type="button"
+                              className="primary"
+                              disabled={busy || editing || !cover}
+                              onClick={publishCover}
+                            >
+                              Publish cover
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => select(undefined)}
+                        >
+                          Cancel preview
+                        </button>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <p>Activate the guest QR to upload a cover.</p>
+                )}
+                {coverError && <p role="alert">{coverError}</p>}
+              </div>
+              {cover && (
+                <div className="studio-cover-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={cover} alt="Couple’s cover" />
+                  <small>{selection ? "Preview only" : "Current cover"}</small>
+                  <strong>{couple}</strong>
+                </div>
+              )}
+            </div>
+          )}
+          {panel === "settings" && (
+            <OptionsForm
+              key={album?.revision}
+              staff
+              onEditing={setEditing}
+              value={settings}
+              locked={!!album?.locked}
+              save={(payload) =>
+                change("settings", { ...payload, revision: album?.revision })
+              }
+            />
+          )}
+          {panel === "access" && !sample && (
             <details>
               <summary>
                 <Link2 size={19} />
@@ -412,16 +524,7 @@ export function AlbumPanel({
           )}
         </>
       )}
-      {notice && <p role="status">{notice}</p>}
-      {error && (
-        <p role="alert">
-          {error}{" "}
-          <button disabled={busy} onClick={() => request()}>
-            Refresh
-          </button>
-        </p>
-      )}
-      {album && !sample && (
+      {panel === "access" && album?.storage && !sample && (
         <details>
           <summary>
             <HardDrive size={19} />
@@ -440,11 +543,26 @@ export function AlbumPanel({
           )}
         </details>
       )}
-      {link && (
+      {panel === "print" && canPrint && (
         <>
-          <h2>Guest QR card</h2>
           <MemoryCard
-            key={album?.revision}
+            saveLayout={async (layout) => {
+              wait(true);
+              warn("");
+              notify("");
+              try {
+                await change("settings", {
+                  options: { layout },
+                  revision: album?.revision,
+                });
+                notify("Print layout saved for this order.");
+              } catch (e) {
+                warn(e instanceof Error ? e.message : "Could not save layout.");
+              } finally {
+                wait(false);
+              }
+            }}
+            busy={busy}
             settings={settings}
             link={link}
             couple={couple}
@@ -465,6 +583,34 @@ export function AlbumPanel({
             {storage === "drive" && " Drive folder sharing is separate."}
           </p>
         </>
+      )}
+      {panel !== "print" && available && (
+        <div className="album-next">
+          <button
+            className="primary"
+            disabled={busy || editing}
+            onClick={() =>
+              navigate(
+                panel === "access"
+                  ? "settings"
+                  : panel === "settings"
+                    ? canPrint
+                      ? "cover"
+                      : "access"
+                    : "print",
+              )
+            }
+          >
+            {panel === "access"
+              ? "Next: Gallery settings"
+              : panel === "settings"
+                ? canPrint
+                  ? "Next: Cover photo"
+                  : "Back to Guest QR"
+                : "Continue to Print / PDF"}{" "}
+            →
+          </button>
+        </div>
       )}
     </div>
   );

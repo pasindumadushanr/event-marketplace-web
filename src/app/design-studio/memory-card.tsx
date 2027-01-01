@@ -1,3 +1,5 @@
+import { printFormats } from "../memories/print-layouts";
+import { Keepsake, products } from "./keepsake";
 import { useState } from "react";
 import { Printer } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -60,7 +62,11 @@ export function MemoryCard({
   date,
   sample,
   settings,
+  saveLayout,
+  busy,
 }: {
+  saveLayout?: (layout: number) => Promise<void>;
+  busy?: boolean;
   settings: Options;
   link: string;
   couple: string;
@@ -70,7 +76,18 @@ export function MemoryCard({
   const [format, setFormat] = useState(settings.layout);
   const [theme, setTheme] = useState(settings.theme);
   const si = settings.language === "si";
-  const layout = layouts[format];
+  const layout = layouts[format] ?? layouts[0];
+  const product = products[format];
+  const [first, start] = useState("1"),
+    [last, end] = useState("1");
+  const valid =
+    format !== 3 ||
+    (Number.isInteger(+first) &&
+      Number.isInteger(+last) &&
+      +first >= 1 &&
+      +last >= +first &&
+      +last <= 200);
+  const count = format === 3 && valid ? +last - +first + 1 : 1;
   const day =
     date &&
     new Date(date + "T12:00").toLocaleDateString("en-GB", {
@@ -79,104 +96,175 @@ export function MemoryCard({
   const names = couple.trim();
   return (
     <div className="mc-tools">
-      <style>{"@page {size: " + layout.page + "; margin: 0;}"}</style>
-      <h3>Wedding QR card</h3>
+      <style>
+        {"@page {size: " + (product?.page ?? layout.page) + "; margin: 0;}"}
+      </style>
+      <h2>Print your guest QR</h2>
+      <p>
+        Choose a format and check the preview. All formats use the same guest
+        link.
+      </p>
       <div className="mc-options">
         <label>
           Print layout
           <select
+            disabled={busy}
             value={format}
             onChange={(e) => setFormat(Number(e.target.value))}
           >
-            {layouts.map((item, i) => (
-              <option key={item.page} value={i}>
-                {item.label}
+            {printFormats.map((item, i) => (
+              <option key={i} value={i}>
+                {item}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Colour palette
+          Print colour · this copy
           <select value={theme} onChange={(e) => setTheme(e.target.value)}>
             <option value="ivory">Ivory &amp; gold</option>
             <option value="rose">Dusty rose</option>
             <option value="sage">Garden sage</option>
           </select>
         </label>
+        {format === 3 && (
+          <>
+            <label>
+              First table
+              <input
+                type="number"
+                min={1}
+                max={200}
+                value={first}
+                onChange={(e) => start(e.target.value)}
+              />
+            </label>
+            <label>
+              Last table
+              <input
+                type="number"
+                min={1}
+                max={200}
+                value={last}
+                onChange={(e) => end(e.target.value)}
+              />
+            </label>
+          </>
+        )}
       </div>
+      {saveLayout && !sample && (
+        <button
+          type="button"
+          disabled={busy || format === settings.layout}
+          onClick={() => saveLayout(format)}
+        >
+          {format === settings.layout
+            ? "Saved layout"
+            : "Save layout for this order"}
+        </button>
+      )}
+      {format === 3 && (
+        <p role="status">
+          {valid
+            ? count + " page(s) · Preview shows the first table."
+            : "Enter a valid table range from 1 to 200."}
+        </p>
+      )}
       <div
         className="mc-sheet"
+        data-product={product ? format : undefined}
         data-template={settings.template}
         data-font={settings.font}
         data-theme={theme}
-        data-copies={layout.copies}
+        data-copies={product ? undefined : layout.copies}
       >
-        {Array.from({ length: layout.copies }, (_, i) => (
-          <div
-            className="mc-card"
-            key={i}
-            style={{
-              width: layout.width,
-              height: layout.height,
-              aspectRatio:
-                layout.width.slice(0, -2) + " / " + layout.height.slice(0, -2),
-            }}
-          >
-            <div className="mc-frame">
-              <Flourish />
-              <div className="mc-caption">
-                {sample
-                  ? "Sample only"
-                  : si
-                    ? "අපේ මංගල දිනය"
-                    : "Our wedding day"}
-              </div>
+        {product
+          ? Array.from({ length: count }, (_, i) => (
+              <Keepsake
+                key={i}
+                format={format}
+                settings={settings}
+                link={link}
+                sample={sample}
+                names={names}
+                day={day}
+                table={valid ? +first + i : 1}
+              />
+            ))
+          : Array.from({ length: layout.copies }, (_, i) => (
               <div
-                className="mc-names"
+                className="mc-card"
+                key={i}
                 style={{
-                  fontSize:
-                    (names.length > 50
-                      ? 4
-                      : names.length > 30
-                        ? 5.5
-                        : names.length > 20
-                          ? 7.5
-                          : 10) + "cqw",
+                  width: layout.width,
+                  height: layout.height,
+                  aspectRatio:
+                    layout.width.slice(0, -2) +
+                    " / " +
+                    layout.height.slice(0, -2),
                 }}
               >
-                {names}
+                <div className="mc-frame">
+                  <Flourish />
+                  <div className="mc-caption">
+                    {sample
+                      ? "Sample only"
+                      : si
+                        ? "අපේ මංගල දිනය"
+                        : "Our wedding day"}
+                  </div>
+                  <div
+                    className="mc-names"
+                    style={{
+                      fontSize:
+                        (names.length > 50
+                          ? 4
+                          : names.length > 30
+                            ? 5.5
+                            : names.length > 20
+                              ? 7.5
+                              : 10) + "cqw",
+                    }}
+                  >
+                    {names}
+                  </div>
+                  <div className="mc-date">{day}</div>
+                  <div className="mc-qr">
+                    <QRCodeSVG
+                      value={link}
+                      size={300}
+                      level="M"
+                      marginSize={4}
+                      title="Scan to upload wedding memories"
+                    />
+                  </div>
+                  <div className="mc-heading">
+                    {si ? "ඔබේ ඇසින්" : "Through your eyes"}
+                  </div>
+                  <div className="mc-note">
+                    {si
+                      ? "QR කේතය ස්කෑන් කර ඔබේ මතක අප හා බෙදාගන්න."
+                      : "Scan to share your memories with us. No sign-in needed."}
+                  </div>
+                  {settings.branding && (
+                    <div className="mc-signature">Nakathata.lk</div>
+                  )}
+                </div>
               </div>
-              <div className="mc-date">{day}</div>
-              <div className="mc-qr">
-                <QRCodeSVG
-                  value={link}
-                  size={300}
-                  level="M"
-                  marginSize={4}
-                  title="Scan to upload wedding memories"
-                />
-              </div>
-              <div className="mc-heading">
-                {si ? "ඔබේ ඇසින්" : "Through your eyes"}
-              </div>
-              <div className="mc-note">
-                {si
-                  ? "QR කේතය ස්කෑන් කර ඔබේ මතක අප හා බෙදාගන්න."
-                  : "Scan to share your memories with us. No sign-in needed."}
-              </div>
-              {settings.branding && (
-                <div className="mc-signature">Nakathata.lk</div>
-              )}
-            </div>
-          </div>
-        ))}
+            ))}
       </div>
       <p>
-        {layout.copies === 4 ? "A4 · Cut along the marks for four cards. " : ""}
-        Print at 100% with margins and headers off. Scan a test print first.
+        {product
+          ? product.hint + " "
+          : layout.copies === 4
+            ? "A4 · Cut along the marks for four cards. "
+            : ""}
+        Choose Save as PDF at 100% with margins and headers off. Scan a test
+        print first.
       </p>
       <button
         className="primary"
+        disabled={!valid}
         onClick={async () => {
           await document.fonts.ready;
           window.print();

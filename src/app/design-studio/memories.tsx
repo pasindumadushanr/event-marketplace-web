@@ -102,7 +102,11 @@ export function MemoriesEditor({
           </div>
         )}
         <details open={dirty}>
-          <summary>Wedding details & preview</summary>
+          <summary>
+            {dirty
+              ? "Start here · Complete and save the wedding details"
+              : "Edit wedding details & welcome message"}
+          </summary>
           <div className="order-grid">
             <fieldset disabled={busy}>
               <h2>Wedding order</h2>
@@ -184,7 +188,7 @@ export function MemoriesEditor({
               </label>
             </fieldset>
             <section>
-              <small>Guest preview</small>
+              <small>Welcome message preview</small>
               <article>
                 <Camera size={38} strokeWidth={1.25} />
                 <h2>{draft.couple || "Couple’s names"}</h2>

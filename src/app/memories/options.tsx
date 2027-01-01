@@ -171,7 +171,7 @@ export function OptionsForm({
       <details>
         <summary>
           <CalendarDays aria-hidden="true" />
-          <span>Upload dates & pause</span>
+          <span>Guest access dates & upload pause</span>
           <span className="mo-value">
             {s.paused
               ? "Paused"
@@ -284,10 +284,8 @@ export function OptionsForm({
         <details>
           <summary>
             <Printer aria-hidden="true" />
-            <span>Package, branding & print layout</span>
-            <span className="mo-value">
-              {s.plan + " · " + ["4 × 6 in", "5 × 7 in", "A4"][s.layout]}
-            </span>
+            <span>Package, branding & card style</span>
+            <span className="mo-value">{s.plan}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
           <div className="mo-grid">
@@ -303,27 +301,26 @@ export function OptionsForm({
                 arch: "Wedding arch",
                 minimal: "Minimal",
               })}
-            {staff && (
-              <label>
-                Print layout
-                <select
-                  value={s.layout}
-                  onChange={(e) =>
-                    set({ ...s, layout: Number(e.target.value) })
-                  }
-                >
-                  <option value={0}>4 × 6 inches</option>
-                  <option value={1}>5 × 7 inches</option>
-                  <option value={2}>A4 · four cards</option>
-                </select>
-              </label>
-            )}
             {toggle("branding", "Nakathata branding")}
           </div>
         </details>
       )}
       {error && <p role="alert">{error}</p>}
       <div className="mo-actions">
+        {staff && changed && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              set(value);
+              setPin("");
+              reset(false);
+              warn("");
+            }}
+          >
+            Discard changes
+          </button>
+        )}
         <span role="status">
           {changed ? (
             "Unsaved changes"
