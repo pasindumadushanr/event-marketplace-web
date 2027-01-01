@@ -17,6 +17,7 @@ if (configuredMediaUrl) {
 }
 
 const nextConfig: NextConfig = {
+  ...(process.env.DOCKER_STANDALONE === "1" ? { output: "standalone" as const } : {}),
   async redirects() {
     if (process.env.LEGACY_DOMAIN_REDIRECT === "false") return [];
     if (
