@@ -1,3 +1,15 @@
+.memories .studio-story {
+  padding:clamp(16px,3vw,32px); background:white; border:1px solid #ebd5b7;
+  border-radius:18px; margin-top:20px;
+}
+.memories .studio-story > strong {font-size:12px;letter-spacing:.12em;color:#925821}
+.memories .studio-story h2 {margin:8px 0}
+.memories .studio-story p {margin:12px 0;line-height:1.55}
+.studio-story-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:14px;margin:18px 0}
+.studio-story-grid > div {background:#fff9f2;padding:8px;border-radius:16px;text-align:center}
+.studio-story-grid img {width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
+.studio-story-grid > div > div {display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.memories .studio-story-grid button {padding:6px 10px;min-height:36px}
 .ds .memory-service {
   padding: 22px;
   background: linear-gradient(105deg, #fff3d9, #fffaf6);

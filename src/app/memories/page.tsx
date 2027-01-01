@@ -26,12 +26,13 @@ const api =
     "",
   ) + "/memories";
 type Wedding = {
+  story?: string[];
   role: string;
   couple: string;
   date: string;
   message: string;
   options: Options;
-  limits: { mb: number; file: number; items: number };
+  limits: { mb: number; file: number; video?: number; items: number };
   locked: boolean;
   revision: number;
   files: number;
@@ -119,23 +120,27 @@ function Media({
   id,
   video = false,
   cover = false,
+  story = false,
 }: {
   auth: string;
   id: string;
   video?: boolean;
   cover?: boolean;
+  story?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const si = useContext(Sinhala);
   const viewer = useRef<HTMLDialogElement>(null);
   const [url, set] = useState("");
+  const [loadVideo, play] = useState(false);
   useEffect(() => {
+    if(video && !loadVideo)return;
     let active = true,
       src = "";
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       observer.disconnect();
-      request(auth, "/file/" + id + (cover ? "?mode=cover" : ""))
+      request(auth, "/file/" + id + (story ? "?mode=story" : cover ? "?mode=cover" : ""))
         .then((file) => {
           if (active) {
             src = URL.createObjectURL(file);
@@ -152,12 +157,14 @@ function Media({
       active = false;
       if (src) URL.revokeObjectURL(src);
     };
-  }, [auth, id, cover]);
+  }, [auth, id, cover, story,video,loadVideo]);
   if (cover && url === "error") return null;
   // Blob URLs are local to the browser and cannot go through the Next image optimiser.
   return (
     <div className="mg-media" ref={ref}>
-      {!url ? (
+      {video && !loadVideo ? (
+        <button onClick={()=>play(true)}>▶ <Localized en="Load video" si="වීඩියෝව බලන්න" /></button>
+      ) : !url ? (
         "…"
       ) : url === "error" ? (
         <Localized en="Unavailable" si="දැනට නැරඹිය නොහැක" />
@@ -269,7 +276,7 @@ export default function Memories() {
           date: "",
           message: "Help us remember the moments we missed.",
           options: initialOptions,
-          limits: { file: 5 },
+          limits: { file: 15,video:100 },
         } as Wedding);
         say({ en: "Sample only", si: "ආදර්ශයක් පමණි. ගොනු යැවෙන්නේ නැත." });
         return;
@@ -357,8 +364,10 @@ export default function Memories() {
     for (const [position, file] of files.entries()) {
       const progress = position + 1 + " / " + files.length + " · " + file.name;
       say({ en: "Sending " + progress, si: "යවමින් " + progress });
-      if (!file.size || file.size > event.limits.file * 1048576) {
-        const size = file.name + ": " + event.limits.file + " MB";
+      const isVideo=file.type.startsWith("video/") || /\.(mp4|mov)$/i.test(file.name);
+      const max=isVideo ? event.limits.video ?? event.limits.file : event.limits.file;
+      if (!file.size || file.size > max * 1048576) {
+        const size = file.name + ": " + max + " MB";
         errors.push({ en: size + " max", si: size + " උපරිමය" });
         continue;
       }
@@ -497,7 +506,7 @@ export default function Memories() {
               </p>
               {event.active && (
                 <label className="mg-send">
-                  Upload cover · max 5 MB
+                  Upload cover · max 15 MB
                   <input
                     className="sr-only"
                     disabled={busy}
@@ -506,6 +515,10 @@ export default function Memories() {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       e.target.value = "";
+                      if(file && file.size>15*1048576){
+                        say("Choose a cover photo up to 15 MB.");
+                        return;
+                      }
                       if (
                         !file ||
                         !confirm(
@@ -635,7 +648,7 @@ export default function Memories() {
                             disabled={busy || required}
                             accept={[
                               s.photos ? "image/jpeg,image/png,image/webp" : "",
-                              s.videos ? "video/mp4" : "",
+                              s.videos ? "video/mp4,video/quicktime,.mov" : "",
                             ]
                               .filter(Boolean)
                               .join(",")}
@@ -647,8 +660,8 @@ export default function Memories() {
                           />
                         </label>
                         <p className="mg-info">
-                          {s.photos && "JPG PNG WebP "}
-                          {s.videos && "MP4 "}· {event.limits.file} MB{" "}
+                          {s.photos && <>JPG / PNG / WebP · {event.limits.file} MB<br/></>}
+                          {s.videos && <>MP4 / MOV · {event.limits.video ?? event.limits.file} MB<br/></>}
                           <Localized
                             en="Per file. Select one or more to upload immediately. Share only with permission."
                             si="එක් ගොනුවක උපරිම ප්‍රමාණයයි. ගොනු එකක් හෝ කිහිපයක් තේරූ විගස යැවේ. අවසර ඇති දේ පමණක් යවන්න."
@@ -740,6 +753,16 @@ export default function Memories() {
             </>
           )}
         </section>
+        {!manager && !!event.story?.length && (
+          <section className="love-story" aria-labelledby="story-title">
+            <span aria-hidden="true">── ♡ ──</span>
+            <h2 id="story-title"><Localized en="Our Love Story" si="අපේ ආදර කතාව" /></h2>
+            <p><Localized en="Tap a photo to see it in full." si="විශාල කර බලන්න ඡායාරූපයක් තෝරන්න." /></p>
+            <div tabIndex={0} className="story-strip">
+              {event.story.map(id=><Media key={id} id={id} auth={token} story />)}
+            </div>
+          </section>
+        )}
         {manager && (
           <OptionsForm
             key={event.revision}
@@ -912,7 +935,7 @@ export default function Memories() {
                               const a = document.createElement("a");
                               a.href = url;
                               a.download =
-                                "Memory-" + i.id + "." + i.mime.split("/")[1];
+                                "Memory-" + i.id + "." + (i.mime==="video/quicktime"?"mov":i.mime.split("/")[1]);
                               a.click();
                               setTimeout(() => URL.revokeObjectURL(url), 30000);
                             })

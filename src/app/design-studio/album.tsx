@@ -22,6 +22,24 @@ type Album = {
   bytes: number;
   active?: boolean;
 };
+function StoryThumb({src, file}:{src:string;file?:File}){
+  const [url,setUrl]=useState("");
+  useEffect(()=>{
+    let cancelled=false,object="";
+    (async()=>{
+      try{
+        const blob=file || await studioRequest(src,{},"blob");
+        if(cancelled)return;
+        object=URL.createObjectURL(blob);
+        setUrl(object);
+      }catch{if(!cancelled)setUrl("error")}
+    })();
+    return ()=>{cancelled=true;if(object)URL.revokeObjectURL(object)};
+  },[src,file]);
+  if(!url || url==="error")return <span>{url?"Preview unavailable":"Loading…"}</span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={url} alt="Pre-shoot preview" />;
+}
 export function AlbumPanel({
   id,
   storage,
@@ -76,6 +94,51 @@ export function AlbumPanel({
     };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const settings = album?.settings || initialOptions;
+  const [previews,setPreviews]=useState(new Map<string,File>());
+  const [progress,report]=useState("");
+  const story=settings.story || [];
+  async function addStory(files:File[]){
+    if(!album||busy||!files.length||settings.storyLive)return;
+    if(files.length+story.length>15||files.some(f=>!f.size||f.size>15*1048576||!["image/jpeg","image/png","image/webp"].includes(f.type))){
+      report("Choose up to "+(15-story.length)+" JPG, PNG or WebP photos, each up to 15 MB.");
+      return;
+    }
+    wait(true);notify("");
+    let latest=album, count=0;
+    try{
+      for(const file of files){
+        report("Adding photo "+(count+1)+" of "+files.length+"…");
+        if(sample){
+          const id=crypto.randomUUID();
+          setPreviews(old=>new Map(old).set(id,file));
+          latest={...latest,settings:{...(latest.settings||settings),story:[...(latest.settings?.story||[]),id]}};
+        }else{
+          const body=new FormData();
+          body.append("revision",String(latest.revision));
+          body.append("file",file);
+          latest=await studioRequest(path+"/story",{method:"POST",body});
+        }
+        set(latest);count++;
+      }
+      report("Review the order, then publish when ready.");
+    }catch(e){report(count+" added. "+(e instanceof Error?e.message:"Upload stopped. Refresh before retrying."))}
+    finally{wait(false)}
+  }
+  async function updateStory(ids:string[],storyLive:boolean){
+    if(!album || busy)return;
+    wait(true);report("");
+    try{
+      await change("settings",{revision:album.revision,options:{story:ids,storyLive}});
+      if(sample)setPreviews(old=>new Map([...old].filter(([id])=>ids.includes(id))));
+      report(storyLive?"Story visible to QR guests.":"Story hidden from guests.");
+    }catch(e){report(e instanceof Error?e.message:"Refresh and try again.")}
+    finally{wait(false)}
+  }
+  function movePhoto(index:number,step:number){
+    const order=[...story];
+    order.splice(index+step,0,...order.splice(index,1));
+    void updateStory(order,settings.storyLive);
+  }
   useEffect(() => {
     let cancelled = false;
     let url = "";
@@ -178,12 +241,8 @@ export function AlbumPanel({
     },
     {
       id: "cover",
-      title: "Cover photo",
-      hint: selection
-        ? "Preview only"
-        : settings.cover
-          ? "Change photo"
-          : "Optional",
+      title: "Couple photos",
+      hint: selection ? "Preview only" : "Cover & pre-shoot",
       icon: ImagePlus,
     },
     {
@@ -382,7 +441,7 @@ export function AlbumPanel({
                 <h2>Couple’s cover photo</h2>
                 <p>
                   Choose a pre-shoot photo for the top of the guest page. JPG,
-                  PNG or WebP · up to 5 MB.
+                  PNG or WebP · up to 15 MB.
                 </p>
                 {sample || album?.active ? (
                   <>
@@ -398,13 +457,13 @@ export function AlbumPanel({
                           if (!file) return;
                           if (
                             !file.size ||
-                            file.size > 5242880 ||
+                            file.size > 15*1048576 ||
                             !["image/jpeg", "image/png", "image/webp"].includes(
                               file.type,
                             )
                           ) {
                             setCoverError(
-                              "Choose a JPG, PNG or WebP up to 5 MB.",
+                              "Choose a JPG, PNG or WebP up to 15 MB.",
                             );
                             return;
                           }
@@ -460,6 +519,33 @@ export function AlbumPanel({
                 </div>
               )}
             </div>
+          )}
+          {panel==="cover" && canPrint && (
+            <section className="studio-story">
+              <strong>PRE-SHOOT · {story.length}/15 · {settings.storyLive?"LIVE":"HIDDEN"}</strong>
+              <h2>Our Love Story</h2>
+              <p>A separate photo strip below the welcome card. These photos count towards album storage.</p>
+              {!settings.storyLive && story.length<15 && <label>Add photos · JPG, PNG or WebP · 15 MB each
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy}
+                  onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value="";void addStory(files)}}/>
+              </label>}
+              {!!story.length && <>
+                <div className="studio-story-grid">{story.map((id,i)=><div key={id}>
+                  <StoryThumb src={path+"/story/"+id} file={previews.get(id)} />
+                  <div>
+                    <button aria-label={"Move photo "+(i+1)+" earlier"} disabled={busy||!i} onClick={()=>movePhoto(i,-1)}>←</button>
+                    <span>{i+1}</span>
+                    <button aria-label={"Move photo "+(i+1)+" later"} disabled={busy||i===story.length-1} onClick={()=>movePhoto(i,1)}>→</button>
+                  </div>
+                  <button disabled={busy} onClick={()=>{if(confirm("Remove this photo from the story? It stays hidden in the couple’s album and still uses storage."))void updateStory(story.filter(x=>x!==id),settings.storyLive && story.length>1)}}>Remove</button>
+                </div>)}</div>
+                <p>{settings.storyLive?"Hide the story before adding more photos.":"Anyone with the QR can see published photos, even in Private mode or without the gallery PIN."}</p>
+                <button disabled={busy} className="primary" onClick={()=>{
+                  if(settings.storyLive||confirm("Show these photos to everyone with the QR, without a PIN?"))void updateStory(story,!settings.storyLive)
+                }}>{settings.storyLive?"Hide story":"Publish story"}</button>
+              </>}
+              <p role="status">{progress}</p>
+            </section>
           )}
           {panel === "settings" && (
             <OptionsForm
@@ -605,7 +691,7 @@ export function AlbumPanel({
               ? "Next: Gallery settings"
               : panel === "settings"
                 ? canPrint
-                  ? "Next: Cover photo"
+                  ? "Next: Couple photos"
                   : "Back to Guest QR"
                 : "Continue to Print / PDF"}{" "}
             →

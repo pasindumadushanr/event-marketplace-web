@@ -3,6 +3,27 @@
   src: url("/invitation-assets/w06/great-vibes-latin-400-normal.woff2");
   font-display: swap;
 }
+.mg .love-story {
+  max-width: 960px; margin: 32px auto; text-align:center;
+  color: var(--accent); padding-block: 12px;
+}
+.mg .love-story span {color: var(--gold)}
+.mg .love-story h2 {font: italic clamp(29px,5vw,42px)/1.4 Georgia,serif; margin: 6px 0}
+.mg .love-story p {font-size:14px;margin:0 0 16px}
+.mg .story-strip {
+  display:flex; gap:16px; justify-content:safe center;
+  overflow-x:auto; scroll-snap-type:x mandatory; padding:10px 6px 18px;
+  scrollbar-color:var(--gold) transparent; scrollbar-width:thin;
+}
+.mg .story-strip .mg-media {
+  flex:0 0 min(72vw,282px); aspect-ratio:4/5; scroll-snap-align:center;
+  border-radius:150px 150px 12px 12px; overflow:hidden;
+  border:5px solid white; outline:1px solid var(--gold);
+}
+.mg .story-strip .mg-photo, .mg .story-strip .mg-photo img {
+  width:100%;height:100%;object-fit:cover;max-height:none
+}
+
 .mg {
   --accent: #783448;
   --paper: #fff5e3;

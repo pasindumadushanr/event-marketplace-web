@@ -32,6 +32,8 @@ export const initialOptions = {
   closes: "",
   thanks: "",
   cover: "",
+  story: [] as string[],
+  storyLive: false,
   layout: 0,
   template: "classic",
 };
@@ -291,9 +293,9 @@ export function OptionsForm({
           <div className="mo-grid">
             {staff &&
               choice("plan", "Package", {
-                Starter: "Starter · 100 MB / 5 MB each",
-                Plus: "Plus · 500 MB / 15 MB each",
-                Premium: "Premium · 1,800 MB / 30 MB each",
+                Starter: "Starter · 100 MB total · 15 MB photos / 100 MB videos",
+                Plus: "Plus · 500 MB total · 15 MB photos / 100 MB videos",
+                Premium: "Premium · 1,800 MB total · 30 MB photos / 100 MB videos",
               })}
             {staff &&
               choice("template", "Card design", {
@@ -337,6 +339,8 @@ export function OptionsForm({
           onClick={async () => {
             const options: Partial<Options> = { ...s };
             delete options.cover;
+            delete options.story;
+            delete options.storyLive;
             if (!staff) {
               delete options.plan;
               delete options.branding;
