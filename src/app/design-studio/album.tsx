@@ -43,6 +43,7 @@ function StoryThumb({src, file}:{src:string;file?:File}){
   return <img src={url} alt="Pre-shoot preview" />;
 }
 export function AlbumPanel({
+  initialPanel,
   id,
   storage,
   couple,
@@ -52,6 +53,7 @@ export function AlbumPanel({
 }: {
   id: string;
   storage: string;
+  initialPanel: string;
   couple: string;
   date: string;
   sample: boolean;
@@ -62,7 +64,7 @@ export function AlbumPanel({
   const [notice, notify] = useState("");
   const [busy, wait] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [panel, show] = useState("access");
+  const [panel, show] = useState(initialPanel);
   const [selection, select] = useState<File>();
   const [cover, setCover] = useState("");
   const [coverError, setCoverError] = useState("");

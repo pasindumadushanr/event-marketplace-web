@@ -7,6 +7,7 @@ import { AlbumPanel } from "./album";
 export function MemoriesEditor({
   id,
   initial,
+  initialPanel,
   saved,
   sample,
   save,
@@ -14,6 +15,7 @@ export function MemoriesEditor({
 }: {
   id: string;
   initial: Draft;
+  initialPanel: string;
   saved: boolean;
   sample: boolean;
   save: (draft: Draft) => Promise<void>;
@@ -56,7 +58,7 @@ export function MemoriesEditor({
               if (!dirty || confirm("Discard unsaved order changes?")) close();
             }}
           >
-            <ArrowLeft /> Studio
+            <ArrowLeft /> Memories
           </button>
           <div className="grow">
             <strong>Nakathata Memories</strong>
@@ -211,6 +213,7 @@ export function MemoriesEditor({
         </details>
         {!dirty && (
           <AlbumPanel
+            initialPanel={initialPanel}
             id={id}
             storage={doc.memoryStorage || "r2"}
             couple={draft.couple}

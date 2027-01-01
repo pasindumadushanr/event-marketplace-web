@@ -1,3 +1,19 @@
+.ds .memory-hub {display:grid;gap:20px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.ds .memory-hub .memory-service {margin:0;padding:clamp(20px,3vw,38px)}
+.ds .memory-hub h1 {font-size:clamp(28px,4vw,46px);line-height:1.1;margin:10px 0;color:#482e20}
+.ds .memory-hub :is(h2,h3,p) {margin:0}
+.ds .memory-hub h3 {font-size:26px;line-height:1.2;margin:6px 0;overflow-wrap:anywhere}
+.ds .memory-hub .grow {min-width:0;flex:1 1 240px;overflow-wrap:anywhere}
+.ds .memory-hub input {width:min(100%,320px)}
+.ds .memory-hub .reuse-wedding {justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.ds .memory-hub article {background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,24px)}
+.ds .memory-shortcuts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,172px),1fr));gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.ds .memory-shortcuts button {color:#803d52;min-height:46px}
+@media(max-width:560px) {
+  .ds .memory-hub :is(input,.primary) {width:100%}
+  .ds .memory-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ds .memory-shortcuts button {flex-direction:column;font-size:14px;padding:10px 4px;line-height:1.35}
+}
 .memories .studio-story {
   padding:clamp(16px,3vw,32px); background:white; border:1px solid #ebd5b7;
   border-radius:18px; margin-top:20px;

@@ -10,6 +10,8 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  ImagePlus,
+  SlidersHorizontal,
   QrCode,
   Layers,
   FolderOpen,
@@ -78,6 +80,7 @@ const reason = (e: unknown) =>
 const styles = Object.keys(templates) as Template[];
 const sections = [
   "Dashboard",
+  "Memories",
   "Create design",
   "Documents",
   "All projects",
@@ -89,6 +92,7 @@ const sections = [
 type Section = (typeof sections)[number];
 const icons = [
   LayoutDashboard,
+  QrCode,
   Plus,
   BookOpen,
   FolderOpen,
@@ -174,7 +178,16 @@ function NewChart({ create }: { create: (project: Project) => void }) {
     </>
   );
 }
-export default function Studio({ sample = false }: { sample?: boolean }) {
+const memoriesPath = root + "/memories";
+const albumActions = [
+  ["access", "QR & links", QrCode],
+  ["settings", "Guest access", SlidersHorizontal],
+  ["cover", "Couple photos", ImagePlus],
+  ["print", "Print QR", Printer],
+] as const;
+type AlbumAction = typeof albumActions[number][0];
+
+export default function Studio({ sample = false, memoriesHome = false }: { sample?: boolean; memoriesHome?: boolean }) {
   const router = useRouter();
   const [user, setUser] = useState(sample ? "Sample studio" : "");
   const [cards, setCards] = useState<Summary[]>([]);
@@ -186,7 +199,19 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
   }
   const wedding=weddings.get(weddingId);
   const [project, setProject] = useState<Project | null>(null);
-  const [section, setSection] = useState<Section>("Dashboard");
+  const [section, setSection] = useState<Section>(memoriesHome ? "Memories" : "Dashboard");
+  const [albumAction, setAlbumAction] = useState<AlbumAction>("access");
+  const [loadingOrders, setLoadingOrders] = useState(!sample);
+  useEffect(() => {
+    if (sample) return;
+    const restore = () => {
+      setSection(window.location.pathname === memoriesPath ? "Memories" : "Dashboard");
+      setStage("");
+      setFilter("");
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [sample]);
   const [gallery, setGallery] = useState("");
   useEffect(() => {
     const sync = () => {
@@ -213,6 +238,9 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
       );
       setGallery("");
     }
+    if (!sample && (next === "Memories") !== (window.location.pathname === memoriesPath)) {
+      window.history.pushState(null, "", next === "Memories" ? memoriesPath : root);
+    }
     setSection(next);
     setStage(status);
     setFilter("");
@@ -235,6 +263,7 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
         const results = await studioRequest(api);
         if (active) setCards(results);
       })
+      .finally(() => { if (active) setLoadingOrders(false); })
       .catch((e) => {
         if (active) setError(reason(e));
       });
@@ -243,13 +272,15 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
       window.removeEventListener("design-session-expired", expired);
     };
   }, [sample, router]);
-  async function open(id: string, copy = false) {
+  async function open(id: string, copy = false, action: AlbumAction = "access") {
     setError("");
     setWorking(true);
     try {
       const p: Project = sample
         ? memory.current.get(id)
         : await studioRequest(api + "/" + id);
+      setAlbumAction(action);
+      window.scrollTo(0, 0);
       setProject(
         copy
           ? blank({
@@ -320,6 +351,7 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
         .includes(filter.toLowerCase()),
   );
   const home = !gallery && section === "Dashboard";
+  const orders = visible.filter(c => c.docKind === "Nakathata Memories");
   const metrics = [
     { label: "Total projects", state: "", icon: PanelsTopLeft },
     { label: "Pending approval", state: "Proof sent", icon: Clock3 },
@@ -338,7 +370,8 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
       {project?.draft.doc?.kind === "Nakathata Memories" ? (
         <MemoriesEditor key={project.id} id={project.id} initial={project.draft} sample={sample}
           saved={!!project.id} save={draft=>save({...project,draft})}
-          close={()=>setProject(null)} />
+          initialPanel={albumAction}
+          close={()=>{setProject(null); if (section !== "Memories") go("Memories"); else window.scrollTo(0,0);}} />
       ) : project?.draft.doc ? (
         <DocumentEditor key={project.draft.doc.number + project.id}
           initial={project.draft} sample={sample} saved={!!project.id}
@@ -444,6 +477,51 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                 !error && "Checking staff access…"
               ) : (
                 <>
+                  {!gallery && section === "Memories" && (
+                    <section className="memory-hub" aria-label="Nakathata Memories">
+                      <div className="row memory-service">
+                        <div className="grow">
+                          <small>Wedding photo &amp; video albums</small>
+                          <h1>Nakathata Memories</h1>
+                          <p>Start a new order or choose a couple below to manage their album.</p>
+                        </div>
+                        <button className="primary" disabled={working || loadingOrders} onClick={()=>{
+                          setAlbumAction("access");
+                          setProject(blank({...fresh(0),doc:newDoc("Nakathata Memories")}));
+                          window.scrollTo(0,0);
+                        }}><Plus/> New Memories order</button>
+                      </div>
+                      {wedding && <button className="reuse-wedding" disabled={working} onClick={()=>{
+                        setAlbumAction("access");
+                        setProject(blank({...fresh(0),couple:wedding.couple,date:wedding.date,venue:wedding.venue,
+                          doc:{...newDoc("Nakathata Memories"),weddingId}}));
+                        window.scrollTo(0,0);
+                      }}>Use wedding details from {wedding.couple || wedding.date} <ArrowRight/></button>}
+                      <div className="row">
+                        <h2 className="grow">Saved orders</h2>
+                        <input type="search" aria-label="Search Memories orders" placeholder="Couple, date, venue or order no."
+                          value={filter} onChange={e=>setFilter(e.target.value)}/>
+                      </div>
+                      {loadingOrders ? <p role="status">Loading orders…</p> : orders.map(c=>(
+                        <article key={c.id}>
+                          <div className="row">
+                            <div className="grow">
+                              <small>{c.docNumber}</small>
+                              <h3>{c.couple || "Untitled wedding"}</h3>
+                              <p>{[c.date,c.venue].filter(Boolean).join(" · ")}</p>
+                            </div>
+                            <button disabled={working} className="primary" onClick={()=>open(c.id)}>Open order <ArrowRight/></button>
+                          </div>
+                          <div className="memory-shortcuts">
+                            {albumActions.map(([action,label,Icon])=>(
+                              <button key={action} disabled={working} onClick={()=>open(c.id,false,action)}><Icon/>{label}</button>
+                            ))}
+                          </div>
+                        </article>
+                      ))}
+                      {!loadingOrders && !error && !orders.length && <p className="empty">{filter ? "No matching orders. Try a different name or order number." : "No saved orders yet. Save a new order to set up the QR, gallery and print cards."}</p>}
+                    </section>
+                  )}
                   {home && (
                     <>
                       <section className="feature">
@@ -532,10 +610,7 @@ export default function Studio({ sample = false }: { sample?: boolean }) {
                         <QrCode aria-hidden size={36}/>
                         <div className="grow"><h2>Nakathata Memories</h2>
                         <p>Plan a QR photo &amp; video album for {wedding?.couple || "a new wedding"}.</p></div>
-                        <button className="primary" onClick={()=>setProject(blank({
-                          ...fresh(0),couple:wedding?.couple ?? "",date:wedding?.date ?? "",venue:wedding?.venue ?? "",
-                          doc:{...newDoc("Nakathata Memories"),...(wedding && {weddingId})}
-                        }))}>New Memories order <ArrowRight/></button>
+                        <button className="primary" onClick={()=>go("Memories")}>Open Memories <ArrowRight/></button>
                       </div>
                       <DocumentMenu wedding={wedding?{...wedding,weddingId}:undefined} create={(draft) => setProject(blank(draft))} />
                     </>
