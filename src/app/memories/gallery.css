@@ -42,7 +42,7 @@
   outline-offset: -7px;
   padding: 0 28px 32px;
 }
-.mg-hero > svg {
+.mg-admin-intro > svg {
   margin: 72px auto 25px;
   color: var(--gold);
 }
@@ -221,19 +221,35 @@
 .mg {
   font-family: Arial, MemorySinhala, sans-serif;
 }
-.mg-both {
-  display: grid;
-  gap: 3px;
-  line-height: 1.5;
+.mg-language {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 22px;
+  background: white;
+  border-radius: 99px;
+  border: 1px solid var(--gold);
+  padding: 4px;
 }
-.mg-both [lang="si"] {
-  font-family: MemorySinhala, sans-serif;
-  letter-spacing: 0;
+.mg .mg-language button {
+  background: transparent;
+  color: var(--accent);
+  border: 0;
+  border-radius: 99px;
+  min-height: 44px;
+  min-width: 104px;
+  margin: 0;
+  font-weight: 600;
+}
+.mg .mg-language button[aria-pressed="true"] {
+  color: white;
+  background: var(--accent);
+}
+.mg-language button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.mg[lang="si"] {
   line-height: 1.75;
-}
-.mg-both > span + span {
-  font-size: 0.9em;
-  opacity: 0.94;
 }
 .mg-privacy {
   background: var(--paper);
@@ -248,7 +264,7 @@
   font: 32px Georgia;
   color: var(--accent);
 }
-.mg-gallery h2 span[lang="si"] {
+.mg[lang="si"] .mg-gallery h2 {
   font-size: 18px;
 }
 .mg-filters nav {
@@ -364,6 +380,248 @@
 .mg-status {
   max-height: 25vh;
   overflow: auto;
+}
+.mg-guest,
+.mg-opening {
+  padding: 16px 14px 48px;
+  background:
+    radial-gradient(ellipse at top, #fff, transparent 85%), var(--paper);
+}
+.mg-top {
+  max-width: 980px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mg-brand {
+  width: min(37vw, 155px);
+  aspect-ratio: 1220/226;
+  background: url("/images/brand/nakathata-gold-horizontal.svg") center/contain
+    no-repeat;
+}
+.mg-top .mg-language {
+  margin: 0 auto;
+  padding: 2px;
+  border-color: color-mix(in srgb, var(--gold) 40%, white);
+}
+.mg-brand + .mg-language {
+  margin: 0;
+}
+.mg-top .mg-language button {
+  min-width: 68px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.mg-guest .mg-hero,
+.mg-opening section {
+  max-width: 540px;
+  margin: auto;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, white);
+  outline: none;
+  border-radius: 24px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 20px 65px #50352412;
+}
+.mg-opening section {
+  padding: 48px 24px;
+}
+.mg-opening svg {
+  margin: 0 auto 20px;
+  color: var(--gold);
+}
+.mg-invitation {
+  position: relative;
+  display: grid;
+  align-content: center;
+  background: var(--paper);
+  isolation: isolate;
+}
+.mg-invitation::before,
+.mg-invitation::after {
+  content: "";
+  position: absolute;
+  width: 48%;
+  aspect-ratio: 1;
+  background: var(--gold);
+  mask: url("/images/brand/lotus-lace.svg") center/contain no-repeat;
+  opacity: 0.28;
+  z-index: -1;
+}
+.mg-invitation::before {
+  top: -12%;
+  left: -26%;
+}
+.mg-invitation::after {
+  bottom: -12%;
+  right: -26%;
+}
+.mg-invitation .mg-title {
+  padding: 34px 24px;
+  background: radial-gradient(ellipse, #ffffffd9, transparent 76%);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
+.mg-invitation small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 12px;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+}
+.mg-invitation small::before,
+.mg-invitation small::after {
+  content: "";
+  height: 1px;
+  width: 32px;
+  background: var(--gold);
+}
+.mg-invitation time {
+  display: block;
+  margin-top: 6px;
+  font:
+    15px Georgia,
+    MemorySinhala,
+    serif;
+}
+.mg-invitation .mg-media {
+  margin: 0;
+  border-radius: 0;
+  height: clamp(168px, 48vw, 290px);
+}
+.mg-invitation .mg-media .mg-photo img {
+  height: 100%;
+  max-height: none;
+  object-position: center 35%;
+}
+.mg-invitation:has(.mg-media) .mg-title {
+  padding-block: 20px;
+}
+.mg-actions {
+  padding: 22px clamp(18px, 5vw, 46px) 26px;
+  background: white;
+  position: relative;
+}
+.mg-actions .mg-greeting {
+  font:
+    22px/1.35 Georgia,
+    MemorySinhala,
+    serif;
+  text-wrap: balance;
+  margin: 0 auto;
+}
+.mg-guest[lang="si"] .mg-greeting {
+  font:
+    500 17px/1.7 MemorySinhala,
+    sans-serif;
+}
+.mg-guest[lang="si"] small {
+  letter-spacing: normal;
+  font-size: 14px;
+}
+.mg-actions .mg-privacy {
+  background: none;
+  padding: 0;
+  margin: 10px auto 20px;
+  text-wrap: balance;
+}
+.mg-privacy svg {
+  display: inline;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.mg-name {
+  display: block;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  max-width: 360px;
+  margin: auto;
+}
+.mg-guest .mg-name input[autocomplete] {
+  margin: 6px auto 12px;
+  font:
+    400 16px Arial,
+    MemorySinhala,
+    sans-serif;
+  background: #fffcfa;
+}
+.mg-actions :is(.mg-send, summary, .mg-view) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 360px;
+  min-height: 48px;
+  margin: 10px auto 0;
+  font-weight: 600;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.mg-actions .mg-send {
+  box-shadow: 0 5px 14px #5625311a;
+}
+.mg-actions .mg-send + p {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 10px auto;
+  max-width: 340px;
+}
+.mg-actions .mg-view,
+.mg-actions summary {
+  background: white;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, white);
+}
+.mg-actions summary::-webkit-details-marker {
+  display: none;
+}
+.mg-actions :is(summary, .mg-view):hover,
+.mg-actions details[open] summary {
+  background: var(--paper);
+}
+.mg-guest .mg-status:not(:empty) {
+  position: sticky;
+  bottom: 10px;
+  box-shadow: 0 4px 24px #39201426;
+}
+@media (min-width: 900px) {
+  .mg-guest {
+    padding-top: 4vh;
+  }
+  .mg-top {
+    margin-bottom: 28px;
+  }
+  .mg-guest .mg-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 980px;
+    min-height: 540px;
+  }
+  .mg-actions {
+    align-content: center;
+    padding-block: 42px;
+  }
+  .mg-invitation:has(.mg-media) {
+    grid-template-rows: 1fr auto;
+  }
+  .mg-invitation .mg-media {
+    height: auto;
+    position: relative;
+    min-height: 320px;
+  }
+  .mg-invitation .mg-photo {
+    position: absolute;
+    inset: 0;
+  }
+  .mg-invitation .mg-title {
+    border: none;
+  }
 }
 @media (max-width: 640px) {
   .mg {

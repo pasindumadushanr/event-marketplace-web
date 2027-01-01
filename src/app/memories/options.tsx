@@ -12,7 +12,7 @@ import {
   Check,
   Info,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./options.css";
 export const initialOptions = {
   privacy: "private",
@@ -46,11 +46,13 @@ export function OptionsForm({
   value,
   locked,
   staff = false,
+  onEditing,
   save,
 }: {
   value: Options;
   locked: boolean;
   staff?: boolean;
+  onEditing?: (editing: boolean) => void;
   save: (update: Change) => Promise<void>;
 }) {
   const [s, set] = useState(value);
@@ -103,6 +105,9 @@ export function OptionsForm({
   ] as const;
   const icons = { private: LockKeyhole, shared: Users, moderated: ListChecks };
   const changed = s !== value || (s.privacy !== "private" && !!(clear || pin));
+  useEffect(() => {
+    onEditing?.(changed || busy);
+  }, [changed, busy, onEditing]);
   return (
     <div className="mo-settings">
       <div className="mo-kicker">Guest gallery</div>
@@ -251,7 +256,7 @@ export function OptionsForm({
           <ChevronDown aria-hidden="true" />
         </summary>
         <div className="mo-grid">
-          {choice("language", "First language · both shown online", {
+          {choice("language", "Default guest language", {
             en: "English",
             si: "සිංහල",
           })}

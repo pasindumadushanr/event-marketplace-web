@@ -41,6 +41,10 @@ export function AlbumPanel({
   const [error, warn] = useState("");
   const [notice, notify] = useState("");
   const [busy, wait] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [selection, select] = useState<File>();
+  const [cover, setCover] = useState("");
+  const [coverError, setCoverError] = useState("");
   const path = "/design-studio/projects/" + id + "/memories";
   async function request(action = "") {
     wait(true);
@@ -71,6 +75,59 @@ export function AlbumPanel({
     };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const settings = album?.settings || initialOptions;
+  useEffect(() => {
+    let cancelled = false;
+    let url = "";
+    async function load() {
+      setCover("");
+      setCoverError("");
+      if (!selection && (!settings.cover || sample)) return;
+      try {
+        const photo =
+          selection || (await studioRequest(path + "/cover", {}, "blob"));
+        if (cancelled) return;
+        url = URL.createObjectURL(photo);
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        if (!cancelled) setCover(url);
+      } catch {
+        if (!cancelled)
+          setCoverError(
+            "Cannot display this photo. Try another JPG, PNG or WebP.",
+          );
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [selection, settings.cover, path, sample]);
+  async function publishCover() {
+    if (!selection || !album?.active || !cover || editing || sample) return;
+    const body = new FormData();
+    body.append("file", selection);
+    body.append("revision", String(album.revision));
+    wait(true);
+    setCoverError("");
+    notify("");
+    try {
+      const result = await studioRequest(path + "/cover", {
+        method: "POST",
+        body,
+      });
+      set(result);
+      select(undefined);
+      notify("Cover published. Open the guest page to check it.");
+    } catch (e) {
+      setCoverError(
+        e instanceof Error ? e.message : "Could not publish cover.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   const [issued, setIssued] = useState("");
   async function change(action: string, body: unknown = {}) {
     const data = sample
@@ -211,9 +268,93 @@ export function AlbumPanel({
       )}
       {(sample || album?.storage) && (
         <>
+          <div className="studio-cover">
+            <div>
+              <h2>Couple’s cover photo</h2>
+              <p>
+                Choose a pre-shoot photo for the top of the guest page. JPG, PNG
+                or WebP · up to 5 MB.
+              </p>
+              {sample || album?.active ? (
+                <>
+                  <label>
+                    {settings.cover ? "Replace photo" : "Choose photo"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={busy}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        if (
+                          !file.size ||
+                          file.size > 5242880 ||
+                          !["image/jpeg", "image/png", "image/webp"].includes(
+                            file.type,
+                          )
+                        ) {
+                          setCoverError(
+                            "Choose a JPG, PNG or WebP up to 5 MB.",
+                          );
+                          return;
+                        }
+                        setCover("");
+                        notify("");
+                        select(file);
+                      }}
+                    />
+                  </label>
+                  {selection && (
+                    <>
+                      {!sample && (
+                        <>
+                          <p>
+                            Anyone with the QR can see this photo, even in
+                            Private mode. It’s also approved for the gallery and
+                            slideshow. Previous photos stay in the album.
+                          </p>
+                          {editing && (
+                            <p>Save album settings before publishing.</p>
+                          )}
+                          <button
+                            type="button"
+                            className="primary"
+                            disabled={busy || editing || !cover}
+                            onClick={publishCover}
+                          >
+                            Publish cover
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => select(undefined)}
+                      >
+                        Cancel preview
+                      </button>
+                    </>
+                  )}
+                </>
+              ) : (
+                <p>Activate the guest QR to upload a cover.</p>
+              )}
+              {coverError && <p role="alert">{coverError}</p>}
+            </div>
+            {cover && (
+              <div className="studio-cover-photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={cover} alt="Couple’s cover" />
+                <small>{selection ? "Preview only" : "Current cover"}</small>
+                <strong>{couple}</strong>
+              </div>
+            )}
+          </div>
           <OptionsForm
             key={album?.revision}
             staff
+            onEditing={setEditing}
             value={settings}
             locked={!!album?.locked}
             save={(payload) =>

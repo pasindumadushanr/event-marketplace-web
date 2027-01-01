@@ -1,5 +1,5 @@
 export const studioRoles = ["SUPER_ADMIN", "INVITATION_STAFF", "ADMIN"];
-export async function studioRequest(path: string, init: RequestInit = {}) {
+export async function studioRequest(path: string, init: RequestInit = {}, format: "json" | "blob" = "json") {
   const token = path.startsWith("/auth/") ? null :
     typeof window !== "undefined"
       ? sessionStorage.getItem("designStudioToken")
@@ -18,6 +18,7 @@ export async function studioRequest(path: string, init: RequestInit = {}) {
       },
     },
   );
+  if (response.ok && format === "blob") return response.blob();
   const value = await response.json().catch(() => ({}));
   if (!response.ok) {
     if ((response.status === 401 || response.status === 403) && !path.startsWith("/auth/")) {

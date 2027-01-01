@@ -183,6 +183,46 @@
 .album-tools {
   overflow-wrap: anywhere;
 }
+.studio-cover {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+  align-items: center;
+  margin: 20px auto;
+  padding: 22px;
+  background: white;
+  border: 1px solid #ead7c6;
+  border-radius: 18px;
+}
+.studio-cover input {
+  width: 100%;
+  min-width: 0;
+}
+.studio-cover input::file-selector-button {
+  margin-right: 12px;
+  color: #803d52;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio-cover-photo {
+  background: #fff5e3;
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: center;
+  padding-bottom: 16px;
+}
+.studio-cover-photo img {
+  width: 100%;
+  aspect-ratio: 1.9;
+  object-fit: cover;
+  object-position: center 35%;
+  margin-bottom: 14px;
+}
+.studio-cover-photo strong {
+  display: block;
+  color: #803d52;
+  font: italic 28px Georgia;
+}
 .ds .album-tools button {
   display: inline-flex;
   margin: 6px;
