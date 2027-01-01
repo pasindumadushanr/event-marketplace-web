@@ -97,7 +97,7 @@ describe("Guided vendor setup", () => {
     cy.wait("@publish");
     cy.contains("6 of 6 steps complete").should("be.visible");
   });
-  it("invalidates a review when saved content changes, but not visibility", () => {
+  it("blocks a stale admin approval, not an optional customer preview", () => {
     const reviewed = {
       ...profile,
       profileSettings: {
@@ -113,7 +113,7 @@ describe("Guided vendor setup", () => {
       setupProgress(
         { ...reviewed, description: "Updated introduction" },
         [],
-        account,
+        { ...account, reviewStale: true },
       ).canPublish,
     ).to.equal(false);
     expect(

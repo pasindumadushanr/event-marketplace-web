@@ -20,6 +20,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { useLanguage } from "@/lib/language";
 import { BusinessProfileProvider } from "@/contexts/BusinessProfileContext";
 import { VendorTrialNotice } from "@/components/vendor/VendorTrialNotice";
 import { ProfileCompletionNotice } from "@/components/vendor/ProfileCompletionNotice";
@@ -56,6 +57,7 @@ export default function VendorLayout({
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { t } = useLanguage();
   const router = useRouter();
   const { user, logout, isAuthenticated, isLoading: authLoading } = useAuth();
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -304,6 +306,14 @@ export default function VendorLayout({
         {/* Page Content */}
         <div className="vendor-page-content p-4 sm:p-6 lg:p-9 max-w-[1440px] mx-auto">
           <BusinessProfileProvider>
+            {vendorStatus && ["PENDING", "UNDER_REVIEW", "REJECTED", "NEEDS_INFO"].includes(vendorStatus) &&
+              !["/vendor", "/vendor/preview", "/vendor/onboarding"].includes(pathname) && (
+              <Link href="/vendor#profile-publication" className="mb-4 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#ecd5ae] bg-[#fff8eb] px-4 py-3 text-sm font-semibold text-[#803d52]">
+                <ListChecks size={20} aria-hidden="true" className="shrink-0" />
+                <span className="flex-1">{t(vendorStatus === "UNDER_REVIEW" ? "Check approval status" : "Go to approval")}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
             {user?.roleName === "VENDOR" &&
               ["/vendor/dashboard", "/vendor/account"].includes(pathname) && (
                 <>

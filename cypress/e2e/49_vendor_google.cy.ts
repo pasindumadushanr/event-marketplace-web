@@ -38,7 +38,7 @@ describe("Vendor Google sign-in", () => {
     );
     cy.visit(`/auth/callback#accessToken=${access}&refreshToken=test-refresh`);
     cy.location("pathname").should("eq", "/vendor");
-    cy.contains("Submit Application").should("be.visible");
+    cy.contains("Start business profile").should("be.visible");
     cy.location("hash").should("eq", "");
     cy.window().then((win) =>
       expect(JSON.parse(win.localStorage.getItem("user")!).roleName).to.eq(

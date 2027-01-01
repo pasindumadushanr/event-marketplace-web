@@ -127,27 +127,16 @@ export function setupProgress(
   const reviewed =
     business.profileSettings?.setupReview?.signature ===
     previewSignature(business, packages, galleries);
-  const blockers: SetupIssue[] = [...details, ...photos, ...contact];
-  if (!filled(business.profileSettings?.policies?.bookingPolicy))
-    blockers.push({
-      label: "Explain your booking policy",
-      href: "/vendor/business/policies",
-    });
-  if (account && !account.emailVerified)
-    blockers.push({
-      label: "Verify your account email before publishing",
-      href: "/vendor/verify-email",
-    });
-  if (!reviewed)
-    blockers.push({
-      label: "Review your saved page as a customer",
-      href: "/vendor/preview",
-    });
-  const needsReview = account?.vendorStatus !== "APPROVED" || account.reviewStale;
+  // The checklist helps vendors enrich their page; it is not an approval gate.
+  const blockers: SetupIssue[] = account?.emailVerified ? [] : [{
+    label: "Verify your account email before publishing",
+    href: "/vendor/verify-email",
+  }];
+  const needsReview = account?.vendorStatus !== "APPROVED" || !!account.reviewStale;
   const waitingForReview = account?.vendorStatus === "UNDER_REVIEW" && !account.reviewStale;
-  const canSubmitForReview =
-    blockers.length === 0 && account?.emailVerified && needsReview &&
-    !waitingForReview && account.vendorStatus !== "SUSPENDED";
+  const canSubmitForReview = !blockers.length && business.status !== "ACTIVE" &&
+    (["PENDING", "NEEDS_INFO", "REJECTED"].includes(account?.vendorStatus) ||
+      (["APPROVED", "UNDER_REVIEW"].includes(account?.vendorStatus) && !!account.reviewStale));
   return {
     canPublish: blockers.length === 0 && !needsReview,
     canSubmitForReview,
@@ -216,6 +205,8 @@ export function setupProgress(
             ? "Your page is visible to customers."
             : blockers.length
               ? "Finish these requirements to make your page visible."
+              : waitingForReview ? "Waiting for admin approval"
+              : needsReview ? "Your page goes live when approved. Photos and other details can be added later."
               : "Your page is ready. Publish when you are happy with it.",
       },
     ],

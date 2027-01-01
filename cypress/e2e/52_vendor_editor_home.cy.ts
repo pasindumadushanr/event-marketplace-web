@@ -384,7 +384,16 @@ describe("Visual business editor as vendor home", () => {
         'nav[aria-label="Vendor navigation"] a[href="/vendor/dashboard"]',
       ).should("exist");
     });
-  it("shows the next action from the first preview through approval and publication", () => {
+  it("allows basic profiles to submit without a logo, contact or preview", () => {
+    cy.viewport(360, 760);
+    visitHome("PENDING");
+    cy.intercept("GET", "**/vendor/business", {body:{...savedBusiness, vendorStatus:"PENDING",phone:"",logo:""}});
+    cy.get("#profile-publication").within(() => {
+      cy.contains("button","Send for approval").should("be.visible").and("be.enabled");
+      cy.contains("button","Preview my page").should("not.exist");
+    });
+  });
+  it("submits in one click, supports retry and goes live on approval", () => {
     cy.viewport(360, 760);
     visitHome("PENDING");
     let status = "PENDING";
@@ -410,15 +419,13 @@ describe("Visual business editor as vendor home", () => {
     }).as("submitReview");
     cy.intercept("PATCH", "**/vendor/business/publish").as("publish");
     cy.get("#profile-publication").within(() => {
-      cy.contains("h2", "Preview your page before review").should("be.visible");
-      cy.contains("button", "Preview my page").click();
-      cy.contains("button", "I’ve checked my page").click();
-      cy.contains("button", "Submit for review").click();
+      cy.contains("h2", "Ready to send for approval").should("be.visible");
+      cy.contains("button", "Send for approval").click();
     });
     cy.wait("@submitReview");
     cy.get("#profile-publication").within(() => {
       cy.contains('[role="alert"]', "Review is temporarily unavailable").should("be.visible");
-      cy.contains("button", "Submit for review").click();
+      cy.contains("button", "Send for approval").click();
     });
     cy.wait("@submitReview");
     cy.get("#profile-publication").within(() => {

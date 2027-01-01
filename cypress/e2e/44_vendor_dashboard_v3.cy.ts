@@ -189,10 +189,9 @@ describe("Easy vendor dashboard V3", () => {
     });
   }
 
-  it("requires review before publishing, without requiring a paid package", () => {
+  it("allows an approved vendor to restore visibility without preview or a paid package", () => {
     openDashboard();
-    cy.contains("Review your saved page as a customer").should("be.visible");
-    cy.contains("button", "Publish my page").should("be.disabled");
+    cy.contains("button", "Publish my page").should("be.enabled");
     cy.contains("a", "Add services & prices (optional)").should("be.visible");
   });
 
@@ -207,14 +206,14 @@ describe("Easy vendor dashboard V3", () => {
     cy.contains("button", "Publish my page").should("be.disabled");
     cy.intercept("GET", "**/vendor/packages", { body: [] });
     cy.contains("button", "Try again").click();
-    cy.contains("Review your saved page as a customer").should("be.visible");
+    cy.contains("button", "Publish my page").should("be.enabled");
   });
 
   it("fits a narrow mobile screen", () => {
     cy.viewport(360, 800);
     openDashboard();
     cy.get('[data-testid="vendor-dashboard-v3"]').should("be.visible");
-    cy.contains("Review your saved page as a customer").should("be.visible");
+    cy.contains("button", "Publish my page").should("be.visible");
     cy.document().then((doc) => {
       expect(doc.documentElement.scrollWidth).to.be.at.most(
         doc.documentElement.clientWidth + 1,

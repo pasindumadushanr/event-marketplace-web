@@ -187,7 +187,8 @@ export default function VendorOnboardingWizard() {
     }
   };
 
-  const submitApplication = async () => {
+  const submitApplication = async (send: boolean) => {
+    if (isSubmitting || submitted) return;
     setIsSubmitting(true);
     try {
       // Clean up form data: remove empty strings so Prisma uses null/default
@@ -237,9 +238,18 @@ export default function VendorOnboardingWizard() {
           sessionStorage.removeItem(draftKey);
         } catch {}
       }
-      await refreshBusiness();
-      toast.success("Business details saved. You can start editing your private profile now.");
-      router.push("/vendor");
+      if (send) {
+        try {
+          await api.post("/vendor/business/profile-review");
+          toast.success(t("Waiting for admin approval"));
+        } catch {
+          toast.error(t("Details saved. Check approval status before retrying."));
+        }
+      } else {
+        toast.success(t("Details saved. Your profile has not been sent for approval yet."));
+      }
+      await refreshBusiness().catch(() => undefined);
+      router.push("/vendor#profile-publication");
     } catch (error: any) {
       toast.error(
         language === "en"
@@ -280,7 +290,7 @@ export default function VendorOnboardingWizard() {
             </p>
             <p>
               Your existing details and photos are kept. Correct what was
-              requested, then submit again on the last step.
+              requested, then send your profile for approval.
             </p>
             <Link href="/vendor/documents" className="underline">
               Verification document guidance
@@ -588,15 +598,24 @@ export default function VendorOnboardingWizard() {
                 </h4>
                 <p className="text-sm">
                   {t(
-                    "You can start editing as soon as you save these details. Submit your finished profile for review. It will go live automatically when approved.",
+                    "Your page goes live when approved. Photos and other details can be added later.",
                   )}
                 </p>
               </div>
             </div>
           )}
 
+          {step >= 2 && (
+            <div className="mt-6 rounded-xl border border-[#e5c697] bg-[#fff8eb] p-4">
+              {step !== 5 && <p className="mb-3 text-sm leading-6">{t("Your page goes live when approved. Photos and other details can be added later.")}</p>}
+              <Button type="button" disabled={isSubmitting || submitted} onClick={() => submitApplication(true)}
+                className="min-h-12 w-full bg-[#803d52] text-white hover:bg-[#672e40] sm:w-auto">
+                {t(isSubmitting ? "Please wait…" : "Send for approval")}
+              </Button>
+            </div>
+          )}
           {/* Navigation Controls */}
-          <div className="flex justify-between mt-10 pt-6 border-t">
+          <div className="flex flex-wrap justify-between gap-3 mt-10 pt-6 border-t">
             <Button
               variant="outline"
               onClick={() => setStep(step - 1)}
@@ -608,19 +627,22 @@ export default function VendorOnboardingWizard() {
             {step < 5 ? (
               <Button
                 onClick={() => setStep(step + 1)}
-                className="bg-blue-600 hover:bg-blue-700"
+                disabled={isSubmitting || submitted}
+                variant={step === 1 ? "default" : "outline"}
               >
                 {t("Next")} <ChevronRight className="h-4 w-4 ml-2" />
               </Button>
             ) : (
+              <div className="ml-auto flex min-w-0 flex-col items-end gap-2 text-right">
               <Button
-                onClick={submitApplication}
-                disabled={isSubmitting}
-                className="bg-green-600 hover:bg-green-700"
+                onClick={() => submitApplication(false)}
+                disabled={isSubmitting || submitted}
+                variant="outline"
               >
-                {isSubmitting ? t("Submitting...") : t("Submit Application")}{" "}
+                {isSubmitting ? t("Saving…") : t("Save & continue")}{" "}
                 <CheckCircle2 className="h-4 w-4 ml-2" />
               </Button>
+              </div>
             )}
           </div>
         </div>

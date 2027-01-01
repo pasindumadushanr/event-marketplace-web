@@ -125,7 +125,9 @@ export function VendorDashboardV3() {
         <p className="mt-2 text-sm leading-6 text-[#fff3e6]">
           {live
             ? "Keep your details and photos up to date so customers can contact you."
-            : "Add your details and photos. Then check your page and share it with customers."}
+            : progress?.waitingForReview ? "Your profile was sent to Nakathata for approval."
+            : progress?.needsReview ? "Send your profile for approval now. Add photos and other details later."
+            : "Check your page before making it visible to customers."}
         </p>
         <Link
           href={
@@ -300,7 +302,7 @@ export function VendorDashboardV3() {
           )}
           {!live && progress?.needsReview ? (
             <Link className={linkStyle} href="/vendor#profile-publication">
-              {progress.waitingForReview ? "View review status" : "Open profile review"}
+              {progress.waitingForReview ? "Check approval status" : "Go to approval steps"}
             </Link>
           ) : <button
             type="button"

@@ -16,6 +16,7 @@ import api from "@/lib/api";
 import { mapBusinessData } from "@/lib/map-business-profile";
 import { publicContactUrl } from "@/lib/vendor-contact";
 import { useBusinessProfile } from "@/contexts/BusinessProfileContext";
+import { useLanguage } from "@/lib/language";
 import { VisualProfileFields } from "@/components/vendor/VisualProfileFields";
 import { DEFAULT_PROFILE_BANNER_FRAME, DEFAULT_VENDOR_COVER_FRAME } from "@/lib/vendor-cover-frame";
 import {
@@ -89,6 +90,7 @@ function EditableSection({
 }
 
 export function VisualBusinessEditor() {
+  const { t } = useLanguage();
   const { updateBusinessLocally } = useBusinessProfile();
   const [saved, setSaved] = useState<ProfileData | null>(null);
   const [draft, setDraft] = useState<ProfileData | null>(null);
@@ -586,12 +588,9 @@ export function VisualBusinessEditor() {
       {saved.status !== "ACTIVE" && (
         <VendorPublicationStatus
           progress={publicationProgress}
-          customerView={customerView}
           dirty={dirty}
           busy={saving}
           error={!active ? error : ""}
-          onPreview={() => setCustomerView(true)}
-          onConfirmPreview={confirmReview}
           onSubmit={submitForReview}
           onRefresh={async () => {
             setSaving(true);
@@ -633,7 +632,7 @@ export function VisualBusinessEditor() {
             <Eye size={14} />
             {customerView ? "Back to editing" : "View as customer"}
           </button>
-          {customerView && saved.status === "ACTIVE" && (
+          {customerView && (saved.status === "ACTIVE" || publicationProgress?.canPublish) && (
             <button
               type="button"
               disabled={dirty || saving}
@@ -791,6 +790,13 @@ export function VisualBusinessEditor() {
           </div>
         </div>
       </div>
+      {customerView && saved.status !== "ACTIVE" && publicationProgress?.needsReview && !publicationProgress.waitingForReview && (
+        <div className="mt-5 flex justify-center">
+          <a href="#profile-publication" className="vendor-primary">
+            {t("Back to approval steps")} ↑
+          </a>
+        </div>
+      )}
       {active && !customerView && (
         <aside
           ref={panel}

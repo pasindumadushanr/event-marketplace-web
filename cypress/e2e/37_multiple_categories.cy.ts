@@ -278,7 +278,7 @@ describe("Multiple categories for one vendor", () => {
     cy.contains("button", "Next").click();
     cy.contains("Custom categories requested").should("be.visible");
     cy.contains("Drone filming").should("be.visible");
-    cy.contains("button", "Submit Application").click();
+    cy.contains("button", "Save & continue").click();
     cy.wait("@application");
   });
   it("displays both services on one business profile", () => {

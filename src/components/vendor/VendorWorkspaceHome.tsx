@@ -16,6 +16,7 @@ import api from "@/lib/api";
 import { VendorDashboardV1 } from "@/components/vendor/VendorDashboardV1";
 import { VendorDashboardV3 } from "@/components/vendor/VendorDashboardV3";
 import { VisualBusinessEditor } from "@/components/vendor/VisualBusinessEditor";
+import { useLanguage } from "@/lib/language";
 
 export function VendorWorkspaceHome({
   showDashboard = false,
@@ -29,6 +30,7 @@ export function VendorWorkspaceHome({
     refreshBusiness,
   } = useBusinessProfile();
   const [isTogglingStatus, setIsTogglingStatus] = useState(false);
+  const { t } = useLanguage();
 
   const [status, setStatus] = useState<string | null>(null);
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
@@ -102,7 +104,7 @@ export function VendorWorkspaceHome({
           review your page before sharing it with customers.
         </p>
         <Link href="/vendor/onboarding" className="vendor-primary">
-          Submit Application
+          {t("Start business profile")}
         </Link>
       </div>
     );

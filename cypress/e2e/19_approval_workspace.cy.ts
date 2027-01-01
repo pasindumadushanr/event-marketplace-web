@@ -420,7 +420,7 @@ describe("Vendor approval workspace", () => {
       .clear()
       .type("Updated Weddings");
     for (let i = 0; i < 4; i++) cy.contains("button", "Next").click();
-    cy.contains("button", "Submit Application").click();
+    cy.contains("button", "Save & continue").click();
     cy.wait("@resubmit");
     cy.location("pathname").should("eq", "/vendor");
     cy.contains("Edit My Business Page").should("be.visible");

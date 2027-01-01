@@ -87,17 +87,15 @@ describe("Three-level wedding categories", () => {
     cy.get('input[name="email"]').type('test@example.com');
     cy.get('input[name="phone"]').type('0771234567');
     cy.contains('button', 'Next').click();
-    cy.contains('label', 'Main category').find('select').select('attire');
-    cy.contains('label', 'Subcategory').find('select').select('bridal');
-    cy.contains('label', 'Specific service').find('select').select('muslim-bridal');
-    cy.contains('label', 'Subcategory').find('select').select('groom');
-    cy.contains('label', 'Specific service').find('select').should('have.value', '').select('hindu-groom');
+    cy.contains('label', 'Attire & Fashion').find('input').check();
+    cy.contains('label', 'Groom Attire').find('input').check();
+    cy.contains('label', 'Hindu & Indian Attire').find('input').check();
     cy.contains('button', 'Next').click();
     cy.contains('h3', 'Step 3: Location').should('be.visible');
     cy.contains('button', 'Next').click();
     cy.contains('h3', 'Step 4').should('be.visible');
     cy.contains('button', 'Next').click();
-    cy.contains('button', 'Submit Application').click();
+    cy.contains('button', 'Save & continue').click();
     cy.wait('@register');
   });
   beforeEach(() => {

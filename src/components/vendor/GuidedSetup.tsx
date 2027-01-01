@@ -74,7 +74,7 @@ export function GuidedSetup() {
     resources.galleries,
   );
   const count = progress.steps.filter((step) => step.done).length;
-  const next = progress.steps.find((step) => !step.done);
+  const next = progress.blockers[0];
   async function publish() {
     if ((!progress.canPublish && !progress.canSubmitForReview) || busy) return;
     setBusy(true);
@@ -141,15 +141,22 @@ export function GuidedSetup() {
             style={{ width: `${(count / 6) * 100}%` }}
           />
         </div>
-        {next && (
+        {business.status !== "ACTIVE" && (progress.waitingForReview ? (
+          <p role="status" className="mt-4 font-semibold">{t("Waiting for admin approval")}</p>
+        ) : next ? (
           <Link
-            href={next.issues[0]?.href || next.href}
+            href={next.href}
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#183e38] px-5 py-3 text-sm font-semibold text-white"
           >
-            {t("Continue setup:")} {t(next.title)}
+            {t("Continue setup:")} {t(next.label)}
             <ArrowRight size={16} />
           </Link>
-        )}
+        ) : progress.canSubmitForReview && (
+          <button type="button" disabled={busy} className="vendor-primary mt-5" onClick={publish}>
+            {t(busy ? "Please wait…" : "Send for approval")}
+          </button>
+        ))}
+        {error && <p role="alert" className="mt-3 text-sm text-red-800">{t(error)}</p>}
       </div>
       <ol className="grid gap-4 p-6 sm:grid-cols-2 sm:p-8 xl:grid-cols-3">
         {progress.steps.map((step, index) => {
@@ -206,7 +213,7 @@ export function GuidedSetup() {
                           ? "Your profile is private during review and will go live automatically when approved."
                           : resources.account.reviewStale
                             ? "You changed your profile. Submit the updated version for review."
-                            : "Submit your finished profile for approval before publishing.")}
+                            : t("Your page goes live when approved. Photos and other details can be added later."))}
                     </p>
                   )}
                   {!progress.waitingForReview && <button
@@ -214,7 +221,7 @@ export function GuidedSetup() {
                     disabled={(!progress.canPublish && !progress.canSubmitForReview) || busy}
                     className="mt-4 rounded-lg bg-[#183e38] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {t(busy ? "Please wait…" : progress.needsReview ? "Submit for review" : "Publish my page")}
+                    {t(busy ? "Please wait…" : progress.needsReview ? "Send for approval" : "Publish my page")}
                   </button>}
                   </>
                 )
@@ -236,11 +243,6 @@ export function GuidedSetup() {
           "Progress is based on saved details. Extra settings and portfolio photos are optional. Saving does not publish your page.",
         )}
       </p>
-      {error && (
-        <p role="alert" className="px-6 pb-6 text-sm text-red-700">
-          {t(error)}
-        </p>
-      )}
     </section>
   );
 }
