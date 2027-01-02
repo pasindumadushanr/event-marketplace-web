@@ -38,7 +38,9 @@ describe("Public page wedding design", () => {
       .last()
       .should("have.attr", "href", "#benefits");
     cy.get("#benefits").should("exist");
-    cy.get(".public-page-card").should("have.length.greaterThan", 3);
+    cy.get("#benefits details > summary").should("have.length", 6);
+    cy.contains("#benefits summary", "More Visibility").click();
+    cy.get("#benefits details[open] p").should("be.visible").and("not.be.empty");
   });
 
   it("keeps Blog navigation and article content", () => {
