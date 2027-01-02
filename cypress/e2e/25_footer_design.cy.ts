@@ -25,6 +25,10 @@ describe("Branded footer", () => {
     cy.visit("/");
     cy.get("footer").scrollIntoView();
     cy.get("footer").within(() => {
+      cy.get('.kalasa-crest a[href="/"] img').should("have.attr", "alt", "Nakathata.lk");
+    });
+    cy.visit("/home-v2");
+    cy.get("footer").scrollIntoView().within(() => {
       cy.get(".wedding-footer-sprig")
         .should("have.length", 2)
         .each(($sprig) => {
@@ -66,7 +70,3 @@ describe("Branded footer", () => {
       .should("have.attr", "href", "/contact");
   });
 });
-      cy.get('.kalasa-crest a[href="/"] img').should("have.attr", "alt", "Nakathata.lk");
-    });
-    cy.visit("/home-v2");
-    cy.get("footer").scrollIntoView().within(() => {
