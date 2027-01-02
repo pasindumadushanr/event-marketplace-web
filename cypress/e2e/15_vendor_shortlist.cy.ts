@@ -124,7 +124,7 @@ describe("Saved vendor shortlist", () => {
     });
     cy.intercept("GET", "**/customer/account/favorites", (req) =>
       req.reply({ body: list }),
-    );
+    ).as("profileFavorites");
     cy.intercept("POST", "**/customer/account/favorites/vendor-test", (req) => {
       list = [
         {
@@ -135,14 +135,18 @@ describe("Saved vendor shortlist", () => {
       req.reply({ body: { id: "f-profile" } });
     }).as("save");
     cy.visit("/business/vendor-test", { onBeforeLoad: auth });
-    cy.get('button[aria-label="Save to shortlist"]').click();
+    // The server-rendered button is visible before the customer session is restored.
+    cy.wait("@profileFavorites").its("response.body").should("deep.equal", []);
+    cy.get('button[aria-label="Save to shortlist"]').should("be.enabled").click();
     cy.wait("@save");
+    cy.wait("@profileFavorites").its("response.body.0.business.id").should("eq", "vendor-test");
     cy.get('button[aria-label="Remove from shortlist"]').should(
       "have.attr",
       "aria-pressed",
       "true",
     );
     cy.reload();
+    cy.wait("@profileFavorites").its("response.body.0.business.id").should("eq", "vendor-test");
     cy.get('button[aria-label="Remove from shortlist"]').should(
       "have.attr",
       "aria-pressed",
