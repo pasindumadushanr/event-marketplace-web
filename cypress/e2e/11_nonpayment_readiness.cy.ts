@@ -22,7 +22,7 @@ describe("Non-payment readiness", () => {
   it("renders vendor-specific metadata on the server before browser JavaScript", () => {
     cy.request("/business/vendor-test")
       .its("body")
-      .should("contain", "<title>Sunrise Photography | Nakathata.lk</title>")
+      .should("contain", "<title>Sunrise Photography | Photography in Colombo | Nakathata.lk</title>")
       .and("contain", 'rel="canonical"');
     cy.visit("/business/vendor-test");
     cy.contains("h1", "Sunrise Photography").should("be.visible");

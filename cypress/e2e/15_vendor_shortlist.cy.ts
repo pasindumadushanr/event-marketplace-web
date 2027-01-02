@@ -137,13 +137,13 @@ describe("Saved vendor shortlist", () => {
     cy.visit("/business/vendor-test", { onBeforeLoad: auth });
     cy.get('button[aria-label="Save to shortlist"]').click();
     cy.wait("@save");
-    cy.contains("button", "Shortlisted").should(
+    cy.get('button[aria-label="Remove from shortlist"]').should(
       "have.attr",
       "aria-pressed",
       "true",
     );
     cy.reload();
-    cy.contains("button", "Shortlisted").should(
+    cy.get('button[aria-label="Remove from shortlist"]').should(
       "have.attr",
       "aria-pressed",
       "true",

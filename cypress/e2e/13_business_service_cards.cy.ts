@@ -124,6 +124,7 @@ describe("Business-aware service cards", () => {
       body: {
         ...base,
         category: { name: "Wedding Cakes" },
+        profileSettings: { ...base.profileSettings, whatsapp: "0771234567" },
         packages: [
           {
             id: "cake",
@@ -137,9 +138,6 @@ describe("Business-aware service cards", () => {
         ],
       },
     });
-    cy.intercept("POST", "**/chat/inquiries", {
-      body: { conversationId: "conversation" },
-    }).as("chat");
     let bookingRequests = 0;
     cy.intercept("POST", "**/bookings", (req) => {
       bookingRequests++;
@@ -155,16 +153,16 @@ describe("Business-aware service cards", () => {
       },
     });
     cy.contains("Cakes & Available Options").should("be.visible");
-    cy.contains("button", "Enquire about pricing").click();
-    cy.contains("label", "Event date").find("input").type("2099-01-01");
-    cy.contains("label", "Guest count").find("input").type("150");
-    cy.contains("label", "Event location").find("input").type("Colombo");
-    cy.contains("label", "Your requirements")
-      .find("textarea")
-      .type("A floral cake for our wedding");
-    cy.contains("button", "Send enquiry").click();
-    cy.wait("@chat").its("request.body.businessId").should("eq", "vendor-test");
-    cy.location("pathname").should("eq", "/account/messages");
+    cy.get('a[aria-label="Ask about Floral cake on WhatsApp"]')
+      .should("be.visible")
+      .and("have.attr", "target", "_blank")
+      .invoke("attr", "href")
+      .then((href) => {
+        const url = new URL(href!);
+        expect(url.origin + url.pathname).to.eq("https://wa.me/94771234567");
+        expect(url.searchParams.get("text")).to.include("Floral cake").and.include(base.name);
+      });
+    cy.get('[aria-label="Services and packages"] a[href*="checkout"]').should("not.exist");
     cy.then(() => expect(bookingRequests).to.equal(0));
   });
   it("distinguishes cards from cars and preserves fixed-price display", () => {

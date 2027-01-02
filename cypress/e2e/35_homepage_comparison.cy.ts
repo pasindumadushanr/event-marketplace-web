@@ -67,10 +67,10 @@ describe("Homepage versions for feedback", () => {
       "Home V1",
     );
     cy.visit("/home-v2");
-    cy.get('[aria-label="Breadcrumb"] [aria-current="page"]').should(
-      "have.text",
-      "Home V2",
-    );
+    cy.title().should("contain", "Home V2");
+    cy.get('button[aria-label="Open navigation menu"]').click();
+    cy.get('#mobile-navigation a[aria-current="page"]').should("have.attr", "href", "/");
+    cy.get('button[aria-label="Close navigation menu"]').click();
     cy.get("#mobile-navigation").should("not.exist");
     cy.get('form[aria-label="Find wedding vendors"] button').should(
       "be.visible",

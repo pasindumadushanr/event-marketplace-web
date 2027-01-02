@@ -68,7 +68,6 @@ function vendorInbox(history: any[]) {
 }
 describe("Customer event enquiries", () => {
   it("keeps all fields and the request reference on a failed submission, then opens the right conversation", () => {
-    cy.intercept("GET", "**/discovery/vendors/vendor-test", { body: business });
     cy.intercept("GET", "**/chat/conversations", {
       body: [
         {
@@ -101,8 +100,8 @@ describe("Customer event enquiries", () => {
         req.reply({ body: { conversationId: "room", inquiry } });
       }
     }).as("send");
-    cy.visit("/business/vendor-test", { onBeforeLoad: (win) => auth(win) });
-    cy.contains("button", "Request a Custom Quote").click();
+    cy.visit("/ci-enquiry", { onBeforeLoad: (win) => auth(win) });
+    cy.get('[role="dialog"]').should("contain.text", "Wedding Studio");
     cy.contains("button", "Send enquiry").click();
     cy.get('[role="dialog"]').should("be.visible");
     fill();

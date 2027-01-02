@@ -70,9 +70,6 @@ describe("Clear public page navigation", () => {
       "/terms": "Terms of Service",
       "/sell": "For Vendors",
       "/contact": "Contact Us",
-      "/locations": "Locations",
-      "/categories": "Categories",
-      "/search": "Vendors",
       "/blog/wedding-guide": "Blog Article",
       "/business/vendor-test": "Vendor Profile",
     };
@@ -82,6 +79,21 @@ describe("Clear public page navigation", () => {
         .should("be.visible")
         .and("have.text", label);
       cy.get('[aria-label="Breadcrumb"] a').should("be.visible");
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth, route).to.be.at.most(320),
+      );
+    });
+    const directories = {
+      "/locations": "Wedding vendors by location",
+      "/categories": "Find your wedding team",
+      "/search": "Find wedding vendors",
+    };
+    Object.entries(directories).forEach(([route, title]) => {
+      cy.visit(route);
+      cy.get("h1").should("be.visible").and("contain.text", title);
+      cy.get('button[aria-label="Open navigation menu"]').click();
+      cy.get('#mobile-navigation a[href="/"]').should("be.visible");
+      cy.get('button[aria-label="Close navigation menu"]').click();
       cy.document().then((doc) =>
         expect(doc.documentElement.scrollWidth, route).to.be.at.most(320),
       );

@@ -51,7 +51,7 @@ describe("Guided vendor setup", () => {
     cy.get("#business-setup")
       .contains("Add a phone number")
       .should("have.attr", "href", "/vendor/business/contact");
-    cy.contains("button", "Publish my page").should("be.disabled");
+    cy.contains("button", "Publish my page").should("be.enabled");
     cy.viewport(390, 844);
     cy.get("#business-setup").scrollIntoView();
     cy.document().then((doc) =>

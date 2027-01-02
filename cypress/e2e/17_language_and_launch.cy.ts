@@ -104,10 +104,10 @@ describe("Gradual languages and nationwide launch support", () => {
     cy.get("#phone").type("0771234567");
     cy.get('form button[type="submit"]').click();
     cy.wait("@register");
-    cy.contains(translate("si", "Failed to register")).should("be.visible");
+    cy.contains(translate("si", "Failed to create account")).should("be.visible");
     cy.get("#firstName").should("have.value", "Nimali");
   });
-  it("localizes saved-profile guidance without enabling publication or altering progress", () => {
+  it("localizes guidance while allowing an approved vendor to publish a basic profile", () => {
     vendorMocks();
     cy.visit("/vendor/business", { onBeforeLoad: (win) => auth(win) });
     cy.get("#business-setup").find('button[lang="ta"]').click();
@@ -116,7 +116,7 @@ describe("Gradual languages and nationwide launch support", () => {
       .should("exist");
     cy.get("#business-setup")
       .contains("button", translate("ta", "Publish my page"))
-      .should("be.disabled");
+      .should("be.enabled");
     cy.get("#business-setup ol > li").should("have.length", 6);
     cy.viewport(390, 844);
     cy.get("#business-setup").scrollIntoView();
@@ -168,14 +168,6 @@ describe("Gradual languages and nationwide launch support", () => {
     );
   });
   it("translates enquiry validation and keeps entered details unchanged", () => {
-    cy.intercept("GET", "**/discovery/vendors/vendor-test", {
-      body: {
-        ...profile,
-        status: "ACTIVE",
-        profileSettings: { bookingMethod: "REQUEST_QUOTE" },
-        packages: [],
-      },
-    });
     cy.intercept("POST", "**/chat/inquiries", (req) => {
       expect(req.body).to.include({
         eventDate: "2099-01-01",
@@ -185,10 +177,10 @@ describe("Gradual languages and nationwide launch support", () => {
       });
       req.reply({ statusCode: 503 });
     }).as("inquiry");
-    cy.visit("/business/vendor-test", {
+    cy.visit("/ci-enquiry", {
       onBeforeLoad: (win) => auth(win, "CUSTOMER"),
     });
-    cy.contains("button", "Request a Custom Quote").click();
+    cy.get('[role="dialog"]').should("be.visible");
     language("si");
     cy.get('[role="dialog"] button[type="submit"]').click();
     cy.contains(
